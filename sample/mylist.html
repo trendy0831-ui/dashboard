@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 오답 학습지 샘플</title>
+<style>
+:root{--t:#2E4B3E;--tb:#ECF2ED;--line:#D8DED9;--sub:#6D7471;--bg:#F2F5F0;--ink:#26352D}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;cursor:pointer;white-space:nowrap}
+.top{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:12px 24px}
+.top h1{font-size:19px;margin:0 18px 0 0;white-space:nowrap}.top img{height:30px}
+.nav button{border:0;background:none;padding:8px 14px;border-radius:8px;font-size:15px;font-weight:600;color:#4A554F}.nav button.on{background:var(--tb);color:var(--t)}
+.who{margin-left:auto;font-size:13px;color:var(--sub);white-space:nowrap}.who b{color:var(--ink)}
+.sm{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}.sm:hover{border-color:var(--t)}
+.body{display:flex;gap:22px;padding:22px 24px}
+.side{width:200px;flex:none}.side .g{font-size:12px;color:var(--sub);margin:4px 0 8px 6px}.side button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-radius:9px;font-size:15px;color:#4A554F;margin-bottom:2px}.side button.on{background:var(--t);color:#fff;font-weight:700}
+.main{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.bar{display:flex;gap:8px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pill{height:38px;padding:0 16px;border:1px solid var(--line);border-radius:19px;background:#fff}.pill.on{background:var(--tb);border-color:#9DB8A7;color:var(--t);font-weight:700}
+.bar input,.bar select{height:40px;border:1px solid var(--line);border-radius:9px;padding:0 12px;font:inherit}
+.bp{height:42px;padding:0 18px;border:0;border-radius:9px;background:var(--t);color:#fff;font-weight:700}
+.goal{display:flex;gap:16px;padding:14px 18px;background:#F7F9F7;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub);align-items:center;flex-wrap:wrap}.goal b{color:var(--ink);font-size:18px;margin-right:3px}
+table{width:100%;border-collapse:collapse}th{font-weight:600;color:var(--sub);font-size:13px;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+td{padding:13px 14px;border-bottom:1px solid #EEF1EF;vertical-align:middle}
+.bk{display:inline-block;background:#F1F3F1;border-radius:12px;padding:3px 10px;font-size:12px;color:#4A554F;white-space:nowrap}
+.tt{font-weight:700;font-size:15px}.tt+div{font-size:12px;color:var(--t);margin-top:3px}
+.chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rd{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;white-space:nowrap}.rd.cur{border-color:var(--t);color:var(--t);font-weight:700}.rd.ok{background:var(--t);color:#fff;border-color:var(--t)}.rd.wait{border-style:dashed;color:var(--sub)}
+.arr{color:#B0B8B3;font-size:11px}
+.act{display:flex;gap:5px;justify-content:flex-end}
+.act .nx{border-color:var(--t);color:var(--t);font-weight:700}
+tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
+.note{margin:14px 18px;font-size:12px;color:var(--sub);line-height:1.7}
+.md{display:none;position:fixed;inset:0;background:#0006;align-items:center;justify-content:center}.md .bx{background:#fff;border-radius:14px;width:520px;max-height:80vh;overflow:auto}
+.md h3{margin:0;padding:16px 20px;border-bottom:1px solid var(--line);display:flex}.md h3 span{margin-left:auto}
+.gr{display:flex;align-items:center;gap:10px;padding:9px 20px;border-bottom:1px solid #EEF1EF}.gr span{flex:1}.gr button{width:44px;height:32px;border:1px solid var(--line);border-radius:7px;background:#fff}.gr button.o{background:var(--t);color:#fff;border-color:var(--t)}.gr button.x{background:#6D7471;color:#fff;border-color:#6D7471}
+.md .ft{display:flex;gap:8px;padding:14px 20px;align-items:center}
+</style></head><body>
+<div class="top"><img src="logo.png"><h1>오답 프로그램</h1>
+ <div class="nav"><button class="on">내 오답 학습지</button><button>학생</button><button onclick="location.href='steps.html'">오답 만들기</button></div>
+ <span class="who"><b>신혜원T</b> · 이끌림수학학원</span><button class="sm">나가기</button></div>
+<div class="body">
+ <div class="side"><div class="g">수업 준비</div><button class="on">내 오답 학습지</button><button>학생별 보기</button><div class="g" style="margin-top:18px">만들기</div><button onclick="location.href='steps.html'">오답 만들기</button><button>선택 목록 붙여넣기</button></div>
+ <div class="main">
+  <div class="bar"><button class="pill on">전체</button><button class="pill">중1</button><button class="pill">중2</button><button class="pill">중3</button>
+   <select><option>모든 학생</option><option>김○○</option><option>이○○</option></select>
+   <select><option>진행 중만</option><option>완료 포함 전체</option></select>
+   <input placeholder="학습지 이름 · 교재로 찾기" style="flex:1;min-width:180px">
+   <button class="bp" onclick="location.href='steps.html'">+ 오답 만들기</button></div>
+  <div class="goal"><span id="gs"></span><span style="margin-left:auto">목표: 틀린 문제가 <b style="font-size:13px">0개</b>가 될 때까지 오답의 오답을 반복</span></div>
+  <table><thead><tr><th>교재</th><th>학습지명 · 학생</th><th>차수 진행</th><th>만든 날</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="note"><b>샘플 안내</b> · 한 번이라도 만든 오답은 모두 여기에 쌓입니다. 「채점」에서 맞음/틀림을 누르면 차수 옆에 점수가 붙고, 틀린 문제가 남아 있으면 「오답의 오답 만들기」로 다음 차수를 바로 만듭니다 (2단계 상세 편집으로 넘어감). 틀린 문제가 0개가 되면 ✓완료로 바뀌고 아래로 내려갑니다.</div>
+ </div>
+</div>
+<div class="md" id="md"><div class="bx"><h3 id="mdT">채점</h3><div id="mdR"></div><div class="ft"><span id="mdS" style="flex:1;font-weight:700"></span><button class="sm" onclick="md.style.display='none'">닫기</button><button class="bp" id="mdN">틀린 문제로 오답의 오답 만들기</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const D=[
+ {bk:'쎈B 1-2',t:'쎈B 1-2 오답',st:'김○○',d:'2026.12.03',r:[[12,null]]},
+ {bk:'고쟁이 1-2',t:'고쟁이 2단원 오답',st:'이○○',d:'2026.12.02',r:[[10,6],[4,null]]},
+ {bk:'쎈B 1-2',t:'쎈B 3단원 오답',st:'박○○',d:'2026.11.30',r:[[14,9],[5,3],[2,null]]},
+ {bk:'베이직쎈 1-2',t:'베이직쎈 1단원 오답',st:'김○○',d:'2026.11.28',r:[[8,5]]},
+ {bk:'수매씽 2-1',t:'수매씽 연립방정식 오답',st:'최○○',d:'2026.11.27',r:[[9,7],[2,null]]},
+ {bk:'쎈B 1-2',t:'쎈B 1단원 오답',st:'이○○',d:'2026.11.20',r:[[11,8],[3,2],[1,1]]},
+ {bk:'고쟁이 1-2',t:'고쟁이 1단원 오답',st:'박○○',d:'2026.11.18',r:[[6,4],[2,2]]}];
+function done(x){const l=x.r[x.r.length-1];return l[1]!==null&&l[1]===l[0]}
+function render(){const L=[...D].sort((a,b)=>done(a)-done(b));let ip=0,dn=0,q=0;D.forEach(x=>{const l=x.r[x.r.length-1];if(done(x))dn++;else{ip++;q+=l[1]===null?l[0]:l[0]-l[1]}});
+ $('#gs').innerHTML=`<b>${ip}</b>개 진행 중 &nbsp; <b>${dn}</b>개 완료 (모두 맞힘) &nbsp; <b>${q}</b>문제 아직 다시 풀어야 함`;
+ $('#tb').innerHTML=L.map(x=>{const i=D.indexOf(x),last=x.r[x.r.length-1],fin=done(x),need=last[1]!==null&&!fin;
+  const ch=x.r.map((r,k)=>`<span class="rd ${k===x.r.length-1?(fin?'ok':'cur'):''}">${k+1}차 ${r[1]===null?r[0]+'문제 · 채점 전':r[1]+'/'+r[0]}</span>`).join('<span class="arr">▶</span>')+(need?`<span class="arr">▶</span><span class="rd wait">${x.r.length+1}차 ${last[0]-last[1]}문제</span>`:'')+(fin?' <span style="color:var(--t);font-weight:700;font-size:12px">✓ 완료</span>':'');
+  return `<tr class="${fin?'done':''}"><td><span class="bk">${x.bk}</span></td><td><div class="tt">${x.t}${x.r.length>1?' ('+x.r.length+'차)':''}</div><div>${x.st} · ${last[0]}문제</div></td><td><div class="chain">${ch}</div></td><td style="color:var(--sub);white-space:nowrap">${x.d}</td>
+  <td><div class="act"><button class="sm">다시 열기</button><button class="sm" onclick="grade(${i})">채점</button>${need?`<button class="sm nx" onclick="location.href='steps.html'">오답의 오답 만들기</button>`:''}<button class="sm">지우기</button></div></td></tr>`}).join('')}
+function grade(i){const x=D[i],n=x.r[x.r.length-1][0];$('#mdT').innerHTML=`${x.t} — ${x.r.length}차 채점 <span class="hint" style="font-weight:400;font-size:13px;color:var(--sub)">${x.st}</span>`;
+ $('#mdR').innerHTML=Array.from({length:n},(_,k)=>`<div class="gr"><b style="width:28px">${k+1}</b><span>쎈B ${k%3+1}구간 ${k*2+1}번</span><button class="o">O</button><button>X</button></div>`).join('');
+ const upd=()=>{const w=[...document.querySelectorAll('#mdR .gr')].filter(g=>g.querySelector('.x')).length;$('#mdS').textContent=`${n-w} / ${n} 맞음 · 틀린 문제 ${w}개`;$('#mdN').style.display=w?'':'none'};
+ document.querySelectorAll('#mdR .gr').forEach(g=>{const[o,xx]=g.querySelectorAll('button');o.onclick=()=>{o.className='o';xx.className='';upd()};xx.onclick=()=>{xx.className='x';o.className='';upd()}});
+ $('#mdN').onclick=()=>location.href='steps.html';upd();md.style.display='flex'}
+render();
+</script></body></html>
