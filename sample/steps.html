@@ -42,7 +42,7 @@ table{width:calc(100% - 32px);margin:0 16px 16px;border-collapse:collapse}th{bac
 .lay .ic{height:60px;display:grid;gap:4px;margin-bottom:5px}.lay .ic i{background:#DDE3DF;border-radius:3px}.lay button.on .ic i{background:#9EC2AC}
 .ck{display:flex;flex-wrap:wrap;gap:6px 16px}.ck label{font-weight:400;display:flex;gap:5px;align-items:center;margin:0}
 .pvw{background:#E9EDEA;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}.pvw img{width:100%;max-width:460px;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
-.note{position:fixed;left:16px;bottom:12px;background:#FFFFFFEE;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--sub);max-width:360px;line-height:1.6}
+.note{position:fixed;right:16px;top:60px;background:#FFFFFFEE;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--sub);max-width:360px;line-height:1.6}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:100%;page-break-after:always}}
 #printArea{display:none}
 .tb2{flex:1;height:48px;border:0;background:#fff;color:var(--sub);font-size:15px;border-bottom:3px solid transparent}.tb2.on{color:var(--ink);font-weight:700;border-color:var(--t)}
@@ -166,7 +166,7 @@ function sheet(title,items,ans){const h=$('#hdS .on').dataset.h,n=+$('#lay .on')
  const cols=n===0?'1fr 1fr':n===2?'1fr 1fr':'1fr 1fr',rows=n===0?'auto':n===2?'1fr':n===4?'1fr 1fr':'1fr 1fr 1fr';const per=n===0?99:n;
  const pages=[];for(let i=0;i<items.length;i+=per)pages.push(items.slice(i,i+per));if(!pages.length)pages.push([]);
  const by=$('#fBy').value.trim(),sub=$('#fSub').value.trim();
- return pages.map((pg,pi)=>`<div class="sheet" style="--pc:${pc}">${h==='s'?`<div class="sh-s"><b>${$('#fTitle').value}${ans?' · 정답과 해설':''}</b><span style="flex:1"></span><img src="logo.png" onerror="this.remove()" style="height:22px"><span style="font-size:10px;font-weight:700">이끌림수학학원</span></div>`:`<div class="sh-e">${$('#fTitle').value}${ans?' · 정답과 해설':''}</div>`}
+ return pages.map((pg,pi)=>`<div class="sheet" style="--pc:${pc}">${h==='s'?`<div class="sh-s"><b>${$('#fTitle').value}${ans?' · 정답과 해설':''}</b><span style="flex:1"></span><img src="logo.png" onerror="this.remove()" style="height:24px;width:auto;flex:none;object-fit:contain"><span style="font-size:10px;font-weight:700;white-space:nowrap">이끌림수학학원</span></div>`:`<div class="sh-e">${$('#fTitle').value}${ans?' · 정답과 해설':''}</div>`}
  <div class="sh-m"><span>${sub}${sub?' · ':''}${items.length}문제${by?' · 출제 '+by:''}</span><span>이름 ________ · ${pi+1}/${pages.length}쪽</span></div>
  <div class="qg" style="grid-template-columns:${n===0?'1fr':cols};grid-template-rows:${n===0?'auto':rows};${n===0?'grid-auto-rows:auto;align-content:start':''}">${pg.map(it=>`<div><b>${String(it.i).padStart(2,'0')}</b><img src="${it.src}"></div>`).join('')}</div></div>`).join('')}
 function r3(){const p=$('#rng .on').dataset.p;const ks=order.length?order:[...sel];const items=ks.map((k,i)=>({i:i+1,src:'q'+((i%4)+1)+'.png'}));
