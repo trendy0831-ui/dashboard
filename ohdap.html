@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오답관리</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<style>
+:root{--teal:#35493D;--teal2:#4a6556;--tealbg:#e7eee9;--line:#c4cfc8;--ink:#1f2a25;--sub:#5d6b64;--bg:#f3f5f3}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+header{background:var(--teal);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:18px;margin:0 8px 0 0;font-weight:600}
+button,select,input{font:inherit}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+button.pri:hover{background:var(--teal2)}
+header button,header select{background:#fff;color:var(--ink)}
+header .chip{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.18)}
+header .chip.ok{background:#fff;color:var(--teal);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .sp{flex:1}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+#stage{position:relative;margin:0 auto;background:#e9eeea;min-height:300px}
+#stage canvas{display:block;width:100%}
+#ov{position:absolute;inset:0}
+.bx{position:absolute;border:1.5px solid rgba(53,73,61,.35);border-radius:6px;cursor:pointer;transition:background .1s}
+.bx:hover{background:rgba(53,73,61,.12);border-color:var(--teal)}
+.bx.on{background:rgba(53,73,61,.30);border:3px solid var(--teal)}
+.bx .tag{position:absolute;right:4px;top:4px;background:var(--teal);color:#fff;font-size:12px;padding:1px 7px;border-radius:999px;display:none}
+.bx.on .tag{display:block}
+.bx .num{position:absolute;left:2px;bottom:2px;font-size:11px;color:var(--sub);background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px}
+.fixmode .bx{pointer-events:none}
+#drag{position:absolute;border:2px dashed var(--teal);background:rgba(53,73,61,.15);display:none}
+.hint{font-size:13px;color:var(--sub)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:14px}
+.row b{font-weight:600}
+.row .x{color:var(--sub);cursor:pointer;border:none;background:none;padding:2px 6px}
+.row.warn{border-style:dashed}
+.small{font-size:13px}
+.miss{display:inline-block;margin:2px;padding:2px 8px;border:1px dashed var(--teal);border-radius:999px;font-size:12px;cursor:pointer;background:#fff}
+h3{font-size:15px;margin:14px 0 8px}
+h3:first-child{margin-top:0}
+#pop{position:absolute;z-index:5;background:#fff;border:2px solid var(--teal);border-radius:10px;padding:10px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#pop select,#pop input{margin:2px 0;width:100%;padding:6px}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--teal);color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:9}
+.opt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>오답관리</h1>
+  <select id="bookSel"></select>
+  <button id="pickQ">문제 PDF 선택</button><span class="chip" id="chipQ">문제 파일 없음</span>
+  <button id="pickS">해설 PDF 선택</button><span class="chip" id="chipS">해설 파일 없음</span>
+  <span class="chip" id="hintChip" style="background:none;font-size:12px;opacity:.85"></span>
+  <input type="file" id="fileQ" accept="application/pdf" hidden><input type="file" id="fileS" accept="application/pdf" hidden>
+</header>
+<main>
+  <section class="card">
+    <div class="bar">
+      <span class="tabs"><button id="tabQ" class="on">문제 보기</button> <button id="tabS">해설 보기</button></span>
+      <button id="prev">◀</button>
+      <input id="pg" type="number" min="1" style="width:70px;padding:6px"> <span id="pgTot" class="hint"></span>
+      <button id="next">▶</button>
+      <span class="sp"></span>
+      <button id="fixBtn">번호 위치 보정</button>
+    </div>
+    <div class="hint" id="hintTxt">틀린 문제를 누르면 오답으로 담깁니다. 다시 누르면 취소됩니다.</div>
+    <div id="stage"><canvas id="cv"></canvas><div id="ov"></div><div id="drag"></div><div id="pop"></div></div>
+  </section>
+  <aside class="card">
+    <h3>학생</h3>
+    <div class="opt"><select id="stuSel" style="flex:1;padding:7px"></select></div>
+    <div class="opt"><input id="stuNew" placeholder="새 학생 이름" style="flex:1;padding:7px"><button id="stuAdd">추가</button></div>
+    <h3>담은 오답 <span id="cnt" class="hint"></span></h3>
+    <div id="list"></div>
+    <div class="opt small">풀이 공간
+      <select id="wsSel"><option value="160">작게</option><option value="280" selected>보통</option><option value="420">크게</option></select>
+    </div>
+    <div class="opt"><button id="clr">목록 비우기</button></div>
+    <button class="pri" id="mkQ" style="width:100%;padding:11px;margin-bottom:8px">문제지 만들기 (PDF)</button>
+    <button id="mkQS" style="width:100%;padding:11px">문제지 + 해답지 같이 (PDF)</button>
+    <h3>출력 기록</h3>
+    <div id="hist" class="small"></div>
+    <h3>위치 확인이 필요한 번호</h3>
+    <div class="hint">눌러서 근처 페이지로 이동한 뒤 「번호 위치 보정」으로 드래그하세요.</div>
+    <div id="missBox" class="small"></div>
+    <h3>보정 기록</h3>
+    <div id="ovrList" class="small"></div>
+    <div class="opt"><button id="expOvr" class="small">보정 내용 내려받기</button></div>
+  </aside>
+</main>
+<div id="msg"></div>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const BOOKS=[{id:'ssenB-1-2',name:'쎈B 중1-2',file:'books/ssenB-1-2.json'},
+{id:'sumae-1-2',name:'수매씽 유형 중1-2',file:'books/sumae-1-2.json'},
+{id:'sumae-2-1',name:'수매씽 유형 중2-1',file:'books/sumae-2-1.json'},
+{id:'sumae-wb-1-2',name:'수매씽 워크북 중1-2 (문제만)',file:'books/sumae-wb-1-2.json'},
+{id:'gojaeng-1-2',name:'고쟁이 중1-2',file:'books/gojaeng-1-2.json'},
+{id:'gojaeng-2-1',name:'고쟁이 중2-1',file:'books/gojaeng-2-1.json'}];
+function lab(sec,n){return (S.book&&S.book.single)?n+'번':sec+'구간 '+n+'번'}
+const $=s=>document.querySelector(s);
+const S={book:null,bookId:null,docs:{q:null,s:null},mode:'q',page:1,ovr:{q:{},s:{}},fix:false,student:'',data:{}};
+const LS='ohdap.v1';
+function load(){try{S.data=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){S.data={}}S.data.students=S.data.students||{};S.data.ovr=S.data.ovr||{}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S.data))}catch(e){}}
+function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3200)}
+/* IndexedDB: 교재 PDF 보관 */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('ohdap-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
+/* 책 불러오기 */
+async function openBook(id){
+  const b=BOOKS.find(x=>x.id===id);S.bookId=id;
+  const r=await fetch(b.file);S.book=await r.json();
+  S.ovr=S.data.ovr[id]||{q:{},s:{}};S.ovr.q=S.ovr.q||{};S.ovr.s=S.ovr.s||{};
+  S.docs={q:null,s:null};
+  for(const k of ['q','s']){const blob=await idbGet(id+':'+k);if(blob)await setDoc(k,blob,false)}
+  $('#hintChip').textContent=S.book.hint||'';
+  chips();buildIdx();S.page=1;await show();renderAll();
+}
+async function setDoc(k,blob,store=true){
+  const url=URL.createObjectURL(blob);
+  try{S.docs[k]=await pdfjsLib.getDocument({url}).promise}catch(e){toast('PDF를 열 수 없습니다');return}
+  if(store)await idbSet(S.bookId+':'+k,blob);
+  cache.clear();chips();
+}
+function chips(){
+  for(const k of ['q','s']){const c=$(k==='q'?'#chipQ':'#chipS'),d=S.docs[k];
+    c.textContent=d?(k==='q'?'문제 ':'해설 ')+d.numPages+'쪽':(k==='q'?'문제 파일 없음':'해설 파일 없음');c.className='chip'+(d?' ok':'')}
+}
+/* 위치 색인 */
+function eff(kind,sec,n){const key=sec+':'+n;return S.ovr[kind][key]||S.book.sections[sec-1][kind][n]||null}
+let IDX={q:{},s:{}};
+function buildIdx(){
+  IDX={q:{},s:{}};
+  S.book.sections.forEach(sec=>{
+    for(const kind of ['q','s']){
+      const nums=new Set(Object.keys(sec[kind]));
+      for(const key in S.ovr[kind]){const [a,b]=key.split(':');if(+a===sec.id)nums.add(b)}
+      nums.forEach(n=>{const segs=eff(kind,sec.id,n);if(!segs)return;
+        segs.forEach(sg=>{(IDX[kind][sg[0]]=IDX[kind][sg[0]]||[]).push({sec:sec.id,n:+n,sg})})})
+    }
+  });
+}
+/* 페이지 그리기 */
+const cache=new Map();
+async function renderPage(kind,p,scale){
+  const key=kind+p+'@'+scale;if(cache.has(key))return cache.get(key);
+  const pg=await S.docs[kind].getPage(p),vp=pg.getViewport({scale});
+  const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+  cache.set(key,c);if(cache.size>10)cache.delete(cache.keys().next().value);return c;
+}
+async function show(){
+  const k=S.mode,d=S.docs[k],cv=$('#cv'),ov=$('#ov');
+  $('#pgTot').textContent=d?'/ '+d.numPages:'';$('#pg').value=S.page;
+  ov.innerHTML='';
+  if(!d){cv.width=800;cv.height=420;const g=cv.getContext('2d');g.fillStyle='#e9eeea';g.fillRect(0,0,800,420);g.fillStyle='#5d6b64';g.font='20px sans-serif';g.textAlign='center';
+    g.fillText((k==='q'?'위쪽 「문제 PDF 선택」':'위쪽 「해설 PDF 선택」')+'에서 파일을 골라 주세요',400,210);return}
+  S.page=Math.max(1,Math.min(d.numPages,S.page));$('#pg').value=S.page;
+  const w=$('#stage').clientWidth||700,pg=await d.getPage(S.page),v1=pg.getViewport({scale:1});
+  const sc=Math.min(2.2,(w/v1.width)*(window.devicePixelRatio||1));
+  const c=await renderPage(k,S.page,sc);cv.width=c.width;cv.height=c.height;cv.getContext('2d').drawImage(c,0,0);
+  (IDX[k][S.page]||[]).forEach(e=>{
+    const [,x0,y0,x1,y1]=e.sg,div=document.createElement('div');
+    div.className='bx'+(k==='q'&&S.sel.has(e.sec+':'+e.n)?' on':'');
+    div.style.cssText=`left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%`;
+    div.innerHTML=`<span class="tag">오답</span><span class="num">${lab(e.sec,e.n)}</span>`;
+    div.onclick=()=>{if(k!=='q'){return}toggle(e.sec+':'+e.n)};
+    ov.appendChild(div);
+  });
+  $('#stage').classList.toggle('fixmode',S.fix);
+}
+/* 선택 */
+S.sel=new Set();
+function stu(){return S.data.students[S.student]}
+function toggle(key){if(S.sel.has(key))S.sel.delete(key);else S.sel.add(key);persist();show();renderList()}
+function persist(){if(!S.student)return;stu().sel=[...S.sel];save()}
+function sortKeys(){return [...S.sel].sort((a,b)=>{const[x,y]=a.split(':').map(Number),[p,q]=b.split(':').map(Number);return x-p||y-q})}
+function firstPage(kind,key){const[sec,n]=key.split(':');const g=eff(kind,+sec,n);return g?g[0][0]:null}
+function renderList(){
+  const keys=sortKeys();$('#cnt').textContent=keys.length+'문제';
+  $('#list').innerHTML=keys.map(k=>{const[s,n]=k.split(':'),p=firstPage('q',k),hs=firstPage('s',k);
+    return `<div class="row ${hs?'':'warn'}"><span><b>${lab(+s,n)}</b> <span class="hint">${p?'p.'+p:''}${hs?'':' · 해설 위치 없음'}</span></span><button class="x" data-k="${k}">✕</button></div>`}).join('')||'<div class="hint">왼쪽 교재에서 틀린 문제를 눌러 주세요.</div>';
+  $('#list').querySelectorAll('.x').forEach(b=>b.onclick=()=>toggle(b.dataset.k));
+}
+function renderStudents(){
+  const names=Object.keys(S.data.students);const sel=$('#stuSel');
+  sel.innerHTML=names.map(n=>`<option>${n}</option>`).join('')||'<option value="">(학생을 추가하세요)</option>';
+  if(!names.length){S.student='';S.sel=new Set()}else{if(!S.student||!S.data.students[S.student])S.student=names[0];sel.value=S.student;S.sel=new Set(stu().sel||[])}
+}
+function renderHist(){
+  const h=(S.student&&stu().hist)||[];
+  $('#hist').innerHTML=h.slice(-6).reverse().map((e,i)=>`<div class="row"><span>${e.date} · ${e.keys.length}문제 ${e.withAns?'(해답 포함)':''}</span><button class="x" data-i="${h.length-1-i}">불러오기</button></div>`).join('')||'<span class="hint">아직 없습니다.</span>';
+  $('#hist').querySelectorAll('.x').forEach(b=>b.onclick=()=>{S.sel=new Set(stu().hist[+b.dataset.i].keys);persist();show();renderList()});
+}
+function renderMissing(){
+  const box=[];
+  S.book.sections.forEach(sec=>{
+    for(const kind of ['q','s']){
+      if(kind==='s'&&S.book.noSolution)continue;
+      const miss=[];for(let n=1;n<=sec.max;n++)if(!eff(kind,sec.id,n))miss.push(n);
+      if(miss.length)box.push(`<div style="margin:6px 0"><b>${S.book.single?'':sec.id+'구간 '}${kind==='q'?'문제':'해설'}</b> `+miss.map(n=>`<span class="miss" data-kind="${kind}" data-sec="${sec.id}" data-n="${n}">${n}</span>`).join('')+'</div>')
+    }
+  });
+  $('#missBox').innerHTML=box.join('')||'모두 확인되었습니다.';
+  $('#missBox').querySelectorAll('.miss').forEach(e=>e.onclick=()=>{
+    const kind=e.dataset.kind,sec=+e.dataset.sec,n=+e.dataset.n;let p=null;
+    for(let d=1;d<8&&!p;d++){for(const m of [n-d,n+d]){const g=m>0&&eff(kind,sec,m);if(g){p=g[0][0];break}}}
+    S.mode=kind;S.page=p||1;setTab();show();toast(`${lab(sec,n)} 근처로 이동했습니다. 「번호 위치 보정」으로 드래그하세요.`)});
+}
+function renderOvr(){
+  const rows=[];for(const kind of ['q','s'])for(const key in S.ovr[kind])rows.push(`<div class="row"><span>${lab(+key.split(':')[0],key.split(':')[1])} ${kind==='q'?'문제':'해설'}</span><button class="x" data-kind="${kind}" data-key="${key}">되돌리기</button></div>`);
+  $('#ovrList').innerHTML=rows.join('')||'<span class="hint">없습니다.</span>';
+  $('#ovrList').querySelectorAll('.x').forEach(b=>b.onclick=()=>{delete S.ovr[b.dataset.kind][b.dataset.key];S.data.ovr[S.bookId]=S.ovr;save();buildIdx();show();renderAll()});
+}
+function renderAll(){renderStudents();renderList();renderHist();renderMissing();renderOvr()}
+function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').classList.toggle('on',S.mode==='s');
+  $('#hintTxt').textContent=S.fix?'보정 중: 번호가 시작되는 문제 한 칸을 마우스로 드래그해서 감싸 주세요.':(S.mode==='q'?'틀린 문제를 누르면 오답으로 담깁니다. 다시 누르면 취소됩니다.':'해설 보기: 문제지에 붙을 풀이 영역을 확인하는 화면입니다.');
+  $('#fixBtn').className=S.fix?'pri':''}
+/* 위치 보정 (드래그) */
+(function(){
+  const st=$('#stage'),dr=$('#drag'),pop=$('#pop');let a=null;
+  const pos=e=>{const r=st.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
+  st.addEventListener('mousedown',e=>{if(!S.fix||e.target.closest('#pop'))return;a=pos(e);dr.style.display='block';e.preventDefault()});
+  window.addEventListener('mousemove',e=>{if(!a)return;const b=pos(e),x0=Math.min(a[0],b[0]),y0=Math.min(a[1],b[1]);
+    Object.assign(dr.style,{left:x0*100+'%',top:y0*100+'%',width:Math.abs(a[0]-b[0])*100+'%',height:Math.abs(a[1]-b[1])*100+'%'})});
+  window.addEventListener('mouseup',e=>{if(!a)return;const b=pos(e);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);a=null;
+    if(x1-x0<0.05||y1-y0<0.02){dr.style.display='none';return}
+    const secs=S.book.sections.map(s=>`<option value="${s.id}">${s.id}구간 (1~${s.max}번)</option>`).join('');const hideSec=S.book.single;
+    pop.innerHTML=`<div class="small"><b>이 영역은 몇 번 문제인가요?</b></div><select id="pSec" ${hideSec?'style="display:none"':''}>${secs}</select><input id="pN" type="number" min="1" placeholder="번호">
+      <label class="small"><input type="checkbox" id="pAdd" style="width:auto"> 이미 있는 영역에 이어 붙이기</label>
+      <div class="opt"><button class="pri" id="pOk">저장</button><button id="pNo">취소</button></div>`;
+    pop.style.display='block';pop.style.left=Math.min(x1*100,60)+'%';pop.style.top=Math.min(y1*100+1,85)+'%';
+    $('#pN').focus();
+    $('#pNo').onclick=()=>{pop.style.display='none';dr.style.display='none'};
+    $('#pOk').onclick=()=>{const sec=+$('#pSec').value,n=+$('#pN').value;if(!n){toast('번호를 입력하세요');return}
+      const seg=[S.page,+x0.toFixed(4),+y0.toFixed(4),+x1.toFixed(4),+y1.toFixed(4)],key=sec+':'+n,k=S.mode;
+      const old=eff(k,sec,n);S.ovr[k][key]=($('#pAdd').checked&&old)?old.concat([seg]):[seg];
+      S.data.ovr[S.bookId]=S.ovr;save();pop.style.display='none';dr.style.display='none';buildIdx();show();renderAll();toast(`${lab(sec,n)} 저장`)};
+  });
+})();
+/* PDF 만들기 */
+const PW=1654,PH=2339,M=96,GAP=56,COLW=(PW-2*M-GAP)/2,HDR=230,FOOT=PH-110;
+async function cropItem(kind,key){
+  const[sec,n]=key.split(':'),segs=eff(kind,+sec,n);if(!segs||!S.docs[kind])return null;
+  const parts=[];
+  for(const sg of segs){const c=await renderPage(kind,sg[0],2.6),W=c.width,H=c.height;
+    const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);parts.push(trim(t))}
+  if(!parts.length)return null;
+  const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
+  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
+  let y=0;for(const p of parts){g.drawImage(p,0,y);y+=p.height+10}return o;
+}
+function trim(c){
+  const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;let top=0,bot=H-1;
+  const ink=y=>{for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(d[i]<215&&d[i+1]<215&&d[i+2]<215)return true}return false};
+  while(top<H-1&&!ink(top))top++;while(bot>top&&!ink(bot))bot--;
+  top=Math.max(0,top-8);bot=Math.min(H-1,bot+8);const o=document.createElement('canvas');o.width=W;o.height=bot-top+1;o.getContext('2d').drawImage(c,0,top,W,o.height,0,0,W,o.height);return o;
+}
+function newPage(title){
+  const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);
+  g.fillStyle='#35493D';g.font='700 50px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textBaseline='alphabetic';g.fillText(title,M,M+50);
+  g.font='400 34px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textAlign='right';
+  g.fillText((S.student?S.student+'  ·  ':'이름 ________  ·  ')+today(),PW-M,M+48);g.textAlign='left';
+  g.fillStyle='#35493D';g.fillRect(M,M+78,PW-2*M,5);
+  return c;
+}
+function today(){const d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
+async function layout(title,items,withWork,ws){
+  const pages=[];let cur=newPage(title),col=0,y=HDR;
+  const next=()=>{if(col===0){col=1;y=HDR}else{pages.push(cur);cur=newPage(title);col=0;y=HDR}};
+  for(const it of items){
+    const lab=it.label;let img=it.img;let h=0,sc=1;
+    if(img){sc=Math.min(1,COLW/img.width);h=Math.round(img.height*sc)}else h=60;
+    const need=46+h+(withWork?ws:30);
+    if(y+need>FOOT)next();
+    const g=cur.getContext('2d'),x=M+col*(COLW+GAP);
+    g.fillStyle='#35493D';g.font='700 32px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.fillText(lab,x,y+34);
+    if(img)g.drawImage(img,x,y+46,Math.round(img.width*sc),h);
+    else{g.fillStyle='#5d6b64';g.font='400 28px sans-serif';g.fillText('(원본 위치를 찾지 못했습니다)',x,y+90)}
+    y+=need;
+    if(withWork){g.strokeStyle='#b9c6bd';g.setLineDash([10,8]);g.lineWidth=2;g.strokeRect(x,y-ws+20,COLW,ws-40);g.setLineDash([])}
+  }
+  pages.push(cur);
+  pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#5d6b64';g.font='400 28px sans-serif';g.textAlign='center';g.fillText((pages.length>1?(i+1)+' / '+pages.length:''),PW/2,PH-70);g.textAlign='left'});
+  return pages;
+}
+async function make(withAns){
+  const keys=sortKeys();if(!keys.length){toast('먼저 틀린 문제를 선택하세요');return}
+  if(!S.docs.q){toast('문제 PDF를 먼저 선택하세요');return}
+  if(withAns&&!S.docs.s){toast('해설 PDF를 먼저 선택하세요');return}
+  toast('만드는 중입니다…');
+  const ws=+$('#wsSel').value;
+  const qi=[],si=[];let k=1;
+  for(const key of keys){const[s,n]=key.split(':'),lb=`오답 ${k}  (${lab(+s,n)})`;
+    qi.push({label:lb,img:await cropItem('q',key)});
+    if(withAns)si.push({label:lb,img:await cropItem('s',key)});k++}
+  let pages=await layout('오답 다시 풀기',qi,true,ws);
+  if(withAns)pages=pages.concat(await layout('정답과 해설',si,false,0));
+  const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+  pages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.86),'JPEG',0,0,210,297)});
+  doc.save(`오답_${S.student||'학생'}_${today().replace(/\./g,'')}${withAns?'_해답포함':''}.pdf`);
+  if(S.student){const h=stu().hist=stu().hist||[];h.push({date:today(),keys,withAns});save();renderHist()}
+  toast('PDF를 저장했습니다');
+}
+/* 이벤트 */
+$('#pickQ').onclick=()=>$('#fileQ').click();$('#pickS').onclick=()=>$('#fileS').click();
+$('#fileQ').onchange=async e=>{if(e.target.files[0]){await setDoc('q',e.target.files[0]);S.page=1;await show()}};
+$('#fileS').onchange=async e=>{if(e.target.files[0]){await setDoc('s',e.target.files[0]);if(S.mode==='s')await show()}};
+$('#tabQ').onclick=()=>{S.mode='q';setTab();show()};$('#tabS').onclick=()=>{if(S.book.noSolution){toast('이 교재는 해설 파일이 없습니다');return}S.mode='s';setTab();show()};
+$('#prev').onclick=()=>{S.page--;show()};$('#next').onclick=()=>{S.page++;show()};
+$('#pg').onchange=e=>{S.page=+e.target.value||1;show()};
+window.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){S.page--;show()}if(e.key==='ArrowRight'){S.page++;show()}});
+$('#fixBtn').onclick=()=>{S.fix=!S.fix;$('#pop').style.display='none';setTab();show()};
+$('#stuSel').onchange=e=>{S.student=e.target.value;S.sel=new Set(stu().sel||[]);renderList();renderHist();show()};
+$('#stuAdd').onclick=()=>{const n=$('#stuNew').value.trim();if(!n)return;if(!S.data.students[n])S.data.students[n]={sel:[],hist:[]};S.student=n;$('#stuNew').value='';save();renderStudents();renderList();renderHist();show()};
+$('#clr').onclick=()=>{S.sel=new Set();persist();renderList();show()};
+$('#mkQ').onclick=()=>make(false);$('#mkQS').onclick=()=>{if(S.book.noSolution){toast('이 교재는 해설 파일이 없어 문제지만 만들 수 있습니다');return}make(true)};
+$('#expOvr').onclick=()=>{const b=new Blob([JSON.stringify(S.ovr,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=S.bookId+'-보정.json';a.click()};
+window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(show,250)});
+$('#bookSel').innerHTML=BOOKS.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+$('#bookSel').onchange=e=>openBook(e.target.value);
+load();openBook(BOOKS[0].id);
+</script>
+</body>
+</html>
