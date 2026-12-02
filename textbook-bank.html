@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오답관리</title>
+<title>오답 프로그램</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <style>
@@ -106,7 +106,7 @@ h3:first-child{margin-top:0}
 </head>
 <body>
 <header>
-  <h1>오답관리</h1>
+  <div id="brand" style="display:flex;align-items:center;gap:12px;margin-right:8px"><div style="width:40px;height:40px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center"><img id="brandLogo" style="height:30px"></div><div><div id="brandName" style="font-size:12px;opacity:.85;line-height:1.2"></div><h1 style="margin:0;line-height:1.2">오답 프로그램</h1></div></div>
   <span id="hdrTools" style="display:none;gap:10px;align-items:center;flex-wrap:wrap">
   <button id="pickQ">문제 PDF 선택</button><span class="chip" id="chipQ">문제 파일 없음</span>
   <button id="pickS">해설 PDF 선택</button><span class="chip" id="chipS">해설 파일 없음</span>
@@ -494,9 +494,10 @@ function hd(){return S.data.hdr=Object.assign({name:'이끌림수학학원',logo
 let HLOGO=null;
 async function loadLogo(){const u=hd().logo||LOGO_DEF;HLOGO=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u})}
 const HDK=[['hdNameOn','nameOn'],['hdLogoOn','logoOn'],['hdMetaOn','metaOn'],['hdStuOn','stuOn'],['hdRndOn','rndOn']];
-function syncHd(){const h=hd();$('#hdName').value=h.name;$('#hdLogoPrev').src=h.logo||LOGO_DEF;HDK.forEach(([id,k])=>$('#'+id).checked=!!h[k])}
+function syncBrand(){const h=hd();$('#brandLogo').src=h.logo||LOGO_DEF;$('#brandName').textContent=h.name||''}
+function syncHd(){syncBrand();const h=hd();$('#hdName').value=h.name;$('#hdLogoPrev').src=h.logo||LOGO_DEF;HDK.forEach(([id,k])=>$('#'+id).checked=!!h[k])}
 function initHd(){syncHd();
-  $('#hdName').oninput=e=>{hd().name=e.target.value;save()};
+  $('#hdName').oninput=e=>{hd().name=e.target.value;save();syncBrand()};
   HDK.forEach(([id,k])=>$('#'+id).onchange=e=>{hd()[k]=e.target.checked;save()});
   $('#hdLogoUp').onclick=()=>$('#hdLogoFile').click();
   $('#hdLogoDef').onclick=()=>{hd().logo=null;save();syncHd()};
