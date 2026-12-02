@@ -79,6 +79,23 @@ h3:first-child{margin-top:0}
 .nb.on{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
 .empty{color:var(--sub);text-align:center;padding:70px 10px}
 @media(max-width:700px){#pnWrap{flex-direction:column}#pgCol{width:100%;border-right:none;border-bottom:1px solid var(--line)}#pgList{max-height:200px}}
+#gm{position:fixed;inset:0;background:rgba(31,42,37,.45);display:none;z-index:20;align-items:center;justify-content:center}
+#gm .box{background:#fff;border-radius:14px;width:min(900px,94vw);height:min(620px,88vh);display:flex;flex-direction:column;overflow:hidden}
+#gm .top{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
+#gm .top button{margin-left:auto}
+#gm .bd{display:flex;flex:1;min-height:0}
+#gList{width:240px;border-right:1px solid var(--line);overflow-y:auto;padding:10px;flex:none}
+.gh{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:7px;cursor:pointer;font-size:14px}
+.gh.on{border-color:var(--teal);background:#f3f7f5;font-weight:600}
+#gBody{flex:1;display:flex;flex-direction:column;min-width:0}
+#gRows{flex:1;overflow-y:auto;padding:6px 16px}
+.gr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf1ee;font-size:15px}
+.gr .bt{margin-left:auto;display:flex;gap:8px}
+.gr .bt button{padding:6px 16px}
+.gr .bt button.o.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.gr .bt button.x2.on{background:var(--tealbg);border:2px solid var(--teal);color:var(--teal);font-weight:600;padding:5px 15px}
+#gFoot{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+@media(max-width:700px){#gm .bd{flex-direction:column}#gList{width:100%;max-height:150px;border-right:none;border-bottom:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -145,7 +162,7 @@ h3:first-child{margin-top:0}
     <div class="opt"><button id="clr">목록 비우기</button></div>
     <button class="pri" id="mkQ" style="width:100%;padding:11px;margin-bottom:8px">문제지 만들기 (PDF)</button>
     <button id="mkQS" style="width:100%;padding:11px">문제지 + 해답지 같이 (PDF)</button>
-    <h3>출력 기록</h3>
+    <h3>출력 기록 <button id="openG" class="small" style="margin-left:6px;padding:3px 10px">채점</button></h3>
     <div id="hist" class="small"></div>
     <h3>위치 확인이 필요한 번호</h3>
     <div class="hint">눌러서 근처 페이지로 이동한 뒤 「번호 위치 보정」으로 드래그하세요.</div>
@@ -155,6 +172,13 @@ h3:first-child{margin-top:0}
     <div class="opt"><button id="expOvr" class="small">보정 내용 내려받기</button></div>
   </aside>
 </main>
+<div id="gm"><div class="box">
+  <div class="top"><span id="gTtl">재시험 채점</span><button id="gClose">닫기</button></div>
+  <div class="bd"><div id="gList"></div>
+    <div id="gBody"><div id="gRows"></div>
+      <div id="gFoot"><span id="gSum"></span><span style="flex:1"></span>
+        <button id="gNext" class="pri">틀린 문제로 다음 문제지 만들기</button><button id="gNextA">해답지도 같이</button></div></div></div>
+</div></div>
 <div id="msg"></div>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -297,8 +321,9 @@ function renderStudents(){
 }
 function renderHist(){
   const h=(S.student&&stu().hist)||[];
-  $('#hist').innerHTML=h.slice(-6).reverse().map((e,i)=>`<div class="row"><span>${e.date} · ${e.keys.length}문제 ${e.withAns?'(해답 포함)':''}</span><button class="x" data-i="${h.length-1-i}">불러오기</button></div>`).join('')||'<span class="hint">아직 없습니다.</span>';
-  $('#hist').querySelectorAll('.x').forEach(b=>b.onclick=()=>{S.sel=new Set(stu().hist[+b.dataset.i].keys);persist();show();renderList()});
+  $('#hist').innerHTML=h.slice(-6).reverse().map((e,i)=>`<div class="row"><span>${e.date} · ${e.keys.length}문제 ${e.withAns?'(해답 포함)':''}</span><span><button class="x g" data-i="${h.length-1-i}">채점</button><button class="x" data-i="${h.length-1-i}">불러오기</button></span></div>`).join('')||'<span class="hint">아직 없습니다.</span>';
+  $('#hist').querySelectorAll('.x:not(.g)').forEach(b=>b.onclick=()=>{S.sel=new Set(stu().hist[+b.dataset.i].keys);persist();show();renderList()});
+  $('#hist').querySelectorAll('.x.g').forEach(b=>b.onclick=()=>openGrade(+b.dataset.i));
 }
 function renderMissing(){
   const box=[];
@@ -408,10 +433,44 @@ async function make(withAns){
   const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
   pages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.86),'JPEG',0,0,210,297)});
   doc.save(`오답_${S.student||'학생'}_${today().replace(/\./g,'')}${withAns?'_해답포함':''}.pdf`);
-  if(S.student){const h=stu().hist=stu().hist||[];h.push({date:today(),keys,withAns});save();renderHist()}
+  if(S.student){const h=stu().hist=stu().hist||[];h.push({id:Date.now(),date:today(),keys,withAns,bookId:S.bookId,round:S._next?S._next.round:1,from:S._next?S._next.from:null});save();renderHist()}
   toast('PDF를 저장했습니다');
 }
+/* 재시험 채점 */
+function hbook(e){const b=BOOKS.find(x=>x.id===(e.bookId||S.bookId));return b?b.title+' '+b.sub:''}
+function openGrade(i){
+  if(!S.student){toast('학생을 먼저 선택하세요');return}
+  const h=stu().hist||[];if(!h.length){toast('출력 기록이 없습니다');return}
+  S.gi=(i==null?h.length-1:i);$('#gm').style.display='flex';renderGrade();
+}
+function renderGrade(){
+  const h=stu().hist||[],e=h[S.gi];if(!e)return;e.res=e.res||{};
+  $('#gList').innerHTML=h.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const done=x.res&&x.keys.every(k=>x.res[k]);
+    return `<div class="gh${i===S.gi?' on':''}" data-i="${i}"><div>${x.date} · ${hbook(x)}</div><div class="hint">${x.keys.length}문제 · ${x.round||1}차${done?' · 채점 완료':''}</div></div>`}).join('');
+  $('#gList').querySelectorAll('.gh').forEach(d=>d.onclick=()=>{S.gi=+d.dataset.i;renderGrade()});
+  const bk=BK[e.bookId||S.bookId]||S.book,single=bk&&bk.single,same=(e.bookId||S.bookId)===S.bookId&&S.book;
+  const st=$('#gRows').scrollTop;
+  $('#gTtl').textContent=`${e.date} ${hbook(e)} ${e.round||1}차 · 채점`;
+  $('#gRows').innerHTML=e.keys.map(k=>{const[s,n]=k.split(':'),r=e.res[k],p=same?firstPage('q',k):null;
+    return `<div class="gr"><span><b>${single?n+'번':s+'구간 '+n+'번'}</b> <span class="hint">${p?'p.'+p:''}</span></span><span class="bt"><button class="o${r==='o'?' on':''}" data-k="${k}" data-v="o">맞음</button><button class="x2${r==='x'?' on':''}" data-k="${k}" data-v="x">틀림</button></span></div>`}).join('');
+  $('#gRows').scrollTop=st;
+  $('#gRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{e.res[b.dataset.k]=b.dataset.v;save();renderGrade();renderHist()});
+  const o=e.keys.filter(k=>e.res[k]==='o').length,x=e.keys.filter(k=>e.res[k]==='x').length,u=e.keys.length-o-x;
+  $('#gSum').textContent=`맞음 ${o} · 틀림 ${x}`+(u?` · 미채점 ${u}`:'');
+}
+async function nextRound(withAns){
+  const h=stu().hist||[],e=h[S.gi];if(!e)return;
+  const wrong=e.keys.filter(k=>e.res&&e.res[k]==='x');
+  if(!wrong.length){toast('틀림으로 표시한 문제가 없습니다');return}
+  const bid=e.bookId||S.bookId;$('#gm').style.display='none';
+  if(bid!==S.bookId)await openBook(bid);
+  S.sel=new Set(wrong);persist();renderList();
+  S._next={from:e.id||null,round:(e.round||1)+1};
+  try{await make(withAns)}finally{S._next=null}
+}
 /* 이벤트 */
+$('#openG').onclick=()=>openGrade();$('#gClose').onclick=()=>$('#gm').style.display='none';
+$('#gNext').onclick=()=>nextRound(false);$('#gNextA').onclick=()=>{if(S.book&&S.book.noSolution){toast('이 교재는 해설 파일이 없어 문제지만 만들 수 있습니다');return}nextRound(true)};
 $('#pickQ').onclick=()=>$('#fileQ').click();$('#pickS').onclick=()=>$('#fileS').click();
 $('#fileQ').onchange=async e=>{if(e.target.files[0]){await setDoc('q',e.target.files[0]);S.page=1;await show()}};
 $('#fileS').onchange=async e=>{if(e.target.files[0]){await setDoc('s',e.target.files[0]);if(S.mode==='s')await show()}};
