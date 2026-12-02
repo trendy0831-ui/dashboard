@@ -1,30 +1,41 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>첫 화면 샘플 (미리보기)</title>
 <style>
-:root{--t:#35493D}*{box-sizing:border-box}body{margin:0;background:#F4F6F3;font:14px "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#26352D}
-.hd{background:var(--t);color:#fff;height:60px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
-.lg{display:flex;align-items:center;gap:10px}.lb{width:36px;height:36px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}
-.st{display:flex;gap:6px;font-size:13px}.st span{padding:6px 14px;border-radius:16px;color:#cfe0d8}.st .on{background:#fff;color:var(--t);font-weight:600}
-.mn{max-width:1080px;margin:0 auto;padding:28px 24px 40px}
-h1{font-size:26px;margin:0}.sub{font-size:13px;color:#849087;margin-top:4px}
-.fd{background:#fff;border:1px solid #E3E8E3;border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:12px;margin:18px 0 26px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--t)}
-.bt{height:36px;padding:0 16px;border:1px solid var(--t);border-radius:8px;background:#fff;color:var(--t);cursor:pointer;font-size:14px;transition:.15s}.bt:hover{background:var(--t);color:#fff}
-.sr{width:100%;height:42px;border:1px solid #E3E8E3;border-radius:10px;padding:0 14px;background:#fff;margin:10px 0 12px;font-size:14px}
-.tb{display:flex;gap:6px;margin-bottom:14px}.tb button{height:36px;padding:0 18px;border:1px solid #E3E8E3;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;transition:.15s}.tb button.on{background:var(--t);color:#fff;border-color:var(--t)}
-.it{display:flex;align-items:center;height:62px;padding:0 18px;background:#fff;border:1px solid #E3E8E3;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.15s}.it:hover{background:#eef3ef;border-color:var(--t)}
-.it b{font-size:16px;font-weight:600}.it small{color:#849087;font-size:12px;margin-left:10px}.it .r{margin-left:auto;text-align:right}.it .ar{margin-left:16px;color:#849087}
+:root{--t:#35493D;--line:#E3E8E3;--sub:#849087;--ink:#26352D}*{box-sizing:border-box}
+body{margin:0;background:#F4F6F3;font:15px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink)}
+.hd{background:var(--t);color:#fff;height:68px;padding:0 28px;display:flex;align-items:center;justify-content:space-between}
+.lg{display:flex;align-items:center;gap:14px}.lb{width:44px;height:44px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center}
+.lg b{font-size:21px;font-weight:700}.lg i{width:1px;height:20px;background:rgba(255,255,255,.5)}.lg span{font-size:14px;opacity:.9}
+.st{display:flex;align-items:center;gap:10px;font-size:14px;color:#cfe0d8}
+.st .p{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:20px}.st .n{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.st .on{background:#F4F1E6;color:var(--t);font-weight:600}.st .on .n{background:var(--t)}.st .d{width:22px;height:1px;background:rgba(255,255,255,.4)}
+.mn{max-width:1080px;margin:0 auto;padding:30px 24px 48px}
+.tt{display:flex;align-items:center;gap:16px;margin-bottom:22px}.tt h1{margin:0;font-size:30px;font-weight:700}.tt div div{font-size:14px;color:var(--sub);margin-top:4px}
+.cd{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 22px}
+.fd{display:flex;align-items:center;gap:16px;margin-bottom:16px}.fd .v{width:1px;height:26px;background:var(--line)}
+.ok{display:flex;align-items:center;gap:8px;color:var(--ink);flex:1}
+.pb{height:40px;padding:0 18px;border:0;border-radius:10px;background:var(--t);color:#fff;font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:.15s}.pb:hover{background:#4a6556}
+.ls{padding:20px 22px 12px}.lh{display:flex;align-items:center;gap:10px}.lh b{font-size:19px;font-weight:700;flex:1}.lh span{font-size:14px;color:var(--sub)}
+.sr{position:relative;margin:14px 0 14px}.sr input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px 0 44px;font:inherit;background:#fff}.sr svg{position:absolute;left:14px;top:12px}
+.tb{display:flex;gap:8px;margin-bottom:14px}.tb button{height:38px;padding:0 22px;border:1px solid var(--line);border-radius:20px;background:#fff;font:inherit;cursor:pointer;transition:.15s}.tb button:hover{border-color:var(--t)}.tb button.on{background:var(--t);color:#fff;border-color:var(--t)}
+.it{display:flex;align-items:center;height:64px;padding:0 20px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.it:hover{background:#e7eee9;border:1.5px solid var(--t)}.it b{font-size:19px;font-weight:700}.it small{color:var(--sub);font-size:14px;margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
+.it .r{margin-left:auto;font-size:17px}.it .r em{font-style:normal;color:var(--sub);font-size:14px;margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}.it .ar{margin-left:18px}
 </style></head><body>
-<div class="hd"><div class="lg"><div class="lb"><svg width="22" height="24" viewBox="0 0 26 28"><polygon points="13,1 25,8 25,20 13,27 1,20 1,8" fill="none" stroke="#1D8A72" stroke-width="5"/></svg></div><div><div style="font-size:11px;opacity:.85">이끌림수학학원</div><div style="font-size:18px;font-weight:600">오답 프로그램</div></div></div>
-<div class="st"><span class="on">01 교재 선택</span><span>02 오답 문제 선택</span><span>03 문제지 만들기</span></div></div>
-<div class="mn"><h1>교재 선택</h1><div class="sub">오답 문제를 만들 교재를 선택해 주세요.</div>
-<div class="fd"><b>교재 PDF 폴더</b><span class="dot"></span><span style="color:#849087;flex:1">폴더가 연결되었습니다.</span><button class="bt">폴더 변경</button></div>
-<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:17px;font-weight:600">교재 목록</span><span id="cnt" style="font-size:13px;color:#849087"></span></div>
-<input class="sr" id="q" placeholder="교재명 검색"><div class="tb"><button class="on" data-g="">전체</button><button data-g="중1">중1</button><button data-g="중2">중2</button></div><div id="ls"></div></div>
+<div class="hd"><div class="lg"><div class="lb"><svg width="28" height="30" viewBox="0 0 26 28"><polygon points="13,1 25,8 25,20 13,27 1,20 1,8" fill="none" stroke="#1D8A72" stroke-width="5"/></svg></div><b>오답 프로그램</b><i></i><span>이끌림수학학원</span></div>
+<div class="st"><div class="p on"><span class="n">1</span>교재 선택</div><span class="d"></span><div class="p"><span class="n">2</span>오답 문제 선택</div><span class="d"></span><div class="p"><span class="n">3</span>문제지 만들기</div></div></div>
+<div class="mn">
+<div class="tt"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#35493D" stroke-width="1.6" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z" fill="#35493D" fill-opacity=".15"/><path d="M12 6.5v13"/></svg><div><h1>교재 선택</h1><div>오답 문제를 만들 교재를 선택해 주세요.</div></div></div>
+<div class="cd fd"><svg width="34" height="34" viewBox="0 0 24 24" fill="#35493D"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg><b style="font-size:17px">교재 PDF 폴더</b><span class="v"></span>
+<span class="ok"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#35493D"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>폴더가 연결되었습니다.</span>
+<button class="pb"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>폴더 변경</button></div>
+<div class="cd ls"><div class="lh"><svg width="26" height="26" viewBox="0 0 24 24" fill="#35493D"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/></svg><b>교재 목록</b><span id="cnt"></span></div>
+<div class="sr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#849087" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="교재명 검색"></div>
+<div class="tb"><button class="on" data-g="">전체</button><button data-g="중1">중1</button><button data-g="중2">중2</button><button data-g="중3">중3</button></div><div id="ls"></div></div></div>
 <script>
-const B=[['쎈B','중1-2','743문항 · 11단원'],['베이직쎈','중1-2','995문항 · 문제만'],['수매씽 유형','중1-2','1,042문항'],['수매씽 워크북','중1-2','672문항 · 문제만'],['고쟁이','중1-2','513문항'],['수매씽 유형','중2-1','1,071문항'],['고쟁이','중2-1','587문항']];
-let g='',q='';
+const B=[['쎈B','중1-2','743문항','11단원'],['베이직쎈','중1-2','995문항','문제만'],['수매씽 유형','중1-2','1,042문항',''],['수매씽 워크북','중1-2','672문항','문제만'],['고쟁이','중1-2','513문항',''],['수매씽 유형','중2-1','1,071문항',''],['고쟁이','중2-1','587문항','']];
+let g='',q='';const ch='<svg class="ar" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="#26352D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l7 7-7 7"/></svg>';
 function r(){const l=B.filter(b=>(!g||b[1].startsWith(g))&&b[0].includes(q));cnt.textContent=(g||q)?l.length+'개 / 총 7개 교재':'총 7개 교재';
-ls.innerHTML=l.map(b=>`<div class="it"><b>${b[0]}</b><small>${b[1]}</small><span class="r">${b[2]}</span><span class="ar">›</span></div>`).join('')||'<div style="color:#849087;padding:14px">검색 결과가 없습니다.</div>'}
+ls.innerHTML=l.map(b=>`<div class="it"><b>${b[0]}</b><small>${b[1]}</small><span class="r">${b[2]}${b[3]?'<em>'+b[3]+'</em>':''}</span>${ch}</div>`).join('')||'<div style="color:#849087;padding:16px 4px">'+(q?'검색 결과가 없습니다.':'아직 등록된 중3 교재가 없습니다.')+'</div>'}
 document.querySelectorAll('.tb button').forEach(x=>x.onclick=()=>{document.querySelectorAll('.tb button').forEach(y=>y.classList.remove('on'));x.classList.add('on');g=x.dataset.g;r()});
-q_=document.getElementById('q');q_.oninput=e=>{q=e.target.value.trim();r()};r();
+document.getElementById('q').oninput=e=>{q=e.target.value.trim();r()};r();
 </script></body></html>
