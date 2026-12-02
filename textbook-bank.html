@@ -10,18 +10,15 @@
 :root{--teal:#2E4B3E;--teal2:#3b5a4b;--tealbg:#ECF2ED;--line:#D8DED9;--ink:#26352D;--sub:#6D7471;--bg:#F2F5F0}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
-header{background:#304A3E;color:#fff;padding:8px 28px;min-height:68px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-header h1{font-size:18px;margin:0 8px 0 0;font-weight:600}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;min-height:62px;display:flex;gap:14px;align-items:center;position:sticky;top:0;z-index:8}
+header h1{font-size:19px;margin:0 10px 0 0;font-weight:700;white-space:nowrap}
 button,select,input{font:inherit}
 button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
 button:hover{border-color:var(--teal)}
 button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
 button.pri:hover{background:var(--teal2)}
-header button,header select{background:#fff;color:var(--ink)}
-header .chip{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.18)}
-header .chip.ok{background:#fff;color:var(--teal);font-weight:600}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:#F1F3F1;color:var(--sub);white-space:nowrap}
+.chip.ok{background:var(--tealbg);color:var(--teal);font-weight:600}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .bar .sp{flex:1}
@@ -50,12 +47,55 @@ h3:first-child{margin-top:0}
 #pop select,#pop input{margin:2px 0;width:100%;padding:6px}
 #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--teal);color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:9}
 .opt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
-.stepper{display:flex;gap:8px;align-items:center;margin-left:auto}.stepper .dsh{width:22px;height:1px;background:rgba(255,255,255,.4)}
-.stp{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 14px 5px 6px;border-radius:999px;color:rgba(255,255,255,.8);cursor:pointer;background:none;border:none;transition:.15s}
-.stp .n{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
-.stp.on{background:#FAFBF5;color:var(--teal);font-weight:600}.stp.on .n{background:var(--teal)}
-#backBtn{display:none;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:14px}#backBtn:hover{background:rgba(255,255,255,.26)}
+.tnav button{border:0;background:none;padding:8px 14px;border-radius:8px;font-size:15px;font-weight:600;color:#4A554F}.tnav button.on{background:var(--tealbg);color:var(--teal)}
+.stepper{display:flex;gap:18px;margin:0 auto}.stp{display:flex;align-items:center;gap:6px;color:#A9B0AC;cursor:pointer;white-space:nowrap;font-size:14px}.stp.on{color:var(--ink);font-weight:700}
+.stp i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#DDE3DF;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}.stp.on i{background:var(--teal)}
+.who{margin-left:auto;font-size:13px;color:var(--sub);white-space:nowrap}
+.scrn{min-height:calc(100vh - 62px)}
+.wrap{height:calc(100vh - 62px);padding:14px 20px;display:flex;gap:14px}
+.pn{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.scr{overflow:auto;min-height:0;flex:1}
+.ft{border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;background:#fff}.ftc{flex-direction:column;align-items:stretch}
+.cnt{font-size:16px;font-weight:700;text-align:center;white-space:nowrap}.cnt em{font-style:normal;color:var(--teal)}
+.b{height:42px;padding:0 18px;border:1px solid var(--line);border-radius:9px;background:#fff;white-space:nowrap}
+.bp{height:42px;padding:0 20px;border:0;border-radius:9px;background:var(--teal);color:#fff;font-weight:700;white-space:nowrap}.bp:hover{background:#25402F}.bp:disabled{background:#B9C8BF;cursor:default}
+.sm{height:32px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px;white-space:nowrap}.sm.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.vb{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.opt1{padding:4px 18px 14px}.opt1 h5{font-size:15px;margin:16px 0 8px}.opt1 select,.opt1 input{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
+.seg2{display:flex;gap:6px}.seg2 button,.sbk{flex:1;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff}.seg2 button.on,.sbk.on{background:var(--tealbg);border-color:#9DB8A7;font-weight:700;color:var(--teal)}.sbk{flex:none;padding:0 12px}.sbk.off{color:#aaa;border-style:dashed}
+.tb2{flex:1;height:48px;border:0;border-radius:0;background:#fff;color:var(--sub);font-size:15px;border-bottom:3px solid transparent}.tb2.on{color:var(--ink);font-weight:700;border-color:var(--teal)}
+.stat{display:flex;gap:20px;border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px}.stat .big{font-size:30px;font-weight:800}
+.bars{flex:1;display:flex;align-items:flex-end;gap:10px;height:130px;border-left:1px solid var(--line);padding-left:16px;overflow-x:auto}.bars div{flex:1;min-width:54px;text-align:center;font-size:11px;color:var(--sub)}.bars s{display:block;background:#7FA58E;border-radius:3px 3px 0 0;margin:3px auto;width:28px;text-decoration:none}
+.t2{width:calc(100% - 32px);margin:0 16px 16px;border-collapse:collapse}.t2 th{background:#F5F7F5;font-weight:600;color:var(--sub);font-size:12px;padding:9px;text-align:left}.t2 td{padding:9px;border-bottom:1px solid #EEF1EF;font-size:14px}
+.ar{border:0;background:none;color:#8C968F;font-size:12px;padding:2px 6px}.ar:hover{color:var(--teal)}.ar:disabled{opacity:.3}
+.dark{background:#2E4B3E;border:0}.dark .vb{border-color:#46624F;color:#fff}.dark .vb select{height:34px;border-radius:7px;border:0;padding:0 8px}
+.qc{background:#fff;border-radius:12px;margin:0 14px 12px;overflow:hidden}.qc .ch{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #EEF1EF}.qc .ch b{font-size:18px}.qc .ch .src{margin-left:auto;font-size:11px;color:var(--sub)}
+.qc .cb{display:flex;gap:12px;padding:12px 16px}.qc .im{flex:1;min-width:0}.qc .im img{max-width:100%;max-height:260px;display:block}.qc .act{display:flex;flex-direction:column;gap:6px}
+.qc .sl{font-size:12px;color:var(--teal);padding:0 16px 10px}
+.form{padding:20px 26px}.form .r2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:16px}.form label{display:block;font-weight:700;margin-bottom:6px}
+.form input:not([type=checkbox]){width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff}
+.pills button{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:#fff;margin:0 5px 6px 0}.pills button.on{background:var(--tealbg);border-color:#9DB8A7;color:var(--teal);font-weight:700}
+.dbox{background:#F7F9F7;border-radius:12px;padding:18px;margin-top:8px}
+.lay{display:flex;gap:10px;flex-wrap:wrap}.lay button{width:96px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 8px 6px;font-size:12px}.lay button.on{border:2px solid var(--teal);color:var(--teal);font-weight:700}
+.lay .ic{height:60px;width:auto;display:grid;gap:4px;margin-bottom:5px}.lay .ic i{background:#DDE3DF;border-radius:3px}.lay button.on .ic i{background:#9EC2AC}
+.ic2{height:80px;border:1px solid #ccc;border-radius:3px;padding:8px;background:#fff;margin-bottom:5px}.hd1 .a{border-left:3px solid #222;height:8px;background:#444;width:70%}.hd1 .b{border-top:2px solid #222;margin-top:6px}.hd2 .a{border:1px solid #222;height:20px;display:flex;align-items:center;justify-content:center}.hd2 .a div{width:50%;height:6px;background:#444}
+.ck{display:flex;flex-wrap:wrap;gap:6px 16px}.ck label{font-weight:400;display:flex;gap:5px;align-items:center;margin:0}
+.dot{width:30px;height:30px;border-radius:50%;border:0;padding:0;outline-offset:3px}.dot.on{outline:3px solid var(--ink)}
+.pvw{background:#E9EDEA;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}.pvw img{width:100%;max-width:520px;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
+#lib{display:flex;gap:22px;padding:22px 24px}
+.libside{width:200px;flex:none}.libside .g{font-size:12px;color:var(--sub);margin:4px 0 8px 6px}.libside button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-radius:9px;font-size:15px;color:#4A554F;margin-bottom:2px}.libside button.on{background:var(--teal);color:#fff;font-weight:700}
+.libmain{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;align-self:flex-start}
+.lbar{display:flex;gap:8px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.lbar select,.lbar input{height:40px;border:1px solid var(--line);border-radius:9px;padding:0 12px}
+.pill{height:38px;padding:0 16px;border:1px solid var(--line);border-radius:19px;background:#fff;margin-right:4px}.pill.on{background:var(--tealbg);border-color:#9DB8A7;color:var(--teal);font-weight:700}
+.goal{display:flex;gap:16px;padding:14px 18px;background:#F7F9F7;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub);align-items:center;flex-wrap:wrap}.goal b{color:var(--ink);font-size:18px;margin-right:3px}
+.ltb{width:100%;border-collapse:collapse}.ltb th{font-weight:600;color:var(--sub);font-size:13px;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}.ltb td{padding:13px 14px;border-bottom:1px solid #EEF1EF;vertical-align:middle}
+.bkt{display:inline-block;background:#F1F3F1;border-radius:12px;padding:3px 10px;font-size:12px;color:#4A554F;white-space:nowrap}
+.tt{font-weight:700;font-size:15px}.tt+div{font-size:12px;color:var(--teal);margin-top:3px}
+.chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rd{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;white-space:nowrap}.rd.cur{border-color:var(--teal);color:var(--teal);font-weight:700}.rd.ok{background:var(--teal);color:#fff;border-color:var(--teal)}.rd.wait{border-style:dashed;color:var(--sub)}.arr{color:#B0B8B3;font-size:11px}
+.lact{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}.lact .nx{border-color:var(--teal);color:var(--teal);font-weight:700}
+tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 #home{max-width:1080px;margin:0 auto;padding:28px 20px 40px}
+#work #pnWrap{flex:1;min-height:0;border:0;border-radius:0}#work #pgList{max-height:none;flex:1}#work #pgCol{min-height:0}#work #numCol{overflow:auto}#pvWrap{overflow:auto;flex:1}
 .gbar{display:flex;gap:8px;margin:0 0 14px}.gbar button{height:38px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:#fff;transition:.15s}.gbar button.on{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0 8px}.seg button{flex:1;height:36px;border:0;border-radius:0;background:#fff}.seg button.on{background:var(--teal);color:#fff;font-weight:600}
 .rno{width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
@@ -116,16 +156,28 @@ h3:first-child{margin-top:0}
 <body>
 <div id="prog" style="display:none;position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;box-shadow:0 6px 24px rgba(0,0,0,.18);min-width:320px"><div id="progT" style="font-weight:600"></div><div id="progD" class="hint" style="margin-top:4px"></div><div style="height:6px;background:var(--tealbg);border-radius:3px;margin-top:10px;overflow:hidden"><div id="progB" style="height:6px;width:0;background:var(--teal);transition:width .2s"></div></div><button id="progX" style="display:none;margin-top:10px">닫기</button></div>
 <header>
-  <div id="brand" style="display:flex;align-items:center;gap:14px;margin-right:8px"><div style="width:44px;height:44px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center"><img id="brandLogo" style="height:32px"></div><h1 style="margin:0;font-size:21px;font-weight:700">오답 프로그램</h1><i style="width:1px;height:20px;background:rgba(255,255,255,.5)"></i><span id="brandName" style="font-size:14px;opacity:.9"></span></div>
-  <span id="hdrTools" style="display:none;gap:10px;align-items:center;flex-wrap:wrap">
-  <button id="pickQ">문제 PDF 선택</button><span class="chip" id="chipQ">문제 파일 없음</span>
-  <button id="pickS">해설 PDF 선택</button><span class="chip" id="chipS">해설 파일 없음</span>
-  <span class="chip" id="hintChip" style="background:none;font-size:12px;opacity:.85"></span>
-  </span>
+  <div id="brand" style="display:flex;align-items:center;gap:10px;cursor:pointer"><img id="brandLogo" style="height:34px"><h1>오답 프로그램</h1></div>
+  <nav class="tnav"><button id="navLib" class="on">내 오답 학습지</button><button id="navMake">오답 만들기</button></nav>
+  <div class="stepper" id="stepper" style="display:none"><span class="stp" data-s="1"><i>1</i>오답 선택</span><span class="stp" data-s="2"><i>2</i>상세 편집</span><span class="stp" data-s="3"><i>3</i>구성 설정</span></div>
+  <span class="who" id="who"><span id="brandName"></span></span>
   <input type="file" id="fileQ" accept="application/pdf" hidden><input type="file" id="fileS" accept="application/pdf" hidden>
-  <span class="stepper"><button id="backBtn">‹ 이전</button><button class="stp on" data-s="1"><span class="n">1</span>교재 선택</button><span class="dsh"></span><button class="stp" data-s="2"><span class="n">2</span>오답 문제 선택</button><span class="dsh"></span><button class="stp" data-s="3"><span class="n">3</span>문제지 만들기</button></span>
 </header>
-<div id="home">
+<!-- 내 오답 학습지 -->
+<div id="lib" class="scrn">
+ <div class="libside"><div class="g">수업 준비</div><button class="on">내 오답 학습지</button><div class="g" style="margin-top:18px">만들기</div><button id="libMake2">오답 만들기</button><button id="libPaste">선택 목록 붙여넣기</button></div>
+ <div class="libmain">
+  <div class="lbar"><span id="lbGrade"></span>
+   <select id="lbStu"></select>
+   <select id="lbDone"><option value="0">진행 중만</option><option value="1">완료 포함 전체</option></select>
+   <input id="lbQ" placeholder="학습지 이름 · 교재로 찾기" style="flex:1;min-width:180px">
+   <button class="bp" id="libMake">+ 오답 만들기</button></div>
+  <div class="goal"><span id="lbSum"></span><span style="margin-left:auto">목표: 틀린 문제가 <b style="font-size:13px">0개</b>가 될 때까지 오답의 오답을 반복</span></div>
+  <table class="ltb"><thead><tr><th>교재</th><th>학습지명 · 학생</th><th>차수 진행</th><th>만든 날</th><th></th></tr></thead><tbody id="lbBody"></tbody></table>
+  <div id="lbEmpty" class="hint" style="padding:40px;text-align:center;display:none"></div>
+ </div>
+</div>
+<!-- 교재 선택 -->
+<div id="home" class="scrn" style="display:none">
   <div style="margin-bottom:22px"><div style="font-size:30px;font-weight:700">교재 선택</div><div class="hint" style="margin-top:4px;font-size:14px">오답 문제를 만들 교재를 선택해 주세요.</div></div>
   <div id="dirBar" class="cd" style="display:none;margin:0 0 16px;padding:14px 22px">
     <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
@@ -146,91 +198,114 @@ h3:first-child{margin-top:0}
     <div id="bookList"></div>
   </div>
 </div>
-<main id="work" style="display:none">
-  <section class="card">
-    <div class="vbar">
-      <span class="ttl" id="bookTtl"></span>
-      <span class="sp" style="flex:1"></span>
-      <span class="hint">보기</span>
-      <button id="vPN" class="on">쪽 · 번호</button>
-      <button id="vPV">페이지 보며 클릭</button>
-      <button id="toHome">다른 교재 선택</button>
-    </div>
-    <div id="pnWrap">
-      <div id="pgCol">
-        <div id="pgBtns"><button id="pgAll">모든 쪽 보기</button><button id="pgNone">모두 지우기</button></div>
-        <div id="pgList"></div>
-      </div>
-      <div id="numCol">
-        <div id="numArea"></div>
-        <div class="hint" id="selInfo" style="margin:6px 0 10px"></div>
-        <div class="hint" style="margin-bottom:10px">쪽 번호는 PDF 파일의 쪽 기준입니다. 틀린 번호만 눌러 주세요.</div>
-        <button class="pri" id="go3">문제지 만들기</button>
-      </div>
-    </div>
-    <div id="pvWrap" style="display:none">
-    <div class="bar">
-      <span class="tabs"><button id="tabQ" class="on">문제 보기</button> <button id="tabS">해설 보기</button></span>
-      <button id="prev">◀</button>
-      <input id="pg" type="number" min="1" style="width:70px;padding:6px"> <span id="pgTot" class="hint"></span>
-      <button id="next">▶</button>
-      <span class="sp"></span>
-      <button id="fixBtn">번호 위치 보정</button>
-    </div>
-    <div class="hint" id="hintTxt">틀린 문제를 누르면 오답으로 담깁니다. 다시 누르면 취소됩니다.</div>
-    <div id="stage"><canvas id="cv"></canvas><div id="ov"></div><div id="drag"></div><div id="pop"></div></div>
-    </div>
-  </section>
-  <aside class="card">
-    <h3>학생</h3>
-    <div class="opt"><select id="stuSel" style="flex:1;padding:7px"></select></div>
-    <div class="opt"><input id="stuNew" placeholder="새 학생 이름" style="flex:1;padding:7px"><button id="stuAdd">추가</button></div>
-    <h3>담은 오답 <span id="cnt" class="hint"></span></h3>
-    <div class="hint" id="wnote"></div>
-    <div class="seg"><button id="m0" class="on">교재 순서</button><button id="m1">직접 정렬</button></div>
-    <div id="list"></div>
-    <div class="hint" id="minfo" style="margin:4px 0 8px"></div>
-    <h3>유사 문제</h3>
-    <div class="opt"><label class="small"><input type="checkbox" id="simOn"> 유사 문제 함께 내기</label></div>
-    <div id="simBox" style="display:none">
-      <div class="opt small">오답 1개당 <span id="simCnt"></span></div>
-      <div class="opt small" id="simBooks"></div>
-      <div class="hint">같은 단원에서 원래 문제와 비슷한 위치의 문제를 골라 줍니다.</div>
-      <div id="simTbl" style="margin-top:8px"></div>
-    </div>
-    <div class="opt small">풀이 공간
-      <select id="wsSel"><option value="160">작게</option><option value="280" selected>보통</option><option value="420">크게</option></select>
-    </div>
-    <div class="opt"><button id="clr">목록 비우기</button></div>
-    <div class="opt"><button id="selCopy">선택 목록 복사</button><button id="selPaste">붙여넣기로 불러오기</button></div>
-    <h3>오답 제목</h3>
-    <input id="wTitle" style="width:100%;padding:8px;box-sizing:border-box;margin-bottom:4px">
-    <div class="hint" style="margin-bottom:8px">PDF 파일 이름과 오답 파일 목록에 이 제목이 쓰입니다.</div>
-    <details id="hdrBox" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600;padding:6px 0">머리글 설정</summary>
-      <div class="opt small">학원 이름 <input id="hdName" style="flex:1;padding:6px"></div>
-      <div class="opt small"><img id="hdLogoPrev" style="height:44px"> <button id="hdLogoUp" class="x">로고 올리기</button> <button id="hdLogoDef" class="x">기본 로고</button><input type="file" id="hdLogoFile" accept="image/*" hidden></div>
-      <div class="opt small"><label><input type="checkbox" id="hdNameOn"> 학원 이름</label> <label><input type="checkbox" id="hdLogoOn"> 로고</label></div>
-      <div class="opt small"><label><input type="checkbox" id="hdMetaOn"> 날짜·문제 수</label> <label><input type="checkbox" id="hdStuOn"> 학생 이름란</label> <label><input type="checkbox" id="hdRndOn"> 차수</label></div>
-    </details>
-    <button class="pri" id="mkQ" style="width:100%;padding:11px;margin-bottom:8px">문제지 만들기 (PDF)</button>
-    <button id="mkQS" style="width:100%;padding:11px">문제지 + 해답지 같이 (PDF)</button>
-    <h3>오답 파일 <span id="hCnt" class="hint"></span> <button id="openG" class="small" style="margin-left:6px;padding:3px 10px">채점</button></h3>
-    <input id="hSearch" placeholder="제목으로 찾기" style="width:100%;padding:7px;box-sizing:border-box;margin-bottom:6px">
-    <div id="hist" class="small" style="max-height:440px;overflow:auto"></div>
-    <h3>위치 확인이 필요한 번호</h3>
-    <div class="hint">눌러서 근처 페이지로 이동한 뒤 「번호 위치 보정」으로 드래그하세요.</div>
+<!-- STEP 1 -->
+<div id="work" class="scrn wrap" style="display:none">
+ <div class="pn" style="flex:1">
+  <div class="vb">
+   <b id="bookTtl" style="font-size:17px"></b>
+   <button id="pickQ" class="sm">문제 PDF</button><span class="chip" id="chipQ">문제 파일 없음</span>
+   <button id="pickS" class="sm">해설 PDF</button><span class="chip" id="chipS">해설 파일 없음</span>
+   <span class="hint" id="hintChip"></span>
+   <span style="flex:1"></span><span class="hint">보기</span>
+   <button id="vPN" class="sm on">쪽 · 번호</button><button id="vPV" class="sm">페이지 보며 클릭</button><button id="toHome" class="sm">다른 교재 선택</button>
+  </div>
+  <div id="pnWrap">
+   <div id="pgCol"><div id="pgBtns"><button id="pgAll">모든 쪽 고르기</button><button id="pgNone">모두 지우기</button></div>
+    <div class="hint" style="padding:0 12px 8px">쪽을 누르면 번호가 펼쳐집니다. 틀린 번호만 눌러 주세요.</div><div id="pgList"></div></div>
+   <div id="numCol"><div id="numArea"></div><div class="hint" style="margin-top:6px">쪽 번호는 PDF 파일의 쪽 기준입니다.</div></div>
+  </div>
+  <div id="pvWrap" style="display:none;padding:12px">
+   <div class="bar">
+    <span class="tabs"><button id="tabQ" class="on">문제 보기</button> <button id="tabS">해설 보기</button></span>
+    <button id="prev">◀</button><input id="pg" type="number" min="1" style="width:70px;padding:6px"> <span id="pgTot" class="hint"></span><button id="next">▶</button>
+    <span class="sp"></span><button id="fixBtn">번호 위치 보정</button>
+   </div>
+   <div class="hint" id="hintTxt">틀린 문제를 누르면 오답으로 담깁니다. 다시 누르면 취소됩니다.</div>
+   <div id="stage"><canvas id="cv"></canvas><div id="ov"></div><div id="drag"></div><div id="pop"></div></div>
+  </div>
+ </div>
+ <div class="pn" style="width:340px;flex:none">
+  <div class="scr opt1">
+   <h5>학생</h5>
+   <div style="display:flex;gap:6px"><select id="stuSel" style="flex:1"></select></div>
+   <div style="display:flex;gap:6px;margin-top:6px"><input id="stuNew" placeholder="새 학생 이름" style="flex:1"><button id="stuAdd" class="sm" style="height:40px">추가</button></div>
+   <h5 style="display:flex;justify-content:space-between">문항마다 유사 문제 <span class="hint" style="font-weight:400" id="simT"></span></h5>
+   <div class="seg2" id="simSeg"><button data-c="0">0개</button><button data-c="1">1개</button><button data-c="2">2개</button></div>
+   <div class="hint" style="margin-top:6px">0 → 오답만 담습니다. 1·2 → 같은 단원의 다른 교재에서 비슷한 문제를 함께 담습니다.</div>
+   <div id="simBox"><h5>다른 교재 (유사 문제용)</h5><div id="simBooks" style="display:flex;flex-wrap:wrap;gap:6px"></div><div class="hint" style="margin-top:6px">누를 때마다 켜고 끕니다.</div></div>
+   <details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">번호 위치 확인 <span class="hint" id="missCnt" style="font-weight:400"></span></summary>
+    <div class="hint" style="margin:6px 0">눌러서 근처 페이지로 이동한 뒤 「번호 위치 보정」으로 드래그하세요.</div>
     <div id="missBox" class="small"></div>
-    <h3>보정 기록</h3>
-    <div id="ovrList" class="small"></div>
-    <div class="opt"><button id="expOvr" class="small">보정 내용 내려받기</button></div>
-  </aside>
-</main>
+    <div style="font-weight:700;margin:12px 0 6px">보정 기록</div><div id="ovrList" class="small"></div>
+    <div class="opt"><button id="expOvr" class="sm">보정 내용 내려받기</button></div>
+   </details>
+   <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">다른 컴퓨터로 옮기기</summary>
+    <div class="opt"><button id="selCopy" class="sm">선택 목록 복사</button><button id="selPaste" class="sm">붙여넣기로 불러오기</button></div></details>
+  </div>
+  <div class="ft ftc">
+   <div class="cnt">학습지 문제 수 <em id="c1">0</em> 개 <span class="hint" id="c1b"></span></div>
+   <div style="display:flex;gap:8px"><button class="b" id="clr">선택 해제</button><button class="bp" style="flex:1" id="go2">다음 단계 →</button></div>
+  </div>
+ </div>
+</div>
+<!-- STEP 2 -->
+<div id="s2" class="scrn wrap" style="display:none">
+ <div class="pn" style="flex:1">
+  <div style="display:flex;border-bottom:1px solid var(--line)"><button class="tb2 on" data-t="sum">단원 요약</button><button class="tb2" data-t="sim">유사 문제</button></div>
+  <div class="scr" id="t2sum">
+   <div class="stat"><div style="min-width:120px"><b>문제 통계</b><div class="hint">총 문제 수</div><div><span class="big" id="c2">0</span> 문제</div><div class="hint" id="c2d"></div></div><div class="bars" id="bars"></div></div>
+   <table class="t2"><thead><tr><th>번호</th><th>단원</th><th>출처</th><th style="text-align:right">순서 변경</th></tr></thead><tbody id="t2body"></tbody></table>
+  </div>
+  <div class="scr" id="t2sim" style="display:none;padding:14px 16px"><div class="hint" id="simNote" style="margin-bottom:10px"></div><div id="simTbl"></div></div>
+ </div>
+ <div class="pn dark" style="flex:1.25">
+  <div class="vb"><b>선택한 문제 목록</b><span style="flex:1"></span>
+   <select id="ordSel" style="width:150px"><option value="">순서 바꾸기</option><option value="book">교재 순서로</option><option value="manual">직접 정렬 (▲▼)</option></select>
+   <select id="cardSel" style="width:130px"><option value="q">문제만 보기</option><option value="qs">해설도 보기</option></select></div>
+  <div class="scr" id="cards"></div>
+  <div class="ft"><button class="b" data-go="1">이전</button><span style="flex:1"></span><span class="cnt">문제 수 <em id="c2b">0</em> 개</span><button class="bp" data-go="3">다음 단계 →</button></div>
+ </div>
+</div>
+<!-- STEP 3 -->
+<div id="s3" class="scrn wrap" style="display:none">
+ <div class="pn" style="flex:1.25"><div class="scr form">
+  <div class="r2"><div><label>학습지명</label><input id="wTitle"></div><div><label>출제자</label><input id="wBy" placeholder="예: 신혜원T"></div></div>
+  <div class="r2"><div><label>학원 이름</label><input id="hdName"></div><div><label>과목 표시</label><input id="wSub"></div></div>
+  <label>학습지 태그</label>
+  <div class="pills" id="tags"></div>
+  <div class="dbox">
+   <label style="font-size:16px">학습지 디자인</label>
+   <div class="hint" style="margin:8px 0 6px">색상</div><div id="cols" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+   <div class="hint" style="margin:16px 0 6px">머리 모양</div>
+   <div class="lay" id="hdS"><button data-v="s" style="width:130px"><div class="ic2 hd1"><div class="a"></div><div class="b"></div></div>심플</button><button data-v="e" style="width:130px"><div class="ic2 hd2"><div class="a"><div></div></div></div>시험지</button></div>
+   <div class="hint" style="margin:16px 0 6px">분할 선택</div>
+   <div class="lay" id="lay">
+    <button data-v="0"><div class="ic" style="grid-template-columns:1fr 1.3fr;grid-template-rows:1fr 1fr 1fr"><i></i><i></i><i></i><i></i><i></i><i></i></div>기본</button>
+    <button data-v="2"><div class="ic" style="grid-template-columns:1fr 1fr"><i></i><i></i></div>2분할</button>
+    <button data-v="4"><div class="ic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i></i><i></i><i></i><i></i></div>4분할</button>
+    <button data-v="6"><div class="ic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr"><i></i><i></i><i></i><i></i><i></i><i></i></div>6분할</button>
+   </div>
+   <div id="wsRow"><div class="hint" style="margin:16px 0 6px">풀이 공간 (기본 배치)</div>
+    <div class="pills" id="wsP"><button data-v="160">작게</button><button data-v="280">보통</button><button data-v="420">크게</button></div></div>
+   <div class="hint" style="margin:16px 0 6px">인쇄 범위</div>
+   <div class="pills" id="rng"><button data-v="qs">문제 + 정답·해설</button><button data-v="q">문제만</button><button data-v="s">정답·해설만</button></div>
+   <div class="hint" style="margin:16px 0 6px">머리글 표시</div>
+   <div class="ck"><label><input type="checkbox" id="hdLogoOn">로고</label><label><input type="checkbox" id="hdNameOn">학원 이름</label><label><input type="checkbox" id="hdMetaOn">날짜·문제 수</label><label><input type="checkbox" id="hdStuOn">학생 이름란</label><label><input type="checkbox" id="hdRndOn">차수</label></div>
+   <div class="ck" style="margin-top:10px;align-items:center"><img id="hdLogoPrev" style="height:36px"><button id="hdLogoUp" class="sm">로고 올리기</button><button id="hdLogoDef" class="sm">기본 로고</button><input type="file" id="hdLogoFile" accept="image/*" hidden></div>
+  </div>
+ </div></div>
+ <div class="pn" style="flex:1">
+  <div class="vb"><b>학습지 미리보기</b><span class="hint" id="pvInfo"></span></div>
+  <div class="scr pvw" id="pvw"></div>
+  <div class="ft"><button class="b" data-go="2">이전</button><span style="flex:1"></span><button class="b" id="saveOnly">내 학습지에 저장</button><button class="b" id="pdfOnly">PDF 저장</button><button class="bp" id="mkPrint">학습지 만들기 (인쇄 · PDF)</button></div>
+ </div>
+</div>
 <div id="gm"><div class="box">
   <div class="top"><span id="gTtl">재시험 채점</span><button id="gClose">닫기</button></div>
   <div class="bd"><div id="gList"></div>
     <div id="gBody"><div id="gRows"></div>
       <div id="gFoot"><span id="gSum"></span><span style="flex:1"></span>
-        <button id="gNext" class="pri">틀린 문제로 다음 문제지 만들기</button><button id="gNextA">해답지도 같이</button></div></div></div>
+        <button id="gNext" class="pri">틀린 문제로 오답의 오답 만들기</button></div></div></div>
 </div></div>
 <div id="msg"></div>
 <script>
@@ -334,9 +409,6 @@ async function renderHome(light){
     ||`<div class="hint" style="padding:16px 4px">${q?'검색 결과가 없습니다.':(g==='중3'?'아직 등록된 중3 교재가 없습니다.':'등록된 교재가 없습니다.')}</div>`;
   $('#bookList').querySelectorAll('.bk').forEach(e=>e.onclick=()=>openBook(e.dataset.id));
 }
-function setStep(n){S.step=n;document.querySelectorAll('.stp').forEach(e=>e.classList.toggle('on',+e.dataset.s===n));$('#backBtn').style.display=n>1?'inline-block':'none'}
-function goHome(){$('#home').style.display='';$('#work').style.display='none';$('#hdrTools').style.display='none';setStep(1);renderHome()}
-function goWork(){$('#home').style.display='none';$('#work').style.display='';$('#hdrTools').style.display='flex';setStep(2)}
 function setView(v){S.view=v;$('#pnWrap').style.display=v==='pn'?'flex':'none';$('#pvWrap').style.display=v==='pv'?'':'none';
   $('#vPN').classList.toggle('on',v==='pn');$('#vPV').classList.toggle('on',v==='pv');setTab();if(v==='pv')show();else renderPN()}
 function pageMap(){const m={};
@@ -353,7 +425,6 @@ function renderPN(){
   const open=pages.filter(p=>S.pgs.has(p));
   $('#numArea').innerHTML=open.map(p=>`<div class="ph">${p}p</div><div class="chips">${m[p].map(e=>{const k=e.sec+':'+e.n;return `<button class="nb${S.sel.has(k)?' on':''}" data-k="${k}">${S.book.single?e.n:(S.book.sections[e.sec-1].tag?S.book.sections[e.sec-1].tag+' '+e.n:e.sec+'-'+e.n)}</button>`}).join('')}</div>`).join('')||'<div class="empty">왼쪽에서 쪽을 고르면 번호가 여기에 나옵니다.</div>';
   $('#numArea').querySelectorAll('.nb').forEach(b=>b.onclick=()=>toggle(b.dataset.k));
-  $('#selInfo').textContent='선택됨 '+S.sel.size+'개';
   S._pages=pages;
 }
 async function setDoc(k,blob,store=true){
@@ -495,18 +566,6 @@ function toggle(key){if(S.sel.has(key))S.sel.delete(key);else S.sel.add(key);per
 function persist(){if(!S.student)return;stu().sel=[...S.sel];stu().manual=!!S.manual;save()}
 function sortKeys(){if(S.manual)return [...S.sel];return [...S.sel].sort((a,b)=>{const[x,y]=a.split(':').map(Number),[p,q]=b.split(':').map(Number);return x-p||y-q})}
 function firstPage(kind,key){const[sec,n]=key.split(':');const g=eff(kind,+sec,n);return g?g[0][0]:null}
-function renderList(){
-  const keys=sortKeys();$('#cnt').textContent=keys.length+'문제';
-  const nw=keys.filter(k=>!firstPage('s',k)).length;$('#wnote').textContent=nw?'해설 위치 없음 '+nw+'문제':'';
-  $('#m0').className=S.manual?'':'on';$('#m1').className=S.manual?'on':'';
-  $('#minfo').textContent=keys.length?(S.manual?'정한 순서대로 문제지에 나옵니다.':'교재의 쪽·번호 순서로 문제지에 나옵니다.'):'';
-  $('#list').innerHTML=keys.map((k,i)=>{const[s,n]=k.split(':'),p=firstPage('q',k),hs=firstPage('s',k);
-    return `<div class="row ${hs?'':'warn'}"><span class="rno">${i+1}</span><span style="flex:1;min-width:0"><b>${lab(+s,n)}</b> <span class="hint">${p?'p.'+p:''}${hs?'':' · 해설 위치 없음'}</span></span>${S.manual?`<button class="ic" data-u="${i}" ${i===0?'disabled':''}>▲</button><button class="ic" data-d="${i}" ${i===keys.length-1?'disabled':''}>▼</button>`:''}<button class="x" data-k="${k}">✕</button></div>`}).join('')||'<div class="hint">왼쪽 교재에서 틀린 문제를 눌러 주세요.</div>';
-  $('#list').querySelectorAll('.x').forEach(b=>b.onclick=()=>toggle(b.dataset.k));
-  $('#list').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>moveSel(+b.dataset.u,-1));
-  $('#list').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>moveSel(+b.dataset.d,1));
-  renderPN();renderSim();
-}
 function moveSel(i,d){const k=sortKeys(),j=i+d;if(j<0||j>=k.length)return;[k[i],k[j]]=[k[j],k[i]];S.sel=new Set(k);persist();renderList()}
 function setManual(on){if(on){S.sel=new Set(sortKeys())}S.manual=on;persist();renderList()}
 function isSorted(keys){const a=[...keys].sort((a,b)=>{const[x,y]=a.split(':').map(Number),[p,q]=b.split(':').map(Number);return x-p||y-q});return a.every((v,i)=>v===keys[i])}
@@ -517,23 +576,8 @@ function renderStudents(){
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function htitle(e){return e.title||((hbook(e)||'교재')+' '+e.date)}
-function defTitle(){const b=bmeta(S.bookId);return (b?b.title:'교재')+' 오답'+(S.student?' · '+S.student:'')}
-function syncTitle(){const t=$('#wTitle');if(t&&!t.dataset.dirty)t.value=defTitle()}
 function scoreOf(e){const r=e.res||{},o=e.keys.filter(k=>r[k]==='o').length,x=e.keys.filter(k=>r[k]==='x').length;return o+x?{s:Math.round(o/(o+x)*100),o,x,u:e.keys.length-o-x}:null}
 function chainScores(h,e){const out=[];let cur=e,g=0;while(cur&&g++<20){const sc=scoreOf(cur);out.unshift({r:cur.round||1,s:sc?sc.s:null});const f=cur.from;cur=f?h.find(z=>z.id===f):null}return out}
-async function loadHist(i){const e=stu().hist[i];if(e.bookId&&e.bookId!==S.bookId)await openBook(e.bookId);S.sel=new Set(e.keys);S.manual=!isSorted(e.keys);persist();renderList();show();toast('불러왔습니다')}
-function renderHist(){
-  const h=(S.student&&stu().hist)||[],q=(($('#hSearch')||{}).value||'').trim();
-  const list=h.map((e,i)=>({e,i})).filter(({e})=>!q||htitle(e).includes(q)||hbook(e).includes(q)).reverse();
-  $('#hCnt').textContent=S.student?`${S.student} · ${h.length}개`:'';
-  $('#hist').innerHTML=list.map(({e,i})=>{const sc=scoreOf(e),ch=chainScores(h,e);
-    return `<div style="border-top:1px solid var(--line);padding:9px 0"><div style="font-weight:600;font-size:14px">${esc(htitle(e))}${sc?` <span style="color:var(--teal)">${sc.s}점</span>`:''}</div><div class="hint">${esc(hbook(e))} · ${e.date} · ${e.keys.length}문제${e.withAns?' · 해답 포함':''} · ${e.round||1}차</div>${ch.length>1?`<div class="hint">${ch.map(c=>c.r+'차 '+(c.s==null?'미채점':c.s+'점')).join(' → ')}</div>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="x" data-a="load" data-i="${i}">불러오기</button><button class="x" data-a="re" data-i="${i}">다시 만들기</button><button class="x" data-a="g" data-i="${i}">채점</button><button class="x" data-a="ren" data-i="${i}">제목 수정</button></div></div>`}).join('')||'<span class="hint">아직 만든 오답 파일이 없습니다.</span>';
-  $('#hist').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i,e=stu().hist[i],a=b.dataset.a;
-    if(a==='load')await loadHist(i);
-    else if(a==='g')openGrade(i);
-    else if(a==='ren'){const t=window.prompt('오답 제목',htitle(e));if(t&&t.trim()){e.title=t.trim();save();renderHist()}}
-    else if(a==='re'){await loadHist(i);S._next={from:e.from||null,round:e.round||1,title:htitle(e)};try{await make(e.withAns)}finally{S._next=null}}});
-}
 function renderMissing(){
   const box=[];
   S.book.sections.forEach(sec=>{
@@ -554,7 +598,6 @@ function renderOvr(){
   $('#ovrList').innerHTML=rows.join('')||'<span class="hint">없습니다.</span>';
   $('#ovrList').querySelectorAll('.x').forEach(b=>b.onclick=()=>{delete S.ovr[b.dataset.kind][b.dataset.key];S.data.ovr[S.bookId]=S.ovr;save();buildIdx();show();renderAll()});
 }
-function renderAll(){renderStudents();renderList();renderHist();renderMissing();renderOvr();syncTitle()}
 function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').classList.toggle('on',S.mode==='s');
   $('#hintTxt').textContent=S.fix?'보정 중: 번호가 시작되는 문제 한 칸을 마우스로 드래그해서 감싸 주세요.':(S.mode==='q'?'틀린 문제를 누르면 오답으로 담깁니다. 다시 누르면 취소됩니다.':'해설 보기: 문제지에 붙을 풀이 영역을 확인하는 화면입니다.');
   $('#fixBtn').className=S.fix?'pri':''}
@@ -581,7 +624,6 @@ function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').clas
   });
 })();
 /* PDF 만들기 */
-const PW=1654,PH=2339,M=96,GAP=56,COLW=(PW-2*M-GAP)/2,HDR=290,FOOT=PH-110;
 function leadOf(d,kind,sec,n){const s=d&&d.sections[sec-1];return kind==='q'&&s&&s.lead&&s.lead[n]||[]}
 async function cropItem(kind,key){const[sec,n]=key.split(':'),segs=eff(kind,+sec,n);if(!segs||!S.docs[kind])return null;return cropSegs(S.docs[kind],S.bookId+kind,leadOf(S.book,kind,+sec,n).concat(segs))}
 async function cropSim(bid,kind,key){const[sec,n]=key.split(':'),segs=effOf(bid,kind,+sec,n),doc=await docFor(bid,kind);if(!segs||!doc)return null;return cropSegs(doc,bid+kind,leadOf(BK[bid],kind,+sec,n).concat(segs))}
@@ -602,7 +644,7 @@ function trim(c){
   top=Math.max(0,top-8);bot=Math.min(H-1,bot+8);const o=document.createElement('canvas');o.width=W;o.height=bot-top+1;o.getContext('2d').drawImage(c,0,top,W,o.height,0,0,W,o.height);return o;
 }
 const LOGO_DEF='data:image/png;base64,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';
-function hd(){return S.data.hdr=Object.assign({name:'이끌림수학학원',logo:null,nameOn:true,logoOn:true,metaOn:true,stuOn:true,rndOn:true},S.data.hdr||{})}
+function hd(){const D={name:'이끌림수학학원',logo:null,nameOn:true,logoOn:true,metaOn:true,stuOn:true,rndOn:true},d=S.data.hdr=S.data.hdr||{};for(const k in D)if(d[k]===undefined)d[k]=D[k];return d}
 let HLOGO=null;
 async function loadLogo(){const u=hd().logo||LOGO_DEF;HLOGO=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u})}
 const HDK=[['hdNameOn','nameOn'],['hdLogoOn','logoOn'],['hdMetaOn','metaOn'],['hdStuOn','stuOn'],['hdRndOn','rndOn']];
@@ -614,81 +656,11 @@ function initHd(){syncHd();
   $('#hdLogoUp').onclick=()=>$('#hdLogoFile').click();
   $('#hdLogoDef').onclick=()=>{hd().logo=null;save();syncHd()};
   $('#hdLogoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,300/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);hd().logo=c.toDataURL('image/png');save();syncHd();toast('로고를 바꿨습니다')};im.src=r.result};r.readAsDataURL(f);e.target.value=''}}
-function newPage(title,meta){
-  meta=meta||{};const h=hd(),F='"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.textBaseline='alphabetic';
-  let x=M;const top=M-10;
-  if(h.logoOn&&HLOGO){const lh=118,lw=Math.round(HLOGO.width*lh/HLOGO.height);g.drawImage(HLOGO,x,top,lw,lh);x+=lw+26}
-  const maxW=PW-M-520-x;
-  g.fillStyle='#35493D';
-  if(h.nameOn&&h.name){g.font='500 32px '+F;g.fillText(h.name,x,top+34)}
-  let fs=56;const dt=meta.doc||title;do{g.font='700 '+fs+'px '+F;fs-=2}while(g.measureText(dt).width>maxW&&fs>30);
-  g.fillText(dt,x,top+(h.nameOn&&h.name?102:70));
-  g.textAlign='right';g.font='700 36px '+F;g.fillText(title,PW-M,top+34);
-  g.font='400 30px '+F;g.fillStyle='#4a5a52';
-  let ry=top+78;
-  if(h.metaOn){g.fillText(today()+(meta.count?'  ·  총 '+meta.count+'문제':''),PW-M,ry);ry+=42}
-  if(h.stuOn||(h.rndOn&&meta.round)){const a=h.stuOn?('이름  '+(S.student||'__________')):'',b=(h.rndOn&&meta.round)?meta.round+'차':'';g.fillText([a,b].filter(Boolean).join('   ·   '),PW-M,ry)}
-  g.textAlign='left';g.fillStyle='#35493D';g.fillRect(M,top+138,PW-2*M,5);
-  return c;
-}
 function today(){const d=new Date();return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
-async function layout(title,items,withWork,ws,meta){
-  const pages=[];let cur=newPage(title,meta),col=0,y=HDR;
-  const next=()=>{if(col===0){col=1;y=HDR}else{pages.push(cur);cur=newPage(title,meta);col=0;y=HDR}};
-  for(const it of items){
-    const lab=it.label;let img=it.img;let h=0,sc=1;
-    if(img){sc=Math.min(1,COLW/img.width);h=Math.round(img.height*sc)}else h=60;
-    const need=46+h+(withWork?ws:30);
-    if(y+need>FOOT)next();
-    const g=cur.getContext('2d'),x=M+col*(COLW+GAP);
-    g.fillStyle='#35493D';g.font='700 32px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.fillText(lab,x,y+34);
-    if(img)g.drawImage(img,x,y+46,Math.round(img.width*sc),h);
-    else{g.fillStyle='#5d6b64';g.font='400 28px sans-serif';g.fillText('(원본 위치를 찾지 못했습니다)',x,y+90)}
-    y+=need;
-    if(withWork){g.strokeStyle='#b9c6bd';g.setLineDash([10,8]);g.lineWidth=2;g.strokeRect(x,y-ws+20,COLW,ws-40);g.setLineDash([])}
-  }
-  pages.push(cur);
-  pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#5d6b64';g.font='400 28px sans-serif';g.textAlign='center';g.fillText((pages.length>1?(i+1)+' / '+pages.length:''),PW/2,PH-70);g.textAlign='left'});
-  return pages;
-}
 function prog(t,d,pct){$('#prog').style.display='block';$('#progT').textContent=t;$('#progD').textContent=d||'';$('#progB').style.width=(pct||0)+'%';$('#progX').style.display='none'}
 function progEnd(err){const x=$('#progX');if(err){$('#progT').textContent='만들지 못했습니다';$('#progD').textContent=err;x.style.display='inline-block';x.onclick=()=>$('#prog').style.display='none'}else $('#prog').style.display='none'}
 const tick=()=>new Promise(r=>setTimeout(r,0));
 let _making=false;
-async function make(withAns){
-  if(_making){toast('이미 만드는 중입니다');return}
-  _making=true;const t0=Date.now();
-  try{await make0(withAns);progEnd();toast(`PDF를 저장했습니다 (${((Date.now()-t0)/1000).toFixed(1)}초)`)}
-  catch(e){console.error(e);progEnd(String(e&&e.message||e))}
-  finally{_making=false}
-}
-async function make0(withAns){
-  const keys=sortKeys();if(!keys.length){toast('먼저 틀린 문제를 선택하세요');return}
-  if(!S.docs.q){toast('문제 PDF를 먼저 선택하세요');return}
-  if(withAns&&!S.docs.s){toast('해설 PDF를 먼저 선택하세요');return}
-  prog('문제지를 만드는 중입니다','준비 중…',2);await tick();
-  const ws=+$('#wsSel').value;
-  const qi=[],si=[],jobs=[];let k=1;
-  const job=(item,tag,pg,run)=>jobs.push({item,tag,pg:pg||0,run});
-  for(const key of keys){const[s,n]=key.split(':'),lb=`오답 ${k}  (${lab(+s,n)})`,a={label:lb,img:null};qi.push(a);job(a,S.bookId+'q',firstPage('q',key),()=>cropItem('q',key));
-    if(withAns){const c={label:lb,img:null};si.push(c);job(c,S.bookId+'s',firstPage('s',key),()=>cropItem('s',key))}k++}
-  const picks=S.sim.on?simPicks():[];let sj=0,sn=0;
-  for(const x of picks)for(const p of x.picks){sj++;const lb=`유사 ${sj}  (${bmeta(p.bid).title} ${labOf(p.bid,p.key)})`;
-    const a={label:lb,img:null};qi.push(a);const gq=effOf(p.bid,'q',...p.key.split(':').map((v,i)=>i?v:+v));job(a,p.bid+'q',gq?gq[0][0]:0,()=>cropSim(p.bid,'q',p.key));
-    if(withAns){const c={label:lb,img:null};si.push(c);const gs=effOf(p.bid,'s',...p.key.split(':').map((v,i)=>i?v:+v));job(c,p.bid+'s',gs?gs[0][0]:0,()=>cropSim(p.bid,'s',p.key))}sn++}
-  jobs.sort((x,y)=>x.tag<y.tag?-1:x.tag>y.tag?1:x.pg-y.pg);
-  for(let i=0;i<jobs.length;i++){prog('문제 이미지를 만드는 중입니다',`${i+1} / ${jobs.length}  (교재 페이지를 처음 읽을 때는 몇 초 걸립니다)`,5+70*i/jobs.length);await tick();const t1=Date.now();jobs[i].item.img=await jobs[i].run();console.log('job',i+1,Date.now()-t1,'ms')}
-  const title=((S._next&&S._next.title)||($('#wTitle').value||'').trim()||defTitle());
-  prog('쪽 배치 중입니다','',78);await tick();await loadLogo();const meta={doc:title,count:qi.length,round:S._next?S._next.round:1};
-  let pages=await layout('오답 다시 풀기',qi,true,ws,meta);
-  if(withAns)pages=pages.concat(await layout('정답과 해설',si,false,0,meta));
-  const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
-  for(let i=0;i<pages.length;i++){prog('PDF 파일을 만드는 중입니다',`${i+1} / ${pages.length} 쪽`,80+18*i/pages.length);await tick();if(i)doc.addPage();doc.addImage(pages[i].toDataURL('image/jpeg',0.86),'JPEG',0,0,210,297)}
-  doc.save(`${title.replace(/[\\/:*?"<>|]/g,'')}${withAns?' (해답포함)':''}.pdf`);
-  if(S.student){const h=stu().hist=stu().hist||[];h.push({id:Date.now(),date:today(),title,keys,withAns,sim:picks.map(x=>({wk:x.wk,p:x.picks})),bookId:S.bookId,round:S._next?S._next.round:1,from:S._next?S._next.from:null});save();renderHist()}
-  delete $('#wTitle').dataset.dirty;syncTitle();
-}
 /* 유사 문제 (단원 단위) */
 const UN={'중1-2':['기본 도형','위치 관계','작도와 합동','다각형','원과 부채꼴','다면체와 회전체','입체도형의 겉넓이와 부피','자료의 정리와 해석'],
 '중2-1':['유리수와 순환소수','단항식의 계산','다항식의 계산','일차부등식','일차부등식의 활용','연립일차방정식','연립일차방정식의 활용','일차함수와 그래프(1)','일차함수와 그래프(2)','일차함수와 일차방정식의 관계']};
@@ -731,21 +703,6 @@ function simPicks(){
       const x=order[((S.sim.skip[wk]||0)+Math.floor(i/books.length))%Math.max(1,order.length)];if(!x)continue;used.add(b.id+'|'+x.k);picks.push({bid:b.id,key:x.k})}
     out.push({wk,u,picks})});
   return out}
-async function renderSim(){
-  if(!S.book||!S.sim)return;const cur=bmeta(S.bookId);
-  if(!S.sim.books)S.sim.books=new Set(BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId).map(b=>b.id));
-  await simHave();
-  $('#simOn').checked=S.sim.on;$('#simBox').style.display=S.sim.on?'':'none';
-  $('#simCnt').innerHTML=[1,2,3].map(c=>`<button class="sb sc${S.sim.cnt===c?' on':''}" data-c="${c}">${c}개</button>`).join(' ');
-  $('#simCnt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sim.cnt=+b.dataset.c;renderSim()});
-  $('#simBooks').innerHTML=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId&&hasUnits(b.id)).map(b=>{const have=S.sim.have[b.id],on=S.sim.books.has(b.id)&&have;
-    return `<button class="sb${on?' on':''}${have?'':' off'}" data-id="${b.id}">${on?'☑':'☐'} ${b.title}${have?'':' (PDF 없음)'}</button>`}).join(' ')||'<span class="hint">같은 학기의 다른 교재가 없습니다.</span>';
-  $('#simBooks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!S.sim.have[b.dataset.id]){toast('이 교재의 문제 PDF를 한 번 선택해 두면 쓸 수 있습니다');return}if(S.sim.books.has(b.dataset.id))S.sim.books.delete(b.dataset.id);else S.sim.books.add(b.dataset.id);renderSim()});
-  const picks=S.sim.on?simPicks():[],n=picks.reduce((a,x)=>a+x.picks.length,0),w=sortKeys().length;
-  $('#simTbl').innerHTML=picks.map(x=>`<div class="sr"><button class="sx" data-k="${x.wk}">바꾸기</button><b>${labOf(S.bookId,x.wk)}</b><div class="u">${UN[cur.sub][x.u]}</div><div>${x.picks.map(p=>bmeta(p.bid).title+' '+labOf(p.bid,p.key)).join(' · ')||'<span class="hint">같은 단원 문제 없음</span>'}</div></div>`).join('');
-  $('#simTbl').querySelectorAll('.sx').forEach(b=>b.onclick=()=>{S.sim.skip[b.dataset.k]=(S.sim.skip[b.dataset.k]||0)+1;renderSim()});
-  $('#mkQ').textContent=S.sim.on&&n?`문제지 만들기 (오답 ${w} + 유사 ${n})`:'문제지 만들기 (PDF)';
-}
 /* 재시험 채점 */
 function hbook(e){const b=BOOKS.find(x=>x.id===(e.bookId||S.bookId));return b?b.title+' '+b.sub:''}
 function openGrade(i){
@@ -768,40 +725,287 @@ function renderGrade(){
   const o=e.keys.filter(k=>e.res[k]==='o').length,x=e.keys.filter(k=>e.res[k]==='x').length,u=e.keys.length-o-x;
   const sc=scoreOf(e);$('#gSum').innerHTML=(sc?`<b style="font-size:18px;color:var(--teal)">점수 ${sc.s}점</b> · `:'')+`맞음 ${o} · 틀림 ${x}`+(u?` · 미채점 ${u}`:'');
 }
-async function nextRound(withAns){
-  const h=stu().hist||[],e=h[S.gi];if(!e)return;
+/* ───── 화면 전환 ───── */
+const SCR=['lib','home','work','s2','s3'];
+function showScr(id){SCR.forEach(x=>$('#'+x).style.display=x===id?(x==='home'?'block':'flex'):'none');window.scrollTo(0,0);
+  $('#navLib').classList.toggle('on',id==='lib');$('#navMake').classList.toggle('on',id!=='lib');$('#stepper').style.display=id==='lib'?'none':'flex'}
+function setStep(n){S.step=n;document.querySelectorAll('.stp').forEach(e=>e.classList.toggle('on',+e.dataset.s===n))}
+function goLib(){showScr('lib');renderLib()}
+function goHome(){showScr('home');setStep(1);renderHome()}
+function newMake(){S._next=null;S._edit=null;goHome()}
+function goWork(){goStep(1)}
+function goStep(n){
+  if(n>1&&!S.book){goHome();return}
+  if(n>1&&!S.sel.size){toast('먼저 틀린 문제를 골라 주세요');return}
+  if(n>1&&!S.docs.q){toast('문제 PDF가 연결되어 있지 않습니다. 「문제 PDF」로 파일을 골라 주세요');return}
+  showScr(n===1?'work':'s'+n);setStep(n);
+  if(n===1){renderPN();if(S.view==='pv')show()}
+  if(n===2){renderList();renderCards();renderSim()}
+  if(n===3){initForm();schedPV()}
+}
+/* ───── 1단계 ───── */
+function renderAll(){renderStudents();renderList();renderMissing();renderOvr();renderSim()}
+function renderList(){
+  const keys=sortKeys(),sim=S.sim.on?simPicks().reduce((a,x)=>a+x.picks.length,0):0;
+  $('#c1').textContent=keys.length+sim;$('#c1b').textContent=sim?`(오답 ${keys.length} + 유사 ${sim})`:`(고른 번호 ${keys.length}개)`;
+  $('#go2').disabled=!keys.length;
+  $('#c2').textContent=$('#c2b').textContent=keys.length+sim;$('#c2d').textContent=`오답 ${keys.length} · 유사 ${sim}`;
+  renderPN();
+  if($('#s2').style.display!=='none'){renderStats(keys);renderCards()}
+}
+function unitName(bid,key){const b=bmeta(bid),[s]=key.split(':');
+  if(hasUnits(bid)){unitIndex(bid);const u=UK[bid]&&UK[bid][key];if(u!==undefined&&UN[b.sub])return UN[b.sub][u]}
+  return BK[bid]&&BK[bid].single?'':secName(BK[bid],+s)}
+function renderStats(keys){
+  const cnt={},ord=[];keys.forEach(k=>{const u=unitName(S.bookId,k)||'전체';if(!(u in cnt)){cnt[u]=0;ord.push(u)}cnt[u]++});
+  const mx=Math.max(1,...Object.values(cnt));
+  $('#bars').innerHTML=ord.map(u=>`<div>${cnt[u]}문제<s style="height:${cnt[u]/mx*90+2}px"></s>${esc(u)}</div>`).join('')||'<div class="hint" style="align-self:center">문제가 없습니다.</div>';
+  const bk=bmeta(S.bookId);
+  $('#t2body').innerHTML=keys.map((k,i)=>{const[s,n]=k.split(':'),p=firstPage('q',k);return `<tr><td>${i+1}</td><td>${esc(unitName(S.bookId,k))}</td><td>${bk.title} ${lab(+s,n)}${p?' <span class="hint">p.'+p+'</span>':''}</td><td style="text-align:right;white-space:nowrap"><button class="ar" data-m="${i},-1" ${i?'':'disabled'}>▲</button><button class="ar" data-m="${i},1" ${i<keys.length-1?'':'disabled'}>▼</button></td></tr>`}).join('');
+  $('#t2body').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.m.split(',').map(Number);if(!S.manual)setManual(true);moveSel(i,d)});
+}
+/* 문제 그림 캐시 */
+const CROP=new Map();
+async function cropC(bid,kind,key){const ck=bid+kind+'|'+key;if(CROP.has(ck))return CROP.get(ck);
+  const c=bid===S.bookId?await cropItem(kind,key):await cropSim(bid,kind,key);if(c)CROP.set(ck,c);if(CROP.size>300)CROP.delete(CROP.keys().next().value);return c}
+let _cardTok=0;
+async function renderCards(){
+  const keys=sortKeys(),tok=++_cardTok,withS=$('#cardSel').value==='qs'&&!S.book.noSolution,bk=bmeta(S.bookId);
+  const picks=S.sim.on?simPicks():[],pm={};picks.forEach(x=>pm[x.wk]=x.picks);
+  $('#cards').innerHTML=keys.map((k,i)=>{const[s,n]=k.split(':');return `<div class="qc"><div class="ch"><b>${i+1}</b><span>${esc(unitName(S.bookId,k))}</span><span class="src">${bk.title} ${bk.sub} · ${lab(+s,n)}</span></div>
+    <div class="cb"><div class="im" id="ci${i}"><span class="hint">불러오는 중…</span></div><div class="act"><button class="sm" data-x="${k}" title="빼기">🗑 빼기</button>${S.sim.on?`<button class="sm" data-sw="${k}">유사 바꾸기</button>`:''}</div></div>
+    ${withS?`<div class="im" id="cs${i}" style="padding:0 16px 12px"></div>`:''}${pm[k]&&pm[k].length?`<div class="sl">유사 문제: ${pm[k].map(p=>bmeta(p.bid).title+' '+labOf(p.bid,p.key)).join(' · ')}</div>`:''}</div>`}).join('')||'<div class="hint" style="color:#cfe0d5;padding:30px;text-align:center">담은 문제가 없습니다.</div>';
+  $('#cards').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{toggle(b.dataset.x);if(!S.sel.size)goStep(1)});
+  $('#cards').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{S.sim.skip[b.dataset.sw]=(S.sim.skip[b.dataset.sw]||0)+1;renderSim();renderCards()});
+  for(let i=0;i<keys.length;i++){if(tok!==_cardTok)return;
+    for(const [kind,id] of [['q','#ci'+i]].concat(withS?[['s','#cs'+i]]:[])){
+      let c=null;try{c=await cropC(S.bookId,kind,keys[i])}catch(e){}if(tok!==_cardTok)return;const el=$(id);if(!el)continue;
+      el.innerHTML=c?`<img src="${c.toDataURL('image/jpeg',.8)}">`:'<span class="hint">위치를 찾지 못했습니다</span>'}}
+}
+/* 유사 문제 */
+async function renderSim(){
+  if(!S.book||!S.sim)return;const cur=bmeta(S.bookId);
+  if(!S.sim.books)S.sim.books=new Set(BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId).map(b=>b.id));
+  await simHave();
+  const c=S.sim.on?S.sim.cnt:0;
+  $('#simSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===c));
+  $('#simT').textContent=c?'한 번호에 유사 '+c+'개':'유사 문제 안 넣음';
+  $('#simBox').style.display=c?'':'none';
+  const can=hasUnits(S.bookId);
+  $('#simBooks').innerHTML=!can?'<span class="hint">이 교재는 아직 단원 정보가 없어 유사 문제를 쓸 수 없습니다.</span>':(BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId&&hasUnits(b.id)).map(b=>{const have=S.sim.have[b.id],on=S.sim.books.has(b.id)&&have;
+    return `<button class="sbk${on?' on':''}${have?'':' off'}" data-id="${b.id}">${b.title} ${b.sub}${have?'':' (PDF 없음)'}</button>`}).join('')||'<span class="hint">같은 학기의 다른 교재가 없습니다.</span>');
+  $('#simBooks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!S.sim.have[b.dataset.id]){toast('이 교재의 문제 PDF를 한 번 열어 두면 쓸 수 있습니다');return}if(S.sim.books.has(b.dataset.id))S.sim.books.delete(b.dataset.id);else S.sim.books.add(b.dataset.id);renderSim();renderList()});
+  const picks=S.sim.on?simPicks():[];
+  $('#simNote').textContent=S.sim.on?'같은 단원에서 원래 문제와 비슷한 위치의 문제를 골랐습니다. 「바꾸기」로 다른 문제로 바꿀 수 있습니다.':'1단계에서 「문항마다 유사 문제」를 1개 이상으로 고르면 여기에 나옵니다.';
+  $('#simTbl').innerHTML=picks.map(x=>`<div class="sr"><button class="sx" data-k="${x.wk}">바꾸기</button><b>${labOf(S.bookId,x.wk)}</b><div class="u">${UN[cur.sub][x.u]}</div><div>${x.picks.map(p=>bmeta(p.bid).title+' '+labOf(p.bid,p.key)).join(' · ')||'<span class="hint">같은 단원 문제 없음</span>'}</div></div>`).join('');
+  $('#simTbl').querySelectorAll('.sx').forEach(b=>b.onclick=()=>{S.sim.skip[b.dataset.k]=(S.sim.skip[b.dataset.k]||0)+1;renderSim();if($('#s2').style.display!=='none')renderCards()});
+}
+/* ───── 3단계: 구성 설정 ───── */
+const COLS=['#222222','#3B7FC4','#C98A2E','#C9662B','#B94A6E','#3A4AA8','#4E8F55','#3E8C84','#35493D'];
+const TAGS=['기본','연습문제','숙제','복습','단원 TEST','주간 TEST','내신대비','기출 유사','유형별 학습','오답','모의고사'];
+function dz(){const D={color:'#35493D',head:'s',split:'0',ws:'280',rng:'qs',tag:'오답',by:'',tags:[]},d=S.data.design=S.data.design||{};for(const k in D)if(d[k]===undefined)d[k]=D[k];return d}
+function curTitle(){return ($('#wTitle').value||'').trim()||defTitle()}
+function defTitle(){const b=bmeta(S.bookId);let t=(b?b.title+' '+b.sub:'교재')+' 오답';if(S._next&&S._next.round>1)t+=' '+S._next.round+'차';return t+(S.student?' · '+S.student:'')}
+function syncTitle(){}
+function pills(id,val,on){const el=$(id);el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===val);b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));on(b.dataset.v)}})}
+function initForm(){
+  const d=dz(),b=bmeta(S.bookId);
+  $('#wTitle').value=(S._next&&S._next.title)||defTitle();
+  $('#wBy').value=d.by||'';$('#wSub').value=b?b.grade.replace('중','중')+(b.sub.includes('-')?'':'')+' '+b.sub.replace(/^중/,'중')+' 수학':'';
+  $('#wSub').value=b?b.sub+' 수학':'';
+  const tl=TAGS.concat(d.tags||[]);
+  $('#tags').innerHTML=tl.map(t=>`<button data-v="${esc(t)}">${esc(t)}</button>`).join('')+'<button data-v="__add">직접 입력</button>';
+  pills('#tags',d.tag,v=>{if(v==='__add'){const t=(window.prompt('태그 이름','')||'').trim();if(t){d.tags=(d.tags||[]).concat(t);d.tag=t;save();initForm();schedPV()}else pills('#tags',d.tag,()=>{});return}d.tag=v;save();schedPV()});
+  $('#cols').innerHTML=COLS.map(c=>`<button class="dot${c===d.color?' on':''}" data-c="${c}" style="background:${c}" title="${c==='#35493D'?'학원 기본색':''}"></button>`).join('');
+  $('#cols').querySelectorAll('.dot').forEach(b=>b.onclick=()=>{d.color=b.dataset.c;save();$('#cols').querySelectorAll('.dot').forEach(x=>x.classList.toggle('on',x===b));schedPV()});
+  pills('#hdS',d.head,v=>{d.head=v;save();schedPV()});
+  pills('#lay',d.split,v=>{d.split=v;save();$('#wsRow').style.display=v==='0'?'':'none';schedPV()});$('#wsRow').style.display=d.split==='0'?'':'none';
+  pills('#wsP',d.ws,v=>{d.ws=v;save();schedPV()});
+  if(S.book.noSolution&&d.rng!=='q')d.rng='q';
+  pills('#rng',d.rng,v=>{if(S.book.noSolution&&v!=='q'){toast('이 교재는 해설 파일이 없어 문제만 만들 수 있습니다');pills('#rng','q',()=>{});return}d.rng=v;save();schedPV()});
+  syncHd();
+}
+let _pvT=null,_pvTok=0;
+function schedPV(){clearTimeout(_pvT);_pvT=setTimeout(renderPV,250)}
+async function collect(withQ,withS,onProg){
+  const keys=sortKeys(),qi=[],si=[],jobs=[];let k=1;
+  const job=(item,bid,kind,key,pg)=>jobs.push({item,tag:bid+kind,pg:pg||0,run:()=>cropC(bid,kind,key)});
+  const picks=S.sim.on?simPicks():[];
+  for(const key of keys){const[s,n]=key.split(':'),lb=`${lab(+s,n)}`,
+    a={no:k,src:lb,img:null};if(withQ){qi.push(a);job(a,S.bookId,'q',key,firstPage('q',key))}
+    if(withS){const c={no:k,src:lb,img:null};si.push(c);job(c,S.bookId,'s',key,firstPage('s',key))}k++}
+  for(const x of picks)for(const p of x.picks){const lb=`유사 · ${bmeta(p.bid).title} ${labOf(p.bid,p.key)}`,kk=p.key.split(':'),
+    a={no:k,src:lb,img:null};if(withQ){qi.push(a);const g=effOf(p.bid,'q',+kk[0],kk[1]);job(a,p.bid,'q',p.key,g?g[0][0]:0)}
+    if(withS){const c={no:k,src:lb,img:null};si.push(c);const g=effOf(p.bid,'s',+kk[0],kk[1]);job(c,p.bid,'s',p.key,g?g[0][0]:0)}k++}
+  jobs.sort((x,y)=>x.tag<y.tag?-1:x.tag>y.tag?1:x.pg-y.pg);
+  for(let i=0;i<jobs.length;i++){onProg&&await onProg(i,jobs.length);jobs[i].item.img=await jobs[i].run()}
+  return{qi,si,count:k-1,picks}
+}
+function metaNow(){const d=dz();return{doc:curTitle(),count:sortKeys().length+(S.sim.on?simPicks().reduce((a,x)=>a+x.picks.length,0):0),round:S._next?S._next.round:1,by:($('#wBy').value||'').trim(),sub:($('#wSub').value||'').trim(),tag:d.tag,color:d.color,head:d.head,split:+d.split,ws:+d.ws}}
+async function buildPages(onProg){
+  const d=dz(),wq=d.rng!=='s',ws=d.rng!=='q'&&!S.book.noSolution&&!!S.docs.s;
+  const r=await collect(wq,ws,onProg);await loadLogo();const meta=metaNow();
+  let pages=[];if(wq)pages=pages.concat(await layout(meta.tag&&meta.tag!=='기본'?meta.tag:'오답 다시 풀기',r.qi,true,meta));
+  if(ws)pages=pages.concat(await layout('정답과 해설',r.si,false,Object.assign({},meta,{split:0})));
+  return{pages,r,meta}
+}
+async function renderPV(){
+  const tok=++_pvTok;$('#pvInfo').textContent='만드는 중…';
+  try{const{pages}=await buildPages();if(tok!==_pvTok)return;
+    $('#pvw').innerHTML=pages.map(c=>`<img src="${c.toDataURL('image/jpeg',.7)}">`).join('');
+    $('#pvInfo').textContent=`${pages.length}쪽 · 문제 ${metaNow().count}개`}
+  catch(e){console.error(e);$('#pvInfo').textContent='미리보기를 만들지 못했습니다: '+(e.message||e)}
+}
+/* 쪽 그리기 */
+const PW=1654,PH=2339,M=96,GAP=56,COLW=(PW-2*M-GAP)/2,HDR=320,FOOT=PH-110;
+const FNT='"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function newPage(title,meta){
+  meta=meta||{};const h=hd(),pc=meta.color||'#35493D';
+  const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.textBaseline='alphabetic';
+  const top=M-10,info=[meta.sub,h.metaOn?today():'',h.metaOn&&meta.count?'총 '+meta.count+'문제':'',meta.by?'출제 '+meta.by:''].filter(Boolean).join('  ·  ');
+  const right=[h.stuOn?('이름  '+(S.student||'__________')):'',(h.rndOn&&meta.round)?meta.round+'차':''].filter(Boolean).join('   ·   ');
+  const fit=(t,max,fs,min,wt)=>{do{g.font=wt+' '+fs+'px '+FNT;fs-=2}while(g.measureText(t).width>max&&fs>min)};
+  if(meta.head==='e'){
+    g.strokeStyle=pc;g.lineWidth=4;g.strokeRect(M,top,PW-2*M,150);
+    let lx=M+28;if(h.logoOn&&HLOGO){const lh=100,lw=Math.round(HLOGO.width*lh/HLOGO.height);g.drawImage(HLOGO,lx,top+25,lw,lh);lx+=lw+18}
+    g.fillStyle=pc;if(h.nameOn&&h.name){g.font='600 28px '+FNT;g.fillText(h.name,lx,top+86)}
+    g.textAlign='center';fit(meta.doc||title,PW-2*M-760,60,34,'800');g.fillText(meta.doc||title,PW/2,top+96);
+    g.textAlign='right';g.font='700 32px '+FNT;g.fillText(title,PW-M-28,top+88);
+    g.font='400 30px '+FNT;g.fillStyle='#4a5a52';g.fillText(right,PW-M,top+205);g.textAlign='left';g.fillText(info,M,top+205);
+  }else{
+    let x=M;if(h.logoOn&&HLOGO){const lh=118,lw=Math.round(HLOGO.width*lh/HLOGO.height);g.drawImage(HLOGO,x,top,lw,lh);x+=lw+26}
+    g.fillStyle=pc;if(h.nameOn&&h.name){g.font='500 32px '+FNT;g.fillText(h.name,x,top+34)}
+    fit(meta.doc||title,PW-M-560-x,56,30,'700');g.fillText(meta.doc||title,x,top+(h.nameOn&&h.name?102:70));
+    g.textAlign='right';g.font='700 36px '+FNT;g.fillText(title,PW-M,top+34);
+    g.font='400 30px '+FNT;g.fillStyle='#4a5a52';g.fillText(info,PW-M,top+78);g.fillText(right,PW-M,top+120);g.textAlign='left';
+    g.fillStyle=pc;g.fillRect(M,top+150,PW-2*M,5);
+  }
+  return c;
+}
+async function layout(title,items,withWork,meta){
+  const pc=meta.color||'#35493D',split=withWork?(meta.split||0):0,ws=meta.ws||280,pages=[];
+  const lbl=(g,it,x,y)=>{g.fillStyle=pc;g.font='800 40px '+FNT;const no=String(it.no).padStart(2,'0');g.fillText(no,x,y+38);const w=g.measureText(no).width;g.fillStyle='#8a958e';g.font='400 24px '+FNT;g.fillText(it.src,x+w+16,y+36)};
+  const noImg=(g,x,y)=>{g.fillStyle='#5d6b64';g.font='400 28px '+FNT;g.fillText('(원본 위치를 찾지 못했습니다)',x,y+40)};
+  if(split){
+    const rows=split/2,cellH=(FOOT-HDR)/rows;let cur=null;
+    items.forEach((it,i)=>{const pos=i%split;if(!pos){cur=newPage(title,meta);pages.push(cur);const g=cur.getContext('2d');g.strokeStyle='#d5dcd7';g.lineWidth=2;
+        g.beginPath();g.moveTo(PW/2,HDR);g.lineTo(PW/2,FOOT-10);for(let r=1;r<rows;r++){g.moveTo(M,HDR+r*cellH-GAP/2);g.lineTo(PW-M,HDR+r*cellH-GAP/2)}g.stroke()}
+      const g=cur.getContext('2d'),col=pos%2,row=Math.floor(pos/2),x=M+col*(COLW+GAP),y=HDR+row*cellH;lbl(g,it,x,y);
+      if(it.img){const maxH=Math.max(120,cellH-GAP-60-Math.min(300,cellH*.3)),sc=Math.min(1,COLW/it.img.width,maxH/it.img.height);g.drawImage(it.img,x,y+56,Math.round(it.img.width*sc),Math.round(it.img.height*sc))}else noImg(g,x,y+56)});
+    if(!pages.length)pages.push(newPage(title,meta));
+  }else{
+    let cur=newPage(title,meta),col=0,y=HDR;
+    const next=()=>{if(col===0){col=1;y=HDR}else{pages.push(cur);cur=newPage(title,meta);col=0;y=HDR}};
+    for(const it of items){let h=60,sc=1;if(it.img){sc=Math.min(1,COLW/it.img.width);h=Math.round(it.img.height*sc)}
+      if(h>FOOT-HDR-60-(withWork?ws:30)){sc*=(FOOT-HDR-60-(withWork?ws:30))/h;h=Math.round(it.img.height*sc)}
+      const need=56+h+(withWork?ws:30);if(y+need>FOOT)next();
+      const g=cur.getContext('2d'),x=M+col*(COLW+GAP);lbl(g,it,x,y);
+      if(it.img)g.drawImage(it.img,x,y+56,Math.round(it.img.width*sc),h);else noImg(g,x,y+56);
+      y+=need;if(withWork){g.strokeStyle='#c9d2cc';g.setLineDash([10,8]);g.lineWidth=2;g.strokeRect(x,y-ws+20,COLW,ws-40);g.setLineDash([])}}
+    pages.push(cur);
+  }
+  pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#5d6b64';g.font='400 28px '+FNT;g.textAlign='center';g.fillText(pages.length>1?(i+1)+' / '+pages.length:'',PW/2,PH-70);g.textAlign='left'});
+  return pages;
+}
+/* 저장 · 인쇄 · PDF */
+function saveHist(meta){
+  if(!S.student){toast('1단계에서 학생을 먼저 골라 주세요');return null}
+  const h=stu().hist=stu().hist||[],d=dz(),keys=sortKeys();
+  const rec={date:today(),title:meta.doc,keys,withAns:d.rng!=='q',sim:S.sim.on?simPicks().map(x=>({wk:x.wk,p:x.picks})):[],bookId:S.bookId,round:meta.round||1,from:S._next?S._next.from:null,tag:d.tag,by:meta.by,sub:meta.sub};
+  let e=S._edit&&h.find(z=>z.id===S._edit);
+  if(e){Object.assign(e,rec);if(e.res){for(const k in e.res)if(!keys.includes(k))delete e.res[k]}}else{e=Object.assign({id:Date.now()},rec);h.push(e);S._edit=e.id}
+  save();return e}
+async function runMake(mode){
+  if(_making){toast('이미 만드는 중입니다');return}_making=true;const t0=Date.now();
+  try{
+    prog('학습지를 만드는 중입니다','준비 중…',2);await tick();
+    const{pages,meta}=await buildPages(async(i,n)=>{prog('문제 그림을 준비하는 중입니다',`${i+1} / ${n}`,5+70*i/n);await tick()});
+    const urls=[];for(let i=0;i<pages.length;i++){prog('쪽을 정리하는 중입니다',`${i+1} / ${pages.length} 쪽`,78+18*i/pages.length);await tick();urls.push(pages[i].toDataURL('image/jpeg',0.88))}
+    const e=saveHist(meta);
+    if(mode==='pdf'){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});urls.forEach((u,i)=>{if(i)doc.addPage();doc.addImage(u,'JPEG',0,0,210,297)});doc.save(meta.doc.replace(/[\\/:*?"<>|]/g,'')+'.pdf')}
+    if(mode==='print'){let f=$('#prFrame');if(f)f.remove();f=document.createElement('iframe');f.id='prFrame';f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
+      const dd=f.contentDocument;dd.open();dd.write(`<html><head><title>${esc(meta.doc)}</title><style>@page{size:A4;margin:0}html,body{margin:0}img{width:210mm;height:297mm;display:block;page-break-after:always}img:last-child{page-break-after:auto}</style></head><body>${urls.map(u=>`<img src="${u}">`).join('')}</body></html>`);dd.close();
+      await new Promise(r=>{const ims=[...dd.images];let n=ims.length;if(!n)r();ims.forEach(im=>{if(im.complete){if(!--n)r()}else im.onload=im.onerror=()=>{if(!--n)r()}})});
+      progEnd();f.contentWindow.focus();f.contentWindow.print()}
+    progEnd();toast(e?`「내 오답 학습지」에 저장했습니다 (${((Date.now()-t0)/1000).toFixed(1)}초)`:`만들었습니다 (${((Date.now()-t0)/1000).toFixed(1)}초) · 학생이 없어 목록에는 저장되지 않았습니다`);
+  }catch(err){console.error(err);progEnd(String(err&&err.message||err))}finally{_making=false}
+}
+async function make(withAns){dz().rng=withAns?'qs':'q';return runMake('pdf')}
+/* ───── 내 오답 학습지 ───── */
+function allHist(){const out=[];for(const st in S.data.students){(S.data.students[st].hist||[]).forEach((e,i)=>out.push({st,e,i}))}return out}
+function renderHist(){if($('#lib').style.display!=='none')renderLib()}
+function lastOf(list,st,e){let cur=e,g=0;while(g++<30){const ch=list.find(z=>z.st===st&&z.e.from&&z.e.from===cur.id);if(!ch)return cur;cur=ch.e}return cur}
+function renderLib(){
+  const all=allHist(),gsel=S.lg||'all',ssel=$('#lbStu').value||'',showDone=$('#lbDone').value==='1',q=($('#lbQ').value||'').trim();
+  $('#lbGrade').innerHTML=[['전체','all'],['중1','중1'],['중2','중2'],['중3','중3']].map(([t,v])=>`<button class="pill${v===gsel?' on':''}" data-g="${v}">${t}</button>`).join('');
+  $('#lbGrade').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lg=b.dataset.g;renderLib()});
+  const names=Object.keys(S.data.students);$('#lbStu').innerHTML='<option value="">모든 학생</option>'+names.map(n=>`<option${n===ssel?' selected':''}>${esc(n)}</option>`).join('');
+  // 체인의 마지막 차수만 한 줄로
+  const heads=all.filter(x=>!all.some(z=>z.st===x.st&&z.e.from&&z.e.from===x.e.id));
+  const rows=heads.map(x=>{const chain=[];let cur=x.e,g=0;const h=S.data.students[x.st].hist||[];while(cur&&g++<30){chain.unshift(cur);cur=cur.from?h.find(z=>z.id===cur.from):null}
+    const last=chain[chain.length-1],sc=scoreOf(last),graded=sc&&sc.u===0,fin=graded&&sc.x===0;return{st:x.st,i:x.i,e:last,chain,sc,graded,fin}});
+  const vis=rows.filter(r=>{const b=bmeta(r.e.bookId)||{};return (gsel==='all'||b.grade===gsel)&&(!ssel||r.st===ssel)&&(showDone||!r.fin)&&(!q||(htitle(r.e)+' '+hbook(r.e)+' '+r.st).includes(q))})
+    .sort((a,b)=>(a.fin-b.fin)||((b.e.id||0)-(a.e.id||0)));
+  let ip=0,dn=0,todo=0;rows.forEach(r=>{if(r.fin)dn++;else{ip++;todo+=r.graded?r.sc.x:r.e.keys.length}});
+  $('#lbSum').innerHTML=`<b>${ip}</b>개 진행 중 &nbsp; <b>${dn}</b>개 완료 (모두 맞힘) &nbsp; <b>${todo}</b>문제 아직 다시 풀어야 함`;
+  $('#lbBody').innerHTML=vis.map(r=>{const b=bmeta(r.e.bookId)||{title:'',sub:''},need=r.graded&&!r.fin;
+    const ch=r.chain.map((c,k)=>{const s=scoreOf(c),cl=k===r.chain.length-1?(r.fin?'ok':'cur'):'';return `<span class="rd ${cl}">${c.round||k+1}차 ${s&&s.u===0?(s.o+'/'+c.keys.length):c.keys.length+'문제 · '+(s?'채점 중':'채점 전')}</span>`}).join('<span class="arr">▶</span>')
+      +(need?`<span class="arr">▶</span><span class="rd wait">${(r.e.round||1)+1}차 ${r.sc.x}문제</span>`:'')+(r.fin?' <span style="color:var(--teal);font-weight:700;font-size:12px;white-space:nowrap">✓ 완료</span>':'');
+    return `<tr class="${r.fin?'done':''}"><td><span class="bkt">${b.title} ${b.sub}</span></td><td><div class="tt">${esc(htitle(r.e))}</div><div>${esc(r.st)} · ${r.e.keys.length}문제${r.e.tag&&r.e.tag!=='기본'?' · '+esc(r.e.tag):''}</div></td><td><div class="chain">${ch}</div></td><td style="color:var(--sub);white-space:nowrap">${r.e.date}</td>
+      <td><div class="lact"><button class="sm" data-a="open">다시 열기</button><button class="sm" data-a="g">채점</button>${need?'<button class="sm nx" data-a="next">오답의 오답 만들기</button>':''}<button class="sm" data-a="del">지우기</button></div></td></tr>`.replace(/data-a="(\w+)"/g,`data-a="$1" data-st="${esc(r.st)}" data-i="${r.i}"`)}).join('');
+  $('#lbEmpty').style.display=vis.length?'none':'';$('#lbEmpty').textContent=rows.length?'조건에 맞는 학습지가 없습니다.':'아직 만든 오답 학습지가 없습니다. 「+ 오답 만들기」로 시작해 보세요.';
+  $('#lbBody').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const st=b.dataset.st,i=+b.dataset.i,a=b.dataset.a;S.student=st;const e=stu().hist[i];
+    if(a==='g')openGrade(i);
+    else if(a==='open')await reopen(i);
+    else if(a==='next'){S.gi=i;await nextRound()}
+    else if(a==='del'){if(!confirm(`「${htitle(e)}」을(를) 지울까요? 이 차수의 채점 기록도 함께 지워집니다.`))return;const h=stu().hist;h.forEach(z=>{if(z.from===e.id)z.from=e.from||null});h.splice(i,1);save();renderLib()}});
+}
+async function reopen(i){const e=stu().hist[i];await openBook(e.bookId||S.bookId);S.student=Object.keys(S.data.students).find(n=>S.data.students[n].hist&&S.data.students[n].hist.includes(e))||S.student;renderStudents();
+  S.sel=new Set(e.keys);S.manual=!isSorted(e.keys);persist();S._edit=e.id;S._next={from:e.from||null,round:e.round||1,title:htitle(e)};
+  if(e.tag)dz().tag=e.tag;if(e.by!==undefined)dz().by=e.by;dz().rng=e.withAns?'qs':'q';renderList();goStep(2)}
+async function nextRound(){
+  const h=stu().hist||[],e=h[S.gi];if(!e)return;const st=S.student;
   const wrong=e.keys.filter(k=>e.res&&e.res[k]==='x');
   if(!wrong.length){toast('틀림으로 표시한 문제가 없습니다');return}
-  const bid=e.bookId||S.bookId;$('#gm').style.display='none';
-  if(bid!==S.bookId)await openBook(bid);
-  S.sel=new Set(wrong);persist();renderList();
-  S._next={from:e.id||null,round:(e.round||1)+1,title:htitle(e).replace(/\s*\d+차$/,'')+' '+((e.round||1)+1)+'차'};
-  try{await make(withAns)}finally{S._next=null}
-}
-/* 이벤트 */
-$('#openG').onclick=()=>openGrade();$('#hSearch').oninput=renderHist;$('#wTitle').oninput=e=>{e.target.dataset.dirty='1'};$('#gClose').onclick=()=>$('#gm').style.display='none';
-$('#gNext').onclick=()=>nextRound(false);$('#gNextA').onclick=()=>{if(S.book&&S.book.noSolution){toast('이 교재는 해설 파일이 없어 문제지만 만들 수 있습니다');return}nextRound(true)};
+  $('#gm').style.display='none';
+  await openBook(e.bookId||S.bookId);S.student=st;renderStudents();
+  S.sel=new Set(wrong);S.manual=!isSorted(wrong);persist();S._edit=null;
+  S._next={from:e.id||null,round:(e.round||1)+1,title:htitle(e).replace(/\s*\d+차/,'').replace(/(\s·\s.+)?$/,m=>' '+((e.round||1)+1)+'차'+m)};
+  renderList();goStep(2);toast(`틀린 ${wrong.length}문제로 ${(e.round||1)+1}차 오답을 만듭니다`)}
+async function loadHist(i){return reopen(i)}
+/* ───── 이벤트 ───── */
+$('#gClose').onclick=()=>{$('#gm').style.display='none';renderHist()};$('#gNext').onclick=()=>nextRound();
 $('#pickQ').onclick=()=>$('#fileQ').click();$('#pickS').onclick=()=>$('#fileS').click();
 $('#fileQ').onchange=async e=>{if(e.target.files[0]){await setDoc('q',e.target.files[0]);S.page=1;await show()}};
 $('#fileS').onchange=async e=>{if(e.target.files[0]){await setDoc('s',e.target.files[0]);if(S.mode==='s')await show()}};
 $('#tabQ').onclick=()=>{S.mode='q';setTab();show()};$('#tabS').onclick=()=>{if(S.book.noSolution){toast('이 교재는 해설 파일이 없습니다');return}S.mode='s';setTab();show()};
 $('#prev').onclick=()=>{S.page--;show()};$('#next').onclick=()=>{S.page++;show()};
 $('#pg').onchange=e=>{S.page=+e.target.value||1;show()};
-window.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){S.page--;show()}if(e.key==='ArrowRight'){S.page++;show()}});
+window.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if($('#work').style.display==='none'||S.view!=='pv')return;if(e.key==='ArrowLeft'){S.page--;show()}if(e.key==='ArrowRight'){S.page++;show()}});
 $('#fixBtn').onclick=()=>{S.fix=!S.fix;$('#pop').style.display='none';setTab();show()};
-$('#stuSel').onchange=e=>{S.student=e.target.value;S.sel=new Set(stu().sel||[]);S.manual=!!stu().manual;renderList();renderHist();syncTitle();show()};
-$('#stuAdd').onclick=()=>{const n=$('#stuNew').value.trim();if(!n)return;if(!S.data.students[n])S.data.students[n]={sel:[],hist:[]};S.student=n;$('#stuNew').value='';save();renderStudents();renderList();renderHist();show()};
+$('#stuSel').onchange=e=>{S.student=e.target.value;S.sel=new Set(stu().sel||[]);S.manual=!!stu().manual;renderList();show()};
+$('#stuAdd').onclick=()=>{const n=$('#stuNew').value.trim();if(!n)return;if(!S.data.students[n])S.data.students[n]={sel:[],hist:[]};S.student=n;$('#stuNew').value='';save();renderStudents();renderList();show()};
 $('#clr').onclick=()=>{S.sel=new Set();persist();renderList();show()};
-$('#mkQ').onclick=()=>make(false);$('#mkQS').onclick=()=>{if(S.book.noSolution){toast('이 교재는 해설 파일이 없어 문제지만 만들 수 있습니다');return}make(true)};
 $('#expOvr').onclick=()=>{const b=new Blob([JSON.stringify(S.ovr,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=S.bookId+'-보정.json';a.click()};
 window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(show,250)});
 $('#vPN').onclick=()=>setView('pn');$('#vPV').onclick=()=>setView('pv');$('#toHome').onclick=goHome;
 $('#pgAll').onclick=()=>{S.pgs=new Set(S._pages||[]);renderPN()};$('#pgNone').onclick=()=>{S.pgs=new Set();renderPN()};
-$('#go3').onclick=()=>{setStep(3);document.querySelector('aside').scrollIntoView({behavior:'smooth',block:'start'})};
-document.querySelectorAll('.stp').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;if(s===1)goHome();else if(!S.book)return;else if(s===2){goWork()}else{setStep(3);document.querySelector('aside').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#go2').onclick=()=>goStep(2);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goStep(+b.dataset.go));
+document.querySelectorAll('.stp').forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n===1&&!S.book)goHome();else goStep(n)});
+$('#simSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(c&&!hasUnits(S.bookId)){toast('이 교재는 아직 단원 정보가 없어 유사 문제를 쓸 수 없습니다');return}S.sim.on=c>0;if(c)S.sim.cnt=c;renderSim();renderList()});
+document.querySelectorAll('.tb2').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tb2').forEach(x=>x.classList.toggle('on',x===b));$('#t2sum').style.display=b.dataset.t==='sum'?'':'none';$('#t2sim').style.display=b.dataset.t==='sim'?'':'none'});
+$('#ordSel').onchange=e=>{const v=e.target.value;e.target.value='';if(v==='book')setManual(false);else if(v==='manual'){setManual(true);toast('왼쪽 표의 ▲▼로 순서를 바꿔 주세요')}};
+$('#cardSel').onchange=()=>renderCards();
+['#wTitle','#wBy','#wSub'].forEach(id=>$(id).oninput=()=>{if(id==='#wBy'){dz().by=$('#wBy').value;save()}schedPV()});
+$('#saveOnly').onclick=()=>{const e=saveHist(metaNow());if(e)toast('「내 오답 학습지」에 저장했습니다')};
+$('#pdfOnly').onclick=()=>runMake('pdf');$('#mkPrint').onclick=()=>runMake('print');
+$('#navLib').onclick=goLib;$('#brand').onclick=goLib;$('#navMake').onclick=()=>{if(S.book&&S.step)goStep(S.step===1||!S.sel.size?1:S.step);else newMake()};
+$('#libMake').onclick=newMake;$('#libMake2').onclick=newMake;$('#libPaste').onclick=selPaste;
+['#lbStu','#lbDone'].forEach(id=>$(id).onchange=renderLib);$('#lbQ').oninput=renderLib;
 S.view='pn';
-$('#simOn').onchange=e=>{S.sim.on=e.target.checked;renderSim()};
-load();goHome();dirInit();initHd();$('#dirPick').onclick=dirPick;$('#m0').onclick=()=>setManual(false);$('#m1').onclick=()=>setManual(true);$('#backBtn').onclick=()=>{const b=document.querySelector('.stp[data-s="'+(S.step-1)+'"]');if(b)b.click();window.scrollTo(0,0)};$('#bkSearch').oninput=e=>{S.bq=e.target.value;renderHome(true)};$('#dirAllow').onclick=dirAllow;$('#selCopy').onclick=selCopy;$('#selPaste').onclick=selPaste;
+load();loadMeta().then(()=>goLib());dirInit();initHd();HDK.forEach(([id,k])=>{const el=$('#'+id);const f=el.onchange;el.onchange=e=>{f&&f(e);schedPV()}});$('#hdName').addEventListener('input',schedPV);
+$('#dirPick').onclick=dirPick;$('#bkSearch').oninput=e=>{S.bq=e.target.value;renderHome(true)};$('#dirAllow').onclick=dirAllow;$('#selCopy').onclick=selCopy;$('#selPaste').onclick=selPaste;
 </script>
 </body>
 </html>
