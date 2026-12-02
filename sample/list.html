@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>담은 오답 편집 샘플</title>
+<style>
+:root{--t:#2E4B3E;--line:#D8DED9;--sub:#6D7471;--bg:#F2F5F0}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#26352D;padding:24px;display:flex;gap:24px;align-items:flex-start;justify-content:center}
+.note{max-width:300px;font-size:13px;color:var(--sub);line-height:1.6;padding-top:8px}
+.card{width:360px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+h3{margin:0 0 4px;font-size:16px}.hint{font-size:13px;color:var(--sub)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0 8px}.seg button{flex:1;height:36px;border:0;background:#fff;font:inherit;cursor:pointer}.seg button.on{background:var(--t);color:#fff;font-weight:600}
+.row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;transition:.15s}.row:hover{background:#ECF2ED}
+.no{width:24px;height:24px;border-radius:50%;background:var(--t);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.nm{flex:1;min-width:0}.nm b{font-size:14px}.nm div{font-size:12px;color:var(--sub)}
+.ic{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:12px;color:#26352D}.ic:hover{border-color:var(--t)}.ic:disabled{opacity:.35;cursor:default}
+.x{color:#8a4b3a}.warn .nm div{color:#8a6d2f}
+.ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.ft button{border:0;background:none;color:var(--t);font:inherit;cursor:pointer;text-decoration:underline}
+</style></head><body>
+<div class="note"><b>샘플 안내</b><br>• 위 "교재 순서 / 직접 정렬"로 모드를 고릅니다.<br>• 직접 정렬에서는 ▲▼로 순서를 바꿉니다. 이 순서대로 문제지에 번호가 붙습니다.<br>• ✕는 지금처럼 하나씩 빼기입니다.<br>• 교재 순서로 돌아가면 기본 순서로 정렬됩니다.</div>
+<div class="card"><h3>담은 오답 <span class="hint" id="cnt"></span></h3>
+<div class="hint" id="warn"></div>
+<div class="seg"><button id="m0" class="on">교재 순서</button><button id="m1">직접 정렬</button></div>
+<div id="ls"></div>
+<div class="ft"><span class="hint" id="info">교재의 쪽·번호 순서로 출력됩니다.</span><button id="rs" style="display:none">교재 순서로 되돌리기</button></div></div>
+<script>
+let base=[['개념 3번','p.24'],['개념 5번','p.25'],['유형 2번','p.31'],['유형 7번','p.34','해설 위치 없음'],['유형 9번','p.35']];
+let L=base.slice(),manual=false;
+function r(){cnt.textContent=L.length+'문제';const w=L.filter(x=>x[2]).length;warn.textContent=w?'해설 위치 없음 '+w+'문제':'';
+ls.innerHTML=L.map((x,i)=>`<div class="row ${x[2]?'warn':''}"><span class="no">${i+1}</span><span class="nm"><b>${x[0]}</b><div>${x[1]}${x[2]?' · '+x[2]:''}</div></span>${manual?`<button class="ic" data-u="${i}" ${i==0?'disabled':''}>▲</button><button class="ic" data-d="${i}" ${i==L.length-1?'disabled':''}>▼</button>`:''}<button class="ic x" data-x="${i}">✕</button></div>`).join('');
+ls.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u;[L[i-1],L[i]]=[L[i],L[i-1]];r()});
+ls.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;[L[i+1],L[i]]=[L[i],L[i+1]];r()});
+ls.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.x,1);base=base.filter(z=>L.includes(z));r()});
+m0.className=manual?'':'on';m1.className=manual?'on':'';rs.style.display=manual?'':'none';info.textContent=manual?'정한 순서대로 출력됩니다.':'교재의 쪽·번호 순서로 출력됩니다.'}
+m0.onclick=()=>{manual=false;L=base.filter(z=>L.includes(z));r()};m1.onclick=()=>{manual=true;r()};rs.onclick=m0.onclick;r();
+</script></body></html>
