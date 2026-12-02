@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>완성 화면 샘플</title>
+<style>
+:root{--t:#2E4B3E;--tb:#ECF2ED;--line:#D8DED9;--sub:#6D7471;--bg:#F2F5F0}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#26352D;padding:24px}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.ok{width:40px;height:40px;border-radius:50%;background:var(--t);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.top h2{margin:0;font-size:19px}.hint{font-size:13px;color:var(--sub)}
+.main{display:flex;gap:20px;margin-top:16px;align-items:flex-start}
+.pv{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:14px;cursor:pointer}.tabs button.on{background:var(--t);color:#fff;border-color:var(--t)}
+.pv img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.side{width:300px;display:flex;flex-direction:column;gap:10px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.box dl{margin:0;display:grid;grid-template-columns:70px 1fr;row-gap:6px;font-size:14px}.box dt{color:var(--sub)}.box dd{margin:0;font-weight:600}
+.btn{height:46px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--t);background:#fff;color:var(--t);width:100%}
+.btn.p{background:var(--t);color:#fff}.btn:hover{background:var(--tb)}.btn.p:hover{background:#25402F}
+.link{border:0;background:none;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:6px}
+.note{max-width:980px;margin:16px auto 0;font-size:13px;color:var(--sub);line-height:1.7}
+</style></head><body><div class="wrap">
+<div class="top"><div class="ok">✓</div><div><h2>문제지를 만들었습니다</h2><div class="hint">다운로드 폴더에 저장됨 · <b>쎈B 오답 (해답포함).pdf</b> · 1.7초</div></div></div>
+<div class="main">
+ <div class="pv"><div class="tabs"><button class="on" data-i="1">문제지</button><button data-i="2">정답과 해설</button></div><img id="im" src="done-1.png"></div>
+ <div class="side">
+  <div class="box"><dl><dt>학생</dt><dd>김○○</dd><dt>교재</dt><dd>쎈B 1-2</dd><dt>문제 수</dt><dd>4문제 · 1차</dd><dt>쪽 수</dt><dd>2쪽 (문제 1 + 해설 1)</dd></dl></div>
+  <button class="btn p">🖨 인쇄하기</button>
+  <button class="btn">PDF 열기</button>
+  <button class="btn">다시 저장</button>
+  <button class="link">← 오답 목록으로 돌아가기</button>
+  <button class="link">처음 화면으로</button>
+ </div>
+</div></div>
+<div class="note"><b>샘플 안내</b><br>• 문제지 만들기가 끝나면 이 화면으로 넘어갑니다. 파일은 지금처럼 다운로드 폴더에 자동 저장됩니다.<br>• 왼쪽에서 문제지 / 정답과 해설을 탭으로 바꿔 미리 봅니다 (여러 쪽이면 아래로 이어서 보임).<br>• 인쇄하기: 바로 인쇄 창이 뜹니다. PDF 열기: 새 탭에서 엽니다. 다시 저장: 파일을 한 번 더 받습니다.<br>• 오답 목록으로 돌아가면 선택한 문제가 그대로 남아 있어 수정해서 다시 만들 수 있습니다.</div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('im').src='done-'+b.dataset.i+'.png'})</script>
+</body></html>
