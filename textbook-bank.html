@@ -114,6 +114,7 @@ h3:first-child{margin-top:0}
 </style>
 </head>
 <body>
+<div id="prog" style="display:none;position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;box-shadow:0 6px 24px rgba(0,0,0,.18);min-width:320px"><div id="progT" style="font-weight:600"></div><div id="progD" class="hint" style="margin-top:4px"></div><div style="height:6px;background:var(--tealbg);border-radius:3px;margin-top:10px;overflow:hidden"><div id="progB" style="height:6px;width:0;background:var(--teal);transition:width .2s"></div></div><button id="progX" style="display:none;margin-top:10px">닫기</button></div>
 <header>
   <div id="brand" style="display:flex;align-items:center;gap:14px;margin-right:8px"><div style="width:44px;height:44px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center"><img id="brandLogo" style="height:32px"></div><h1 style="margin:0;font-size:21px;font-weight:700">오답 프로그램</h1><i style="width:1px;height:20px;background:rgba(255,255,255,.5)"></i><span id="brandName" style="font-size:14px;opacity:.9"></span></div>
   <span id="hdrTools" style="display:none;gap:10px;align-items:center;flex-wrap:wrap">
@@ -357,7 +358,7 @@ function renderPN(){
 }
 async function setDoc(k,blob,store=true){
   const url=URL.createObjectURL(blob);
-  try{S.docs[k]=await pdfjsLib.getDocument({url}).promise}catch(e){toast('PDF를 열 수 없습니다');return}
+  try{S.docs[k]=await pdfjsLib.getDocument({url}).promise;S.docs[k]._blob=blob}catch(e){toast('PDF를 열 수 없습니다');return}
   if(store)await idbSet(S.bookId+':'+k,blob);
   cache.clear();chips();
 }
@@ -382,8 +383,85 @@ function buildIdx(){
 /* 페이지 그리기 */
 const cache=new Map();
 async function renderPage(kind,p,scale){return renderDoc(S.docs[kind],S.bookId+kind,p,scale)}
+/* 빠른 경로: 스캔 교재(쪽마다 JPEG 한 장)는 pdf.js 대신 브라우저 내장 JPEG 디코더로 바로 그림 */
+const rdTxt=async(b,a,n)=>new TextDecoder('latin1').decode(await b.slice(a,a+n).arrayBuffer());
+const inflate=async b=>new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+function unpred(u,cols,colsW){/* PNG predictor (xref stream) */const rw=colsW,out=new Uint8Array(u.length/(rw+1)*rw);let prev=new Uint8Array(rw);
+  for(let r=0,o=0;r*(rw+1)<u.length;r++){const t=u[r*(rw+1)],row=u.subarray(r*(rw+1)+1,(r+1)*(rw+1)),cur=new Uint8Array(rw);
+    for(let k=0;k<rw;k++){const a=k?cur[k-1]:0,b=prev[k],c=k?prev[k-1]:0;let x=row[k];
+      if(t===1)x+=a;else if(t===2)x+=b;else if(t===3)x+=(a+b)>>1;else if(t===4){const pa=Math.abs(b-c),pb=Math.abs(a-c),pc=Math.abs(a+b-2*c);x+=(pa<=pb&&pa<=pc)?a:(pb<=pc?b:c)}
+      cur[k]=x&255}out.set(cur,o);o+=rw;prev=cur}return out}
+async function streamAt(b,off){/* off의 'N 0 obj <<...>> stream' → {dict, data(Blob, 압축 해제 전), st} */
+  const h=await rdTxt(b,off,4000),si=h.search(/stream(\r\n|\n)/);if(si<0)return null;
+  const dict=h.slice(0,si),st=off+si+h.slice(si).match(/stream(\r\n|\n)/)[0].length,L=dict.match(/\/Length\s+(\d+)(\s+\d+\s+R)?/);
+  if(!L||L[2])return null;return{dict,st,len:+L[1],data:b.slice(st,st+ +L[1])}}
+async function fastXref(doc){
+  if(doc._xref!==undefined)return doc._xref;doc._xref=null;const b=doc._blob;if(!b)return null;
+  try{const tail=await rdTxt(b,Math.max(0,b.size-1024),1024),m=[...tail.matchAll(/startxref\s+(\d+)/g)].pop();if(!m)return null;
+    const map=new Map(),seen=new Set(),todo=[+m[1]];
+    const put=(n,v)=>{if(!map.has(n))map.set(n,v)};
+    while(todo.length){const off=todo.shift();if(seen.has(off)||seen.size>50)continue;seen.add(off);
+      const head=await rdTxt(b,off,64);
+      if(/^\s*xref/.test(head)){
+        const tx=await rdTxt(b,off,Math.min(8e6,b.size-off)),tr=tx.indexOf('trailer');if(tr<0)return null;
+        const re=/(\d+)\s+(\d+)\s*[\r\n]+((?:\d{10} \d{5} [nf]\s*[\r\n]+)+)/g;let mm;
+        while((mm=re.exec(tx.slice(0,tr)))){let n=+mm[1];for(const e of mm[3].trim().split(/\s*[\r\n]+\s*/)){const[o,,t]=e.split(' ');put(n,t==='n'?{t:1,o:+o}:{t:0});n++}}
+        const td=tx.slice(tr,tr+2000),xs=td.match(/\/XRefStm\s+(\d+)/),pv=td.match(/\/Prev\s+(\d+)/);
+        if(xs)todo.unshift(+xs[1]);if(pv)todo.push(+pv[1]);
+      }else{
+        const S2=await streamAt(b,off);if(!S2||!/\/Type\s*\/XRef/.test(S2.dict))return null;const d=S2.dict;
+        const W=d.match(/\/W\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s*\]/).slice(1).map(Number),rw=W[0]+W[1]+W[2];
+        let u=new Uint8Array(/\/FlateDecode/.test(d)?await inflate(S2.data):await S2.data.arrayBuffer());
+        const pr=d.match(/\/Predictor\s+(\d+)/);if(pr&&+pr[1]>=10)u=unpred(u,0,rw);
+        const sz=+d.match(/\/Size\s+(\d+)/)[1],ix=d.match(/\/Index\s*\[([\d\s]+)\]/);const idx=ix?ix[1].trim().split(/\s+/).map(Number):[0,sz];
+        const rd=(p,w)=>{let v=0;for(let k=0;k<w;k++)v=v*256+u[p+k];return v};let r=0;
+        for(let q=0;q<idx.length;q+=2)for(let n=idx[q];n<idx[q]+idx[q+1];n++,r++){const p=r*rw;const t=W[0]?rd(p,W[0]):1,f2=rd(p+W[0],W[1]),f3=rd(p+W[0]+W[1],W[2]);
+          put(n,t===1?{t:1,o:f2}:t===2?{t:2,s:f2,i:f3}:{t:0})}
+        const pv=d.match(/\/Prev\s+(\d+)/);if(pv)todo.push(+pv[1])}}
+    doc._xref=map;doc._os={}}catch(e){console.warn('xref',e);doc._xref=null}return doc._xref}
+async function objText(doc,n){/* 사전(dict) 부분 텍스트 */
+  const e=doc._xref.get(n);if(!e)return null;
+  if(e.t===1)return{off:e.o,txt:await rdTxt(doc._blob,e.o,3000)};
+  if(e.t!==2)return null;
+  let os=doc._os[e.s];if(!os){const oe=doc._xref.get(e.s);if(!oe||oe.t!==1)return null;const S2=await streamAt(doc._blob,oe.o);if(!S2)return null;
+    const t=new TextDecoder('latin1').decode(/\/FlateDecode/.test(S2.dict)?await inflate(S2.data):await S2.data.arrayBuffer());
+    const N=+S2.dict.match(/\/N\s+(\d+)/)[1],F=+S2.dict.match(/\/First\s+(\d+)/)[1],hd=t.slice(0,F).trim().split(/\s+/).map(Number),m={};
+    for(let k=0;k<N;k++)m[hd[2*k]]=[F+hd[2*k+1],k+1<N?F+hd[2*k+3]:t.length];os=doc._os[e.s]={t,m}}
+  const r=os.m[n];return r?{off:null,txt:os.t.slice(r[0],r[1])}:null}
+async function fastImg(doc,p){
+  doc._fi=doc._fi||{};if(doc._fi[p]!==undefined)return doc._fi[p];doc._fi[p]=null;
+  const x=await fastXref(doc);if(!x)return null;
+  try{const pg=await doc.getPage(p);if(!pg.ref||pg.rotate)return null;const P=await objText(doc,pg.ref.num);if(!P)return null;const pd=P.txt;
+    let res=pd;const rr=pd.match(/\/Resources\s+(\d+)\s+0\s+R/);if(rr){const R=await objText(doc,+rr[1]);if(!R)return null;res=R.txt}
+    let xd=res.match(/\/XObject\s*<<([^>]*)>>/);if(!xd){const xr=res.match(/\/XObject\s+(\d+)\s+0\s+R/);if(!xr)return null;const X=await objText(doc,+xr[1]);if(!X)return null;xd=X.txt.match(/<<([^>]*)>>/);if(!xd)return null}
+    const refs=[...xd[1].matchAll(/\/([\w.+-]+)\s+(\d+)\s+0\s+R/g)];if(refs.length!==1)return null;const imName=refs[0][1];
+    const ie=x.get(+refs[0][2]);if(!ie||ie.t!==1)return null;const IS=await streamAt(doc._blob,ie.o);if(!IS)return null;const id=IS.dict;
+    if(!/\/Subtype\s*\/Image/.test(id)||!/\/Filter\s*(\[\s*)?\/DCTDecode\s*\]?/.test(id)||/\/Decode\s*\[|CMYK|\/SMask|\/Mask|\/ICCBased|\/Indexed/.test(id))return null;
+    const v=pg.view,W=v[2]-v[0],H=v[3]-v[1];
+    // 그림 한 장이 쪽 전체에 깔리는지 확인 (내용 스트림의 cm 행렬)
+    const cr=pd.match(/\/Contents\s+(\d+)\s+0\s+R/);if(!cr)return null;const ce=x.get(+cr[1]);if(!ce||ce.t!==1)return null;
+    const CS=await streamAt(doc._blob,ce.o);if(!CS)return null;let raw=CS.data;
+    if(/\/FlateDecode/.test(CS.dict))raw=new Blob([await inflate(raw)]);else if(/\/Filter/.test(CS.dict))return null;
+    if(raw.size>3e6)return null;const ct=await rdTxt(raw,0,raw.size);
+    if((ct.match(/\bDo\b/g)||[]).length!==1)return null;
+    const pre=ct.slice(0,ct.search(/\bDo\b/));if(/\b(re|f|S|l|m|c|sh|BI)\s/.test(pre.replace(/\/[\w.+-]+/g,'')))return null;
+    const cms=[...pre.matchAll(/([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+cm/g)];if(cms.length!==1)return null;
+    const post=ct.slice(ct.search(/\bDo\b/)+2).replace(/\[[^\]]*\]|<[0-9A-Fa-f\s]*>|\([^)]*\)/g,'');
+    if(/\b(re|f\*?|S|s|B\*?|b\*?|sh|BI|Do)\s/.test(post.replace(/\/[\w.+-]+/g,'')))return null;
+    if(/\bBT\b/.test(post)&&(!/\b3\s+Tr\b/.test(post)||/\b[0-24-7]\s+Tr\b/.test(post)))return null;
+    const c=cms[0].slice(1).map(Number);if(c[1]||c[2]||Math.abs(c[0]-W)>1.5||Math.abs(c[3]-H)>1.5||Math.abs(c[4]-v[0])>1.5||Math.abs(c[5]-v[1])>1.5)return null;
+    if(!new RegExp('/'+imName.replace(/[.+-]/g,'\\$&')+'\\s+Do').test(ct))return null;
+    const sig=new Uint8Array(await doc._blob.slice(IS.st,IS.st+2).arrayBuffer());if(sig[0]!==0xFF||sig[1]!==0xD8)return null;
+    doc._fi[p]={st:IS.st,len:IS.len,W,H}}catch(e){console.warn('fast',p,e);doc._fi[p]=null}return doc._fi[p]}
+async function fastPage(doc,p,scale){
+  const f=await fastImg(doc,p);if(!f)return null;
+  const w=Math.round(f.W*scale),h=Math.round(f.H*scale);
+  const bmp=await createImageBitmap(doc._blob.slice(f.st,f.st+f.len,'image/jpeg'),{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);bmp.close&&bmp.close();return c}
 async function renderDoc(doc,tag,p,scale){
   const key=tag+p+'@'+scale;if(cache.has(key))return cache.get(key);
+  let fc=null;try{fc=await fastPage(doc,p,scale)}catch(e){fc=null}
+  if(fc){cache.set(key,fc);if(cache.size>10)cache.delete(cache.keys().next().value);return fc}
   const pg=await doc.getPage(p),vp=pg.getViewport({scale});
   const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
   await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
@@ -574,11 +652,22 @@ async function layout(title,items,withWork,ws,meta){
   pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#5d6b64';g.font='400 28px sans-serif';g.textAlign='center';g.fillText((pages.length>1?(i+1)+' / '+pages.length:''),PW/2,PH-70);g.textAlign='left'});
   return pages;
 }
+function prog(t,d,pct){$('#prog').style.display='block';$('#progT').textContent=t;$('#progD').textContent=d||'';$('#progB').style.width=(pct||0)+'%';$('#progX').style.display='none'}
+function progEnd(err){const x=$('#progX');if(err){$('#progT').textContent='만들지 못했습니다';$('#progD').textContent=err;x.style.display='inline-block';x.onclick=()=>$('#prog').style.display='none'}else $('#prog').style.display='none'}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+let _making=false;
 async function make(withAns){
+  if(_making){toast('이미 만드는 중입니다');return}
+  _making=true;const t0=Date.now();
+  try{await make0(withAns);progEnd();toast(`PDF를 저장했습니다 (${((Date.now()-t0)/1000).toFixed(1)}초)`)}
+  catch(e){console.error(e);progEnd(String(e&&e.message||e))}
+  finally{_making=false}
+}
+async function make0(withAns){
   const keys=sortKeys();if(!keys.length){toast('먼저 틀린 문제를 선택하세요');return}
   if(!S.docs.q){toast('문제 PDF를 먼저 선택하세요');return}
   if(withAns&&!S.docs.s){toast('해설 PDF를 먼저 선택하세요');return}
-  toast('만드는 중입니다…');
+  prog('문제지를 만드는 중입니다','준비 중…',2);await tick();
   const ws=+$('#wsSel').value;
   const qi=[],si=[],jobs=[];let k=1;
   const job=(item,tag,pg,run)=>jobs.push({item,tag,pg:pg||0,run});
@@ -589,17 +678,16 @@ async function make(withAns){
     const a={label:lb,img:null};qi.push(a);const gq=effOf(p.bid,'q',...p.key.split(':').map((v,i)=>i?v:+v));job(a,p.bid+'q',gq?gq[0][0]:0,()=>cropSim(p.bid,'q',p.key));
     if(withAns){const c={label:lb,img:null};si.push(c);const gs=effOf(p.bid,'s',...p.key.split(':').map((v,i)=>i?v:+v));job(c,p.bid+'s',gs?gs[0][0]:0,()=>cropSim(p.bid,'s',p.key))}sn++}
   jobs.sort((x,y)=>x.tag<y.tag?-1:x.tag>y.tag?1:x.pg-y.pg);
-  for(let i=0;i<jobs.length;i++){toast(`문제 이미지를 만드는 중입니다… ${i+1} / ${jobs.length}`);jobs[i].item.img=await jobs[i].run()}
+  for(let i=0;i<jobs.length;i++){prog('문제 이미지를 만드는 중입니다',`${i+1} / ${jobs.length}  (교재 페이지를 처음 읽을 때는 몇 초 걸립니다)`,5+70*i/jobs.length);await tick();const t1=Date.now();jobs[i].item.img=await jobs[i].run();console.log('job',i+1,Date.now()-t1,'ms')}
   const title=((S._next&&S._next.title)||($('#wTitle').value||'').trim()||defTitle());
-  await loadLogo();const meta={doc:title,count:qi.length,round:S._next?S._next.round:1};
+  prog('쪽 배치 중입니다','',78);await tick();await loadLogo();const meta={doc:title,count:qi.length,round:S._next?S._next.round:1};
   let pages=await layout('오답 다시 풀기',qi,true,ws,meta);
   if(withAns)pages=pages.concat(await layout('정답과 해설',si,false,0,meta));
   const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
-  pages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.86),'JPEG',0,0,210,297)});
+  for(let i=0;i<pages.length;i++){prog('PDF 파일을 만드는 중입니다',`${i+1} / ${pages.length} 쪽`,80+18*i/pages.length);await tick();if(i)doc.addPage();doc.addImage(pages[i].toDataURL('image/jpeg',0.86),'JPEG',0,0,210,297)}
   doc.save(`${title.replace(/[\\/:*?"<>|]/g,'')}${withAns?' (해답포함)':''}.pdf`);
   if(S.student){const h=stu().hist=stu().hist||[];h.push({id:Date.now(),date:today(),title,keys,withAns,sim:picks.map(x=>({wk:x.wk,p:x.picks})),bookId:S.bookId,round:S._next?S._next.round:1,from:S._next?S._next.from:null});save();renderHist()}
   delete $('#wTitle').dataset.dirty;syncTitle();
-  toast('PDF를 저장했습니다');
 }
 /* 유사 문제 (단원 단위) */
 const UN={'중1-2':['기본 도형','위치 관계','작도와 합동','다각형','원과 부채꼴','다면체와 회전체','입체도형의 겉넓이와 부피','자료의 정리와 해석'],
@@ -625,7 +713,7 @@ async function docFor(bid,kind){
   const k=bid+':'+kind;if(DOCS[k]!==undefined)return DOCS[k];
   if(bid===S.bookId&&S.docs[kind])return S.docs[kind];
   const blob=await idbGet(k);if(!blob)return DOCS[k]=null;
-  try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob)}).promise}catch(e){DOCS[k]=null}return DOCS[k]}
+  try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob)}).promise;DOCS[k]._blob=blob}catch(e){DOCS[k]=null}return DOCS[k]}
 S.sim={on:false,cnt:2,books:null,skip:{},have:{}};
 async function simHave(){for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=!!(await idbGet(b.id+':q'))}
 function hasUnits(id){return !!(UST[id]||USEC[id])}
