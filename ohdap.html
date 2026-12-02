@@ -201,8 +201,10 @@ const BOOKS=[{id:'ssenB-1-2',title:'쎈B',sub:'중1-2',grade:'중1',file:'books/
 {id:'sumae-wb-1-2',title:'수매씽 워크북',sub:'중1-2',grade:'중1',file:'books/sumae-wb-1-2.json'},
 {id:'gojaeng-1-2',title:'고쟁이',sub:'중1-2',grade:'중1',file:'books/gojaeng-1-2.json'},
 {id:'sumae-2-1',title:'수매씽 유형',sub:'중2-1',grade:'중2',file:'books/sumae-2-1.json'},
-{id:'gojaeng-2-1',title:'고쟁이',sub:'중2-1',grade:'중2',file:'books/gojaeng-2-1.json'}];
-function lab(sec,n){return (S.book&&S.book.single)?n+'번':sec+'구간 '+n+'번'}
+{id:'gojaeng-2-1',title:'고쟁이',sub:'중2-1',grade:'중2',file:'books/gojaeng-2-1.json'},
+{id:'basicssen-1-2',title:'베이직쎈',sub:'중1-2',grade:'중1',file:'books/basicssen-1-2.json'}];
+function secName(d,sid){const t=d&&d.sections[sid-1]&&d.sections[sid-1].tag;return t||sid+'구간'}
+function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+' '+n+'번'}
 const $=s=>document.querySelector(s);
 const S={book:null,bookId:null,docs:{q:null,s:null},mode:'q',page:1,ovr:{q:{},s:{}},fix:false,student:'',data:{}};
 const LS='ohdap.v1';
@@ -234,7 +236,7 @@ async function renderHome(){
   $('#gradeBar').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.grade=b.dataset.g;renderHome()});
   await loadMeta();
   $('#bookList').innerHTML=BOOKS.filter(b=>g==='all'||b.grade===g).map(b=>{const d=BK[b.id];let n=0,u='';
-    if(d){d.sections.forEach(s=>n+=Object.keys(s.q).length);u=d.single?'':d.sections.length+'단원 · '}
+    if(d){d.sections.forEach(s=>n+=Object.keys(s.q).length);u=d.single?'':d.sections.length+(d.sections[0].tag?'구간 · ':'단원 · ')}
     return `<div class="bk" data-id="${b.id}"><span><b>${b.title}</b> <span class="hint">${b.sub}</span></span><span class="cnt">${d?u+n.toLocaleString()+'문항':''}${d&&d.noSolution?' · 문제만':''}</span></div>`}).join('');
   $('#bookList').querySelectorAll('.bk').forEach(e=>e.onclick=()=>openBook(e.dataset.id));
 }
@@ -346,7 +348,7 @@ function renderMissing(){
     for(const kind of ['q','s']){
       if(kind==='s'&&S.book.noSolution)continue;
       const miss=[];for(let n=1;n<=sec.max;n++)if(!eff(kind,sec.id,n))miss.push(n);
-      if(miss.length)box.push(`<div style="margin:6px 0"><b>${S.book.single?'':sec.id+'구간 '}${kind==='q'?'문제':'해설'}</b> `+miss.map(n=>`<span class="miss" data-kind="${kind}" data-sec="${sec.id}" data-n="${n}">${n}</span>`).join('')+'</div>')
+      if(miss.length)box.push(`<div style="margin:6px 0"><b>${S.book.single?'':secName(S.book,sec.id)+' '}${kind==='q'?'문제':'해설'}</b> `+miss.map(n=>`<span class="miss" data-kind="${kind}" data-sec="${sec.id}" data-n="${n}">${n}</span>`).join('')+'</div>')
     }
   });
   $('#missBox').innerHTML=box.join('')||'모두 확인되었습니다.';
@@ -373,7 +375,7 @@ function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').clas
     Object.assign(dr.style,{left:x0*100+'%',top:y0*100+'%',width:Math.abs(a[0]-b[0])*100+'%',height:Math.abs(a[1]-b[1])*100+'%'})});
   window.addEventListener('mouseup',e=>{if(!a)return;const b=pos(e);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);a=null;
     if(x1-x0<0.05||y1-y0<0.02){dr.style.display='none';return}
-    const secs=S.book.sections.map(s=>`<option value="${s.id}">${s.id}구간 (1~${s.max}번)</option>`).join('');const hideSec=S.book.single;
+    const secs=S.book.sections.map(s=>`<option value="${s.id}">${s.tag?s.label:s.id+'구간'} (1~${s.max}번)</option>`).join('');const hideSec=S.book.single;
     pop.innerHTML=`<div class="small"><b>이 영역은 몇 번 문제인가요?</b></div><select id="pSec" ${hideSec?'style="display:none"':''}>${secs}</select><input id="pN" type="number" min="1" placeholder="번호">
       <label class="small"><input type="checkbox" id="pAdd" style="width:auto"> 이미 있는 영역에 이어 붙이기</label>
       <div class="opt"><button class="pri" id="pOk">저장</button><button id="pNo">취소</button></div>`;
@@ -388,8 +390,9 @@ function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').clas
 })();
 /* PDF 만들기 */
 const PW=1654,PH=2339,M=96,GAP=56,COLW=(PW-2*M-GAP)/2,HDR=230,FOOT=PH-110;
-async function cropItem(kind,key){const[sec,n]=key.split(':'),segs=eff(kind,+sec,n);if(!segs||!S.docs[kind])return null;return cropSegs(S.docs[kind],S.bookId+kind,segs)}
-async function cropSim(bid,kind,key){const[sec,n]=key.split(':'),segs=effOf(bid,kind,+sec,n),doc=await docFor(bid,kind);if(!segs||!doc)return null;return cropSegs(doc,bid+kind,segs)}
+function leadOf(d,kind,sec,n){const s=d&&d.sections[sec-1];return kind==='q'&&s&&s.lead&&s.lead[n]||[]}
+async function cropItem(kind,key){const[sec,n]=key.split(':'),segs=eff(kind,+sec,n);if(!segs||!S.docs[kind])return null;return cropSegs(S.docs[kind],S.bookId+kind,leadOf(S.book,kind,+sec,n).concat(segs))}
+async function cropSim(bid,kind,key){const[sec,n]=key.split(':'),segs=effOf(bid,kind,+sec,n),doc=await docFor(bid,kind);if(!segs||!doc)return null;return cropSegs(doc,bid+kind,leadOf(BK[bid],kind,+sec,n).concat(segs))}
 async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
@@ -475,7 +478,7 @@ function unitIndex(bid){
     for(const k in ov){const[a,b]=k.split(':');if(+a===sec.id)nums.add(b)}
     [...nums].map(Number).sort((x,y)=>x-y).forEach(n=>{const g=effOf(bid,'q',sec.id,n);if(!g)return;const u=unitOfBook(bid,sec.id,g[0][0]),key=sec.id+':'+n;(units[u]=units[u]||[]).push(key);uk[key]=u})});
   UK[bid]=uk;return UI[bid]=units}
-function labOf(bid,key){const[s,n]=key.split(':');return (BK[bid]&&BK[bid].single)?n+'번':s+'구간 '+n+'번'}
+function labOf(bid,key){const[s,n]=key.split(':');return (BK[bid]&&BK[bid].single)?n+'번':secName(BK[bid],+s)+' '+n+'번'}
 async function docFor(bid,kind){
   const k=bid+':'+kind;if(DOCS[k]!==undefined)return DOCS[k];
   if(bid===S.bookId&&S.docs[kind])return S.docs[kind];
@@ -483,9 +486,10 @@ async function docFor(bid,kind){
   try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob)}).promise}catch(e){DOCS[k]=null}return DOCS[k]}
 S.sim={on:false,cnt:2,books:null,skip:{},have:{}};
 async function simHave(){for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=!!(await idbGet(b.id+':q'))}
+function hasUnits(id){return !!(UST[id]||USEC[id])}
 function simPicks(){
-  const cur=bmeta(S.bookId);if(!S.sim.on)return[];
-  const books=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId&&S.sim.books.has(b.id)&&S.sim.have[b.id]);
+  const cur=bmeta(S.bookId);if(!S.sim.on||!hasUnits(S.bookId))return[];
+  const books=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId&&hasUnits(b.id)&&S.sim.books.has(b.id)&&S.sim.have[b.id]);
   if(!books.length)return[];unitIndex(S.bookId);
   const used=new Set(),out=[];
   sortKeys().forEach(wk=>{
@@ -504,7 +508,7 @@ async function renderSim(){
   $('#simOn').checked=S.sim.on;$('#simBox').style.display=S.sim.on?'':'none';
   $('#simCnt').innerHTML=[1,2,3].map(c=>`<button class="sb sc${S.sim.cnt===c?' on':''}" data-c="${c}">${c}개</button>`).join(' ');
   $('#simCnt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sim.cnt=+b.dataset.c;renderSim()});
-  $('#simBooks').innerHTML=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId).map(b=>{const have=S.sim.have[b.id],on=S.sim.books.has(b.id)&&have;
+  $('#simBooks').innerHTML=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId&&hasUnits(b.id)).map(b=>{const have=S.sim.have[b.id],on=S.sim.books.has(b.id)&&have;
     return `<button class="sb${on?' on':''}${have?'':' off'}" data-id="${b.id}">${on?'☑':'☐'} ${b.title}${have?'':' (PDF 없음)'}</button>`}).join(' ')||'<span class="hint">같은 학기의 다른 교재가 없습니다.</span>';
   $('#simBooks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!S.sim.have[b.dataset.id]){toast('이 교재의 문제 PDF를 한 번 선택해 두면 쓸 수 있습니다');return}if(S.sim.books.has(b.dataset.id))S.sim.books.delete(b.dataset.id);else S.sim.books.add(b.dataset.id);renderSim()});
   const picks=S.sim.on?simPicks():[],n=picks.reduce((a,x)=>a+x.picks.length,0),w=sortKeys().length;
@@ -528,7 +532,7 @@ function renderGrade(){
   const st=$('#gRows').scrollTop;
   $('#gTtl').textContent=`${e.date} ${hbook(e)} ${e.round||1}차 · 채점`;
   $('#gRows').innerHTML=e.keys.map(k=>{const[s,n]=k.split(':'),r=e.res[k],p=same?firstPage('q',k):null;
-    return `<div class="gr"><span><b>${single?n+'번':s+'구간 '+n+'번'}</b> <span class="hint">${p?'p.'+p:''}</span></span><span class="bt"><button class="o${r==='o'?' on':''}" data-k="${k}" data-v="o">맞음</button><button class="x2${r==='x'?' on':''}" data-k="${k}" data-v="x">틀림</button></span></div>`}).join('');
+    return `<div class="gr"><span><b>${single?n+'번':secName(BK[e.bookId||S.bookId],+s)+' '+n+'번'}</b> <span class="hint">${p?'p.'+p:''}</span></span><span class="bt"><button class="o${r==='o'?' on':''}" data-k="${k}" data-v="o">맞음</button><button class="x2${r==='x'?' on':''}" data-k="${k}" data-v="x">틀림</button></span></div>`}).join('');
   $('#gRows').scrollTop=st;
   $('#gRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{e.res[b.dataset.k]=b.dataset.v;save();renderGrade();renderHist()});
   const o=e.keys.filter(k=>e.res[k]==='o').length,x=e.keys.filter(k=>e.res[k]==='x').length,u=e.keys.length-o-x;
