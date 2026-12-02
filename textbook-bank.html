@@ -157,7 +157,7 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 <div id="prog" style="display:none;position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;box-shadow:0 6px 24px rgba(0,0,0,.18);min-width:320px"><div id="progT" style="font-weight:600"></div><div id="progD" class="hint" style="margin-top:4px"></div><div style="height:6px;background:var(--tealbg);border-radius:3px;margin-top:10px;overflow:hidden"><div id="progB" style="height:6px;width:0;background:var(--teal);transition:width .2s"></div></div><button id="progX" style="display:none;margin-top:10px">닫기</button></div>
 <header>
   <div id="brand" style="display:flex;align-items:center;gap:10px;cursor:pointer"><img id="brandLogo" style="height:34px"><h1>오답 프로그램</h1></div>
-  <nav class="tnav"><button id="navLib" class="on">내 오답 학습지</button><button id="navMake">오답 만들기</button></nav>
+  <nav class="tnav"><button id="navHome" title="첫 화면으로">⌂ 홈</button><button id="navLib" class="on">내 오답 학습지</button><button id="navMake">오답 만들기</button></nav>
   <div class="stepper" id="stepper" style="display:none"><span class="stp" data-s="1"><i>1</i>오답 선택</span><span class="stp" data-s="2"><i>2</i>상세 편집</span><span class="stp" data-s="3"><i>3</i>구성 설정</span></div>
   <span class="who" id="who"><span id="brandName"></span></span>
   <input type="file" id="fileQ" accept="application/pdf" hidden><input type="file" id="fileS" accept="application/pdf" hidden>
@@ -1000,7 +1000,7 @@ $('#cardSel').onchange=()=>renderCards();
 ['#wTitle','#wBy','#wSub'].forEach(id=>$(id).oninput=()=>{if(id==='#wBy'){dz().by=$('#wBy').value;save()}schedPV()});
 $('#saveOnly').onclick=()=>{const e=saveHist(metaNow());if(e)toast('「내 오답 학습지」에 저장했습니다')};
 $('#pdfOnly').onclick=()=>runMake('pdf');$('#mkPrint').onclick=()=>runMake('print');
-$('#navLib').onclick=goLib;$('#brand').onclick=goLib;$('#navMake').onclick=()=>{if(S.book&&S.step)goStep(S.step===1||!S.sel.size?1:S.step);else newMake()};
+$('#navLib').onclick=goLib;$('#brand').onclick=goLib;$('#navHome').onclick=goLib;$('#brand').title='첫 화면으로';$('#navMake').onclick=()=>{if(S.book&&S.step)goStep(S.step===1||!S.sel.size?1:S.step);else newMake()};
 $('#libMake').onclick=newMake;$('#libMake2').onclick=newMake;$('#libPaste').onclick=selPaste;
 ['#lbStu','#lbDone'].forEach(id=>$(id).onchange=renderLib);$('#lbQ').oninput=renderLib;
 S.view='pn';
