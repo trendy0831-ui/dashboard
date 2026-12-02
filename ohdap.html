@@ -96,6 +96,12 @@ h3:first-child{margin-top:0}
 .gr .bt button.x2.on{background:var(--tealbg);border:2px solid var(--teal);color:var(--teal);font-weight:600;padding:5px 15px}
 #gFoot{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
 @media(max-width:700px){#gm .bd{flex-direction:column}#gList{width:100%;max-height:150px;border-right:none;border-bottom:1px solid var(--line)}}
+.sc.on,.sb.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.sb{padding:4px 9px;font-size:13px;border-radius:8px}
+.sb.off{color:#999;border-style:dashed}
+.sr{border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:13px}
+.sr .u{color:var(--teal);font-size:12px}
+.sr .sx{float:right;font-size:12px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -156,6 +162,14 @@ h3:first-child{margin-top:0}
     <div class="opt"><input id="stuNew" placeholder="새 학생 이름" style="flex:1;padding:7px"><button id="stuAdd">추가</button></div>
     <h3>담은 오답 <span id="cnt" class="hint"></span></h3>
     <div id="list"></div>
+    <h3>유사 문제</h3>
+    <div class="opt"><label class="small"><input type="checkbox" id="simOn"> 유사 문제 함께 내기</label></div>
+    <div id="simBox" style="display:none">
+      <div class="opt small">오답 1개당 <span id="simCnt"></span></div>
+      <div class="opt small" id="simBooks"></div>
+      <div class="hint">같은 단원에서 원래 문제와 비슷한 위치의 문제를 골라 줍니다.</div>
+      <div id="simTbl" style="margin-top:8px"></div>
+    </div>
     <div class="opt small">풀이 공간
       <select id="wsSel"><option value="160">작게</option><option value="280" selected>보통</option><option value="420">크게</option></select>
     </div>
@@ -202,14 +216,14 @@ async function idbSet(k,v){try{const d=await idb();await new Promise(r=>{const t
 /* 책 불러오기 */
 async function openBook(id){
   const b=BOOKS.find(x=>x.id===id);S.bookId=id;
-  const r=await fetch(b.file);S.book=await r.json();
+  await loadMeta();S.book=BK[id]||await (await fetch(b.file)).json();
   S.ovr=S.data.ovr[id]||{q:{},s:{}};S.ovr.q=S.ovr.q||{};S.ovr.s=S.ovr.s||{};
   S.docs={q:null,s:null};
   for(const k of ['q','s']){const blob=await idbGet(id+':'+k);if(blob)await setDoc(k,blob,false)}
   $('#hintChip').textContent=S.book.hint||'';
   chips();buildIdx();S.page=1;S.pgs=new Set();S.mode='q';S.fix=false;
   const bb=BOOKS.find(x=>x.id===id);$('#bookTtl').textContent=bb.title+'  '+bb.sub;
-  renderAll();goWork();setView('pn');
+  S.sim.skip={};UI={};UK={};renderAll();goWork();setView('pn');
 }
 /* 화면 전환 */
 let BK={};
@@ -260,7 +274,7 @@ function chips(){
 function eff(kind,sec,n){const key=sec+':'+n;return S.ovr[kind][key]||S.book.sections[sec-1][kind][n]||null}
 let IDX={q:{},s:{}};
 function buildIdx(){
-  IDX={q:{},s:{}};
+  IDX={q:{},s:{}};UI={};UK={};
   S.book.sections.forEach(sec=>{
     for(const kind of ['q','s']){
       const nums=new Set(Object.keys(sec[kind]));
@@ -272,9 +286,10 @@ function buildIdx(){
 }
 /* 페이지 그리기 */
 const cache=new Map();
-async function renderPage(kind,p,scale){
-  const key=kind+p+'@'+scale;if(cache.has(key))return cache.get(key);
-  const pg=await S.docs[kind].getPage(p),vp=pg.getViewport({scale});
+async function renderPage(kind,p,scale){return renderDoc(S.docs[kind],S.bookId+kind,p,scale)}
+async function renderDoc(doc,tag,p,scale){
+  const key=tag+p+'@'+scale;if(cache.has(key))return cache.get(key);
+  const pg=await doc.getPage(p),vp=pg.getViewport({scale});
   const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
   await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
   cache.set(key,c);if(cache.size>10)cache.delete(cache.keys().next().value);return c;
@@ -312,7 +327,7 @@ function renderList(){
   $('#list').innerHTML=keys.map(k=>{const[s,n]=k.split(':'),p=firstPage('q',k),hs=firstPage('s',k);
     return `<div class="row ${hs?'':'warn'}"><span><b>${lab(+s,n)}</b> <span class="hint">${p?'p.'+p:''}${hs?'':' · 해설 위치 없음'}</span></span><button class="x" data-k="${k}">✕</button></div>`}).join('')||'<div class="hint">왼쪽 교재에서 틀린 문제를 눌러 주세요.</div>';
   $('#list').querySelectorAll('.x').forEach(b=>b.onclick=()=>toggle(b.dataset.k));
-  renderPN();
+  renderPN();renderSim();
 }
 function renderStudents(){
   const names=Object.keys(S.data.students);const sel=$('#stuSel');
@@ -373,10 +388,11 @@ function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').clas
 })();
 /* PDF 만들기 */
 const PW=1654,PH=2339,M=96,GAP=56,COLW=(PW-2*M-GAP)/2,HDR=230,FOOT=PH-110;
-async function cropItem(kind,key){
-  const[sec,n]=key.split(':'),segs=eff(kind,+sec,n);if(!segs||!S.docs[kind])return null;
+async function cropItem(kind,key){const[sec,n]=key.split(':'),segs=eff(kind,+sec,n);if(!segs||!S.docs[kind])return null;return cropSegs(S.docs[kind],S.bookId+kind,segs)}
+async function cropSim(bid,kind,key){const[sec,n]=key.split(':'),segs=effOf(bid,kind,+sec,n),doc=await docFor(bid,kind);if(!segs||!doc)return null;return cropSegs(doc,bid+kind,segs)}
+async function cropSegs(doc,tag,segs){
   const parts=[];
-  for(const sg of segs){const c=await renderPage(kind,sg[0],2.6),W=c.width,H=c.height;
+  for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
     const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);parts.push(trim(t))}
   if(!parts.length)return null;
@@ -428,13 +444,73 @@ async function make(withAns){
   for(const key of keys){const[s,n]=key.split(':'),lb=`오답 ${k}  (${lab(+s,n)})`;
     qi.push({label:lb,img:await cropItem('q',key)});
     if(withAns)si.push({label:lb,img:await cropItem('s',key)});k++}
+  const picks=S.sim.on?simPicks():[];let sj=0,sn=0;
+  for(const x of picks)for(const p of x.picks){sj++;const lb=`유사 ${sj}  (${bmeta(p.bid).title} ${labOf(p.bid,p.key)})`;
+    qi.push({label:lb,img:await cropSim(p.bid,'q',p.key)});
+    if(withAns)si.push({label:lb,img:await cropSim(p.bid,'s',p.key)});sn++}
   let pages=await layout('오답 다시 풀기',qi,true,ws);
   if(withAns)pages=pages.concat(await layout('정답과 해설',si,false,0));
   const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
   pages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.86),'JPEG',0,0,210,297)});
   doc.save(`오답_${S.student||'학생'}_${today().replace(/\./g,'')}${withAns?'_해답포함':''}.pdf`);
-  if(S.student){const h=stu().hist=stu().hist||[];h.push({id:Date.now(),date:today(),keys,withAns,bookId:S.bookId,round:S._next?S._next.round:1,from:S._next?S._next.from:null});save();renderHist()}
+  if(S.student){const h=stu().hist=stu().hist||[];h.push({id:Date.now(),date:today(),keys,withAns,sim:picks.map(x=>({wk:x.wk,p:x.picks})),bookId:S.bookId,round:S._next?S._next.round:1,from:S._next?S._next.from:null});save();renderHist()}
   toast('PDF를 저장했습니다');
+}
+/* 유사 문제 (단원 단위) */
+const UN={'중1-2':['기본 도형','위치 관계','작도와 합동','다각형','원과 부채꼴','다면체와 회전체','입체도형의 겉넓이와 부피','자료의 정리와 해석'],
+'중2-1':['유리수와 순환소수','단항식의 계산','다항식의 계산','일차부등식','일차부등식의 활용','연립일차방정식','연립일차방정식의 활용','일차함수와 그래프(1)','일차함수와 그래프(2)','일차함수와 일차방정식의 관계']};
+const UST={'sumae-1-2':{off:0,s:[8,26,46,66,88,106,124,146]},'sumae-wb-1-2':{off:0,s:[4,15,29,39,54,66,78,93]},
+'gojaeng-1-2':{off:1,s:[6,20,34,50,64,78,92,108,128],map:[0,1,2,3,4,5,6,7,7]},
+'sumae-2-1':{off:0,s:[8,24,40,54,68,82,102,120,138,152]},'gojaeng-2-1':{off:1,s:[6,22,36,52,64,80,94,110,124,138]}};
+const USEC={'ssenB-1-2':[0,1,1,2,3,4,5,5,6,7,7]};
+let UI={},UK={},DOCS={};
+function bmeta(id){return BOOKS.find(b=>b.id===id)}
+function unitOfBook(bid,sec,page){
+  if(USEC[bid])return USEC[bid][sec-1];
+  const t=UST[bid];let u=0;t.s.forEach((st,i)=>{if(page>=st+t.off)u=i});return t.map?t.map[u]:u}
+function effOf(bid,kind,sec,n){const o=((S.data.ovr[bid]||{})[kind]||{})[sec+':'+n];return o||(BK[bid]&&BK[bid].sections[sec-1][kind][n])||null}
+function unitIndex(bid){
+  if(UI[bid])return UI[bid];const d=BK[bid],units=[],uk={};if(!d){return UI[bid]=units}
+  d.sections.forEach(sec=>{const nums=new Set(Object.keys(sec.q));const ov=((S.data.ovr[bid]||{}).q)||{};
+    for(const k in ov){const[a,b]=k.split(':');if(+a===sec.id)nums.add(b)}
+    [...nums].map(Number).sort((x,y)=>x-y).forEach(n=>{const g=effOf(bid,'q',sec.id,n);if(!g)return;const u=unitOfBook(bid,sec.id,g[0][0]),key=sec.id+':'+n;(units[u]=units[u]||[]).push(key);uk[key]=u})});
+  UK[bid]=uk;return UI[bid]=units}
+function labOf(bid,key){const[s,n]=key.split(':');return (BK[bid]&&BK[bid].single)?n+'번':s+'구간 '+n+'번'}
+async function docFor(bid,kind){
+  const k=bid+':'+kind;if(DOCS[k]!==undefined)return DOCS[k];
+  if(bid===S.bookId&&S.docs[kind])return S.docs[kind];
+  const blob=await idbGet(k);if(!blob)return DOCS[k]=null;
+  try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob)}).promise}catch(e){DOCS[k]=null}return DOCS[k]}
+S.sim={on:false,cnt:2,books:null,skip:{},have:{}};
+async function simHave(){for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=!!(await idbGet(b.id+':q'))}
+function simPicks(){
+  const cur=bmeta(S.bookId);if(!S.sim.on)return[];
+  const books=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId&&S.sim.books.has(b.id)&&S.sim.have[b.id]);
+  if(!books.length)return[];unitIndex(S.bookId);
+  const used=new Set(),out=[];
+  sortKeys().forEach(wk=>{
+    const u=UK[S.bookId][wk];if(u===undefined)return;
+    const wl=unitIndex(S.bookId)[u],r=wl.length>1?wl.indexOf(wk)/(wl.length-1):0.5;
+    const picks=[];
+    for(let i=0;i<S.sim.cnt;i++){const b=books[i%books.length],cl=unitIndex(b.id)[u]||[];if(!cl.length)continue;
+      const order=cl.map((k,j)=>({k,d:Math.abs((cl.length>1?j/(cl.length-1):0.5)-r)})).filter(x=>!used.has(b.id+'|'+x.k)).sort((a,c)=>a.d-c.d);
+      const x=order[((S.sim.skip[wk]||0)+Math.floor(i/books.length))%Math.max(1,order.length)];if(!x)continue;used.add(b.id+'|'+x.k);picks.push({bid:b.id,key:x.k})}
+    out.push({wk,u,picks})});
+  return out}
+async function renderSim(){
+  if(!S.book||!S.sim)return;const cur=bmeta(S.bookId);
+  if(!S.sim.books)S.sim.books=new Set(BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId).map(b=>b.id));
+  await simHave();
+  $('#simOn').checked=S.sim.on;$('#simBox').style.display=S.sim.on?'':'none';
+  $('#simCnt').innerHTML=[1,2,3].map(c=>`<button class="sb sc${S.sim.cnt===c?' on':''}" data-c="${c}">${c}개</button>`).join(' ');
+  $('#simCnt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sim.cnt=+b.dataset.c;renderSim()});
+  $('#simBooks').innerHTML=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId).map(b=>{const have=S.sim.have[b.id],on=S.sim.books.has(b.id)&&have;
+    return `<button class="sb${on?' on':''}${have?'':' off'}" data-id="${b.id}">${on?'☑':'☐'} ${b.title}${have?'':' (PDF 없음)'}</button>`}).join(' ')||'<span class="hint">같은 학기의 다른 교재가 없습니다.</span>';
+  $('#simBooks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!S.sim.have[b.dataset.id]){toast('이 교재의 문제 PDF를 한 번 선택해 두면 쓸 수 있습니다');return}if(S.sim.books.has(b.dataset.id))S.sim.books.delete(b.dataset.id);else S.sim.books.add(b.dataset.id);renderSim()});
+  const picks=S.sim.on?simPicks():[],n=picks.reduce((a,x)=>a+x.picks.length,0),w=sortKeys().length;
+  $('#simTbl').innerHTML=picks.map(x=>`<div class="sr"><button class="sx" data-k="${x.wk}">바꾸기</button><b>${labOf(S.bookId,x.wk)}</b><div class="u">${UN[cur.sub][x.u]}</div><div>${x.picks.map(p=>bmeta(p.bid).title+' '+labOf(p.bid,p.key)).join(' · ')||'<span class="hint">같은 단원 문제 없음</span>'}</div></div>`).join('');
+  $('#simTbl').querySelectorAll('.sx').forEach(b=>b.onclick=()=>{S.sim.skip[b.dataset.k]=(S.sim.skip[b.dataset.k]||0)+1;renderSim()});
+  $('#mkQ').textContent=S.sim.on&&n?`문제지 만들기 (오답 ${w} + 유사 ${n})`:'문제지 만들기 (PDF)';
 }
 /* 재시험 채점 */
 function hbook(e){const b=BOOKS.find(x=>x.id===(e.bookId||S.bookId));return b?b.title+' '+b.sub:''}
@@ -490,6 +566,7 @@ $('#pgAll').onclick=()=>{S.pgs=new Set(S._pages||[]);renderPN()};$('#pgNone').on
 $('#go3').onclick=()=>{setStep(3);document.querySelector('aside').scrollIntoView({behavior:'smooth',block:'start'})};
 document.querySelectorAll('.stp').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;if(s===1)goHome();else if(!S.book)return;else if(s===2){goWork()}else{setStep(3);document.querySelector('aside').scrollIntoView({behavior:'smooth',block:'start'})}});
 S.view='pn';
+$('#simOn').onchange=e=>{S.sim.on=e.target.checked;renderSim()};
 load();goHome();
 </script>
 </body>
