@@ -411,7 +411,7 @@ async function renderHome(light){
   $('#bkCnt').textContent=(g==='all'&&!q)?`총 ${BOOKS.length}개 교재`:`${list.length}개 / 총 ${BOOKS.length}개 교재`;
   $('#bookList').innerHTML=list.map(b=>{const d=BK[b.id];let n=0,u='';
     if(d){d.sections.forEach(s=>n+=Object.keys(s.q).length);u=d.single?'':d.sections.length+(d.sections[0].tag?'구간 · ':'단원 · ')}
-    const ex=[d&&!d.single?d.sections.length+(d.sections[0].tag?'구간':'단원'):'',d&&d.noSolution?'문제만':''].filter(Boolean).join(' · ');
+    const ex=[d&&!d.single?d.sections.length+(d.sections[0].tag&&d.sections[0].tag.length<=2?'구간':'단원'):'',d&&d.noSolution?'문제만':''].filter(Boolean).join(' · ');
     return `<div class="bk" data-id="${b.id}"><b>${b.title}</b><span class="hint">${b.sub}</span><span class="cnt">${d?n.toLocaleString()+'문항':''}${ex?'<em>'+ex+'</em>':''}</span><svg class="ar" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="#26352D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l7 7-7 7"/></svg></div>`}).join('')
     ||`<div class="hint" style="padding:16px 4px">${q?'검색 결과가 없습니다.':(g==='중3'?'아직 등록된 중3 교재가 없습니다.':'등록된 교재가 없습니다.')}</div>`;
   $('#bookList').querySelectorAll('.bk').forEach(e=>e.onclick=()=>openBook(e.dataset.id));
@@ -430,7 +430,8 @@ function renderPN(){
     return `<div class="pgi${on?' on':''}" data-p="${p}"><span>${on?'☑':'☐'} ${p}p</span><span>${c?'<span class="sc">'+c+'</span> / ':''}${m[p].length}</span></div>`}).join('')||'<div class="hint" style="padding:12px">위치 정보가 없습니다.</div>';
   $('#pgList').querySelectorAll('.pgi').forEach(e=>e.onclick=()=>{const p=+e.dataset.p;if(S.pgs.has(p))S.pgs.delete(p);else S.pgs.add(p);renderPN()});
   const open=pages.filter(p=>S.pgs.has(p));
-  $('#numArea').innerHTML=open.map(p=>`<div class="ph">${p}p</div><div class="chips">${m[p].map(e=>{const k=e.sec+':'+e.n;return `<button class="nb${S.sel.has(k)?' on':''}" data-k="${k}">${S.book.single?e.n:(S.book.sections[e.sec-1].tag?S.book.sections[e.sec-1].tag+' '+e.n:e.sec+'-'+e.n)}</button>`}).join('')}</div>`).join('')||'<div class="empty">왼쪽에서 쪽을 고르면 번호가 여기에 나옵니다.</div>';
+  const tg=sec=>S.book.sections[sec-1].tag||'';
+  $('#numArea').innerHTML=open.map(p=>{const us=[...new Set(m[p].map(e=>tg(e.sec)).filter(t=>t.length>2))];return `<div class="ph">${p}p${us.length?' <span class="hint" style="font-weight:400">· '+us.join(', ')+'</span>':''}</div><div class="chips">${m[p].map(e=>{const k=e.sec+':'+e.n,t=tg(e.sec);return `<button class="nb${S.sel.has(k)?' on':''}" data-k="${k}">${S.book.single?e.n:(t&&t.length<=2?t+' '+e.n:(t?e.n:e.sec+'-'+e.n))}</button>`}).join('')}</div>`}).join('')||'<div class="empty">왼쪽에서 쪽을 고르면 번호가 여기에 나옵니다.</div>';
   $('#numArea').querySelectorAll('.nb').forEach(b=>b.onclick=()=>toggle(b.dataset.k));
   S._pages=pages;
 }
@@ -617,7 +618,7 @@ function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').clas
     Object.assign(dr.style,{left:x0*100+'%',top:y0*100+'%',width:Math.abs(a[0]-b[0])*100+'%',height:Math.abs(a[1]-b[1])*100+'%'})});
   window.addEventListener('mouseup',e=>{if(!a)return;const b=pos(e);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);a=null;
     if(x1-x0<0.05||y1-y0<0.02){dr.style.display='none';return}
-    const secs=S.book.sections.map(s=>`<option value="${s.id}">${s.tag?s.label:s.id+'구간'} (1~${s.max}번)</option>`).join('');const hideSec=S.book.single;
+    const secs=S.book.sections.map(s=>`<option value="${s.id}">${s.tag&&s.tag.length>2?s.id+'. '+s.tag:(s.tag?s.label:s.id+'구간')} (1~${s.max}번)</option>`).join('');const hideSec=S.book.single;
     pop.innerHTML=`<div class="small"><b>이 영역은 몇 번 문제인가요?</b></div><select id="pSec" ${hideSec?'style="display:none"':''}>${secs}</select><input id="pN" type="number" min="1" placeholder="번호">
       <label class="small"><input type="checkbox" id="pAdd" style="width:auto"> 이미 있는 영역에 이어 붙이기</label>
       <div class="opt"><button class="pri" id="pOk">저장</button><button id="pNo">취소</button></div>`;
@@ -638,12 +639,18 @@ async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
-    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);parts.push(trim(t))}
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);clean(t);parts.push(trim(t))}
   if(!parts.length)return null;
   const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
   let y=0;for(const p of parts){g.drawImage(p,0,y);y+=p.height+10}return o;
 }
+function clean(c){/* 뒷면 비침·옅은 얼룩을 흰색으로 */const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mn>196&&mx-mn<28){d[i]=d[i+1]=d[i+2]=255}}
+  /* 가장자리 세로줄(단 구분선) 지우기 */const W=c.width,H=c.height,band=Math.max(4,Math.round(W*0.035)),need=Math.max(20,H*0.1);
+  for(const x of [...Array(band).keys()].concat([...Array(band).keys()].map(k=>W-1-k))){let run=0,best=0;for(let y=0;y<H;y++){const j=(y*W+x)*4;if(d[j]<215&&d[j+1]<215&&d[j+2]<215){run++;if(run>best)best=run}else run=0}
+    if(best>=need)for(let y=0;y<H;y++){const j=(y*W+x)*4;for(const xx of [-1,0,1]){const k=j+xx*4;if(x+xx>=0&&x+xx<W){d[k]=d[k+1]=d[k+2]=255}}}}
+  g.putImageData(im,0,0)}
 function trim(c){
   const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;let top=0,bot=H-1;
   const ink=y=>{for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(d[i]<215&&d[i+1]<215&&d[i+2]<215)return true}return false};
