@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오답 프로그램 3단계 샘플</title>
+<style>
+:root{--t:#2E4B3E;--tb:#ECF2ED;--line:#D8DED9;--sub:#6D7471;--bg:#F2F5F0;--ink:#26352D}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--ink);height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+.hd{display:flex;align-items:center;gap:12px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.hd .st{color:var(--t);font-weight:700;font-size:12px}.hd h1{font-size:17px;margin:0}
+.tag{border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;color:var(--sub)}
+.stp{display:flex;gap:18px;margin:0 auto}.stp span{display:flex;align-items:center;gap:6px;color:#A9B0AC}.stp span.on{color:var(--ink);font-weight:700}
+.stp i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#DDE3DF;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}.stp span.on i{background:var(--t)}
+.who{font-size:13px;color:var(--sub)}.who b{color:var(--ink)}
+.wrap{flex:1;min-height:0;padding:14px 20px;display:flex;gap:14px}
+.pn{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.scr{overflow:auto;min-height:0;flex:1}
+.foot{border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.cnt{font-size:16px;font-weight:700}.cnt em{font-style:normal;color:var(--t)}
+.b{height:42px;padding:0 18px;border:1px solid var(--line);border-radius:9px;background:#fff}.b:hover{border-color:var(--t)}
+.bp{height:42px;padding:0 20px;border:0;border-radius:9px;background:var(--t);color:#fff;font-weight:700}.bp:hover{background:#25402F}.bp:disabled{background:#B9C8BF}
+.hint{font-size:12px;color:var(--sub)}
+.vbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}.vbar b{font-size:16px}
+.sm{height:30px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}.sm.on{background:var(--t);color:#fff;border-color:var(--t)}
+/* step1 */
+.tree{width:230px;border-right:1px solid var(--line);padding:10px}.tree .u{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:10px 0 4px}
+.pg{display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;cursor:pointer}.pg:hover,.pg.on{background:var(--tb)}.pg.on{font-weight:700}
+.nums{flex:1;padding:6px 18px}.grp{border-bottom:1px solid var(--line);padding:12px 0}.grp h4{margin:0 0 9px;font-size:15px;display:flex;align-items:center;gap:8px}.grp h4 small{color:var(--sub);font-weight:400;font-size:12px}.grp h4 .sm{margin-left:auto;height:26px;font-size:12px}
+.chip{min-width:54px;height:36px;border:1px solid var(--line);border-radius:7px;background:#fff;margin:0 4px 6px 0}.chip.on{background:var(--t);color:#fff;border-color:var(--t);font-weight:700}
+.opt h5{font-size:15px;margin:16px 0 8px}.seg{display:flex;gap:6px}.seg button{flex:1;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff}.seg button.on{background:var(--tb);border-color:#9DB8A7;font-weight:700;color:var(--t)}
+select,input[type=text]{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:#fff}
+/* step2 */
+.stat{display:flex;gap:20px;border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px}.stat .big{font-size:30px;font-weight:800}
+.bars{flex:1;display:flex;align-items:flex-end;gap:14px;height:120px;border-left:1px solid var(--line);padding-left:16px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--sub)}.bars s{display:block;background:#7FA58E;border-radius:3px 3px 0 0;margin:3px auto;width:28px;text-decoration:none}
+table{width:calc(100% - 32px);margin:0 16px 16px;border-collapse:collapse}th{background:#F5F7F5;font-weight:600;color:var(--sub);font-size:12px;padding:9px;text-align:left}td{padding:9px;border-bottom:1px solid #EEF1EF}
+.ar{border:0;background:none;color:#8C968F;font-size:12px}.ar:hover{color:var(--t)}
+.dark{background:#2E4B3E;border:0}.dark .vbar{border-color:#46624F;color:#fff}.dark .foot{background:#fff;border:0}
+.card{background:#fff;border-radius:12px;margin:0 14px 12px;overflow:hidden}.card .ch{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #EEF1EF}.card .ch b{font-size:18px}.card .ch .src{margin-left:auto;font-size:11px;color:var(--sub)}
+.card .cb{display:flex;gap:12px;padding:12px 16px}.card img{flex:1;min-width:0;max-width:100%;max-height:190px;object-fit:contain;object-position:left top}.card .cb .act{display:flex;flex-direction:column;gap:6px}
+/* step3 */
+.form{padding:20px 26px}.form .r{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:16px}.form label{display:block;font-weight:700;margin-bottom:6px}
+.pills button{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:#fff;margin:0 5px 6px 0}.pills button.on{background:var(--tb);border-color:#9DB8A7;color:var(--t);font-weight:700}
+.box{background:#F7F9F7;border-radius:12px;padding:18px;margin-top:8px}
+.lay{display:flex;gap:10px}.lay button{width:96px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 8px 6px;font-size:12px}.lay button.on{border:2px solid var(--t);color:var(--t);font-weight:700}
+.lay .ic{height:60px;display:grid;gap:4px;margin-bottom:5px}.lay .ic i{background:#DDE3DF;border-radius:3px}.lay button.on .ic i{background:#9EC2AC}
+.ck{display:flex;flex-wrap:wrap;gap:6px 16px}.ck label{font-weight:400;display:flex;gap:5px;align-items:center;margin:0}
+.pvw{background:#E9EDEA;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}.pvw img{width:100%;max-width:460px;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
+.note{position:fixed;left:16px;bottom:12px;background:#FFFFFFEE;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--sub);max-width:360px;line-height:1.6}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:100%;page-break-after:always}}
+#printArea{display:none}
+</style></head><body>
+<div class="hd"><span class="st" id="stTxt">STEP 1</span><h1 id="stTtl">오답 문제 선택</h1><span class="tag">쎈B 중1-2</span>
+ <div class="stp"><span data-s="1"><i>1</i>오답 선택</span><span data-s="2"><i>2</i>상세 편집</span><span data-s="3"><i>3</i>구성 설정</span></div>
+ <span class="who">학생 <b>김○○</b></span><button class="sm">다른 교재</button><button class="sm">처음 화면</button></div>
+
+<!-- STEP 1 -->
+<div class="wrap" id="s1">
+ <div class="pn" style="flex:1">
+  <div class="vbar"><b>쎈B 중1-2</b><span class="hint">문제 · 해설 PDF 연결됨</span><span style="flex:1"></span><span class="hint">보기</span><button class="sm on">쪽 · 번호</button><button class="sm">페이지 보며 클릭</button></div>
+  <div style="display:flex;flex:1;min-height:0">
+   <div class="tree scr" id="tree"></div>
+   <div class="nums scr" id="nums"></div>
+  </div>
+ </div>
+ <div class="pn" style="width:330px">
+  <div class="scr opt" style="padding:6px 18px">
+   <h5>학생</h5><select><option>김○○</option><option>이○○</option></select>
+   <h5>유사 문제</h5><div class="seg" id="simSeg"><button class="on">안 넣기</button><button>1개씩</button><button>2개씩</button></div>
+   <div class="hint" style="margin-top:6px">같은 단원의 다른 교재(고쟁이 등)에서 비슷한 문제를 함께 담습니다.</div>
+   <h5>번호 위치 확인</h5><div class="hint">위치 확인이 필요한 번호 2개 · <a href="#" style="color:var(--t)">보기</a></div>
+  </div>
+  <div class="foot" style="flex-direction:column;align-items:stretch">
+   <div class="cnt" style="text-align:center">오답 문제 수 <em id="c1">0</em> 개</div>
+   <div style="display:flex;gap:8px"><button class="b" id="clr">선택 해제</button><button class="bp" style="flex:1" id="n1" disabled>다음 단계 →</button></div>
+  </div>
+ </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="wrap" id="s2" style="display:none">
+ <div class="pn" style="flex:1"><div class="scr">
+  <div class="stat"><div><b>문제 통계</b><div class="hint">총 문제 수</div><div><span class="big" id="c2">4</span> 문제</div><div class="hint">오답 4 · 유사 0</div></div>
+   <div class="bars" id="bars"></div></div>
+  <table><thead><tr><th>번호</th><th>단원</th><th>출처</th><th style="text-align:right">순서 변경</th></tr></thead><tbody id="tb"></tbody></table>
+ </div></div>
+ <div class="pn dark" style="flex:1.25">
+  <div class="vbar"><b>선택한 문제 목록</b><span style="flex:1"></span><select style="width:150px;height:34px"><option>교재 순서</option><option>직접 정렬</option></select><select style="width:130px;height:34px"><option>문제만 보기</option><option>해설도 보기</option></select></div>
+  <div class="scr" id="cards" style="padding-top:2px"></div>
+  <div class="foot"><button class="b" data-go="1">이전</button><span style="flex:1"></span><span class="cnt">문제 수 <em id="c2b">4</em> 개</span><button class="bp" data-go="3">다음 단계 →</button></div>
+ </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="wrap" id="s3" style="display:none">
+ <div class="pn" style="flex:1.3"><div class="scr form">
+  <div class="r"><div><label>오답 제목</label><input type="text" value="쎈B 오답 (김○○)"></div><div><label>학생</label><input type="text" value="김○○"></div></div>
+  <div class="r"><div><label>학원 이름</label><input type="text" value="이끌림수학학원"></div><div><label>머리글 표시</label><div class="ck" style="padding-top:8px"><label><input type="checkbox" checked>로고</label><label><input type="checkbox" checked>날짜·문제 수</label><label><input type="checkbox" checked>이름란</label><label><input type="checkbox" checked>차수</label></div></div></div>
+  <label>오답 태그</label>
+  <div class="pills" id="tags"><button class="on">오답</button><button>재시험</button><button>숙제</button><button>복습</button><button>단원 TEST</button><button>내신대비</button></div>
+  <div class="box">
+   <label>인쇄 범위</label>
+   <div class="pills" id="rng"><button class="on" data-p="1,2">문제 + 정답·해설</button><button data-p="1">문제만</button><button data-p="2">정답·해설만</button></div>
+   <label style="margin-top:14px">배치</label>
+   <div class="lay" id="lay">
+    <button><div class="ic" style="grid-template-columns:1fr;grid-template-rows:1fr 1fr"><i></i><i></i></div>1단</button>
+    <button class="on"><div class="ic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i></i><i></i><i></i><i></i></div>2단 (기본)</button>
+    <button><div class="ic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr"><i></i><i></i><i></i><i></i><i></i><i></i></div>2단 촘촘히</button>
+   </div>
+   <label style="margin-top:14px">풀이 공간</label>
+   <div class="pills" id="ws"><button>작게</button><button class="on">보통</button><button>크게</button></div>
+  </div>
+ </div></div>
+ <div class="pn" style="flex:1">
+  <div class="vbar"><b>문제지 미리보기</b><span class="hint" id="pvInfo">문제 1쪽 + 해설 1쪽</span></div>
+  <div class="scr pvw" id="pvw"></div>
+  <div class="foot"><button class="b" data-go="2">이전</button><span style="flex:1"></span><button class="b">오답 파일에 저장</button><button class="bp" id="mk">문제지 만들기 (인쇄 · PDF)</button></div>
+ </div>
+</div>
+<div id="printArea"></div>
+<div class="note"><b>샘플</b> · 위 단계 이름이나 아래 버튼으로 이동해 보세요. 3단계의 「문제지 만들기」를 누르면 인쇄 창이 뜹니다 (프린터 선택 또는 「PDF로 저장」).</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T={1:['STEP 1','오답 문제 선택'],2:['STEP 2','상세 편집'],3:['STEP 3','구성 설정']};
+function go(n){[1,2,3].forEach(i=>$('#s'+i).style.display=i===n?'flex':'none');$$('.stp span').forEach(e=>e.classList.toggle('on',+e.dataset.s===n));$('#stTxt').textContent=T[n][0];$('#stTtl').textContent=T[n][1];if(n===2)r2();if(n===3)r3()}
+$$('.stp span').forEach(e=>e.onclick=()=>go(+e.dataset.s));$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));$('#n1').onclick=()=>go(2);
+const U=[['1구간 · 점, 선, 면',[[10,[1,2,3,4,5,6]],[11,[7,8,9,10]]]],['2구간 · 위치 관계',[[14,[1,2,3,4,5]],[15,[6,7,8,9]]]],['3구간 · 평행선의 성질',[[18,[1,2,3,4]],[19,[5,6,7,8,9]]]]];
+const sel=new Set(['1:2','1:5','2:3','3:1']);let open=new Set([10,14,18]);
+function lab(k){const[s,n]=k.split(':');return s+'구간 '+n+'번'}
+function r1(){let t='',h='';U.forEach((u,ui)=>{t+=`<div class="u">${u[0].split(' · ')[1]}</div>`;u[1].forEach(([p,ns])=>{const c=ns.filter(n=>sel.has((ui+1)+':'+n)).length;t+=`<div class="pg ${open.has(p)?'on':''}" data-p="${p}"><span>${open.has(p)?'☑':'☐'} ${p}쪽</span><span class="hint">${c?c+'/':''}${ns.length}</span></div>`;
+ if(open.has(p))h+=`<div class="grp"><h4>${p}쪽 <small>${u[0]}</small><button class="sm">이 쪽 전체</button></h4>${ns.map(n=>{const k=(ui+1)+':'+n;return`<button class="chip ${sel.has(k)?'on':''}" data-k="${k}">${n}번</button>`}).join('')}</div>`})});
+ $('#tree').innerHTML='<div class="hint" style="padding:4px 2px">쪽을 누르면 번호가 펼쳐집니다. 틀린 번호만 눌러 주세요.</div>'+t;$('#nums').innerHTML=h||'<div class="hint" style="padding:40px;text-align:center">왼쪽에서 쪽을 고르면 번호가 여기에 나옵니다.</div>';
+ $$('.pg').forEach(e=>e.onclick=()=>{const p=+e.dataset.p;open.has(p)?open.delete(p):open.add(p);r1()});$$('.chip').forEach(e=>e.onclick=()=>{const k=e.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);r1()});
+ $('#c1').textContent=sel.size;$('#n1').disabled=!sel.size}
+$('#clr').onclick=()=>{sel.clear();r1()};
+let order=[];
+function r2(){const ks=[...sel];order=order.filter(k=>sel.has(k));ks.forEach(k=>{if(!order.includes(k))order.push(k)});
+ $('#c2').textContent=$('#c2b').textContent=order.length;
+ const per=[0,0,0];order.forEach(k=>per[+k[0]-1]++);const mx=Math.max(1,...per);$('#bars').innerHTML=per.map((v,i)=>`<div>${v}문제<s style="height:${v/mx*80+2}px"></s>${U[i][0].split(' · ')[1]}</div>`).join('');
+ $('#tb').innerHTML=order.map((k,i)=>`<tr><td>${i+1}</td><td>${U[+k[0]-1][0].split(' · ')[1]}</td><td>쎈B ${lab(k)}</td><td style="text-align:right"><button class="ar" data-m="${i},-1">▲</button><button class="ar" data-m="${i},1">▼</button></td></tr>`).join('');
+ $('#cards').innerHTML=order.map((k,i)=>`<div class="card"><div class="ch"><b>${i+1}</b><span>${U[+k[0]-1][0].split(' · ')[1]}</span><span class="src">쎈B 중1-2 · ${lab(k)}</span></div><div class="cb"><img src="q${(i%4)+1}.png"><div class="act"><button class="sm" data-d="${k}">빼기</button><button class="sm">유사 문제</button></div></div></div>`).join('');
+ $$('[data-m]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.m.split(',').map(Number),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];r2()});
+ $$('[data-d]').forEach(b=>b.onclick=()=>{sel.delete(b.dataset.d);r2();r1()})}
+function pills(id,f){$$(id+' button').forEach(b=>b.onclick=()=>{$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));f&&f(b)})}
+pills('#tags');pills('#ws');pills('#lay');pills('#rng',r3);
+function r3(){const ps=$('#rng .on').dataset.p.split(',');$('#pvw').innerHTML=ps.map(p=>`<img src="done-${p}.png">`).join('');$('#printArea').innerHTML=$('#pvw').innerHTML;
+ $('#pvInfo').textContent=ps.length===2?'문제 1쪽 + 해설 1쪽':ps[0]==='1'?'문제 1쪽':'해설 1쪽'}
+$('#mk').onclick=()=>{r3();window.print()};
+r1();go(1);
+</script>
+</body></html>
