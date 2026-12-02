@@ -185,10 +185,14 @@ h3:first-child{margin-top:0}
     </div>
     <div class="opt"><button id="clr">목록 비우기</button></div>
     <div class="opt"><button id="selCopy">선택 목록 복사</button><button id="selPaste">붙여넣기로 불러오기</button></div>
+    <h3>오답 제목</h3>
+    <input id="wTitle" style="width:100%;padding:8px;box-sizing:border-box;margin-bottom:4px">
+    <div class="hint" style="margin-bottom:8px">PDF 파일 이름과 오답 파일 목록에 이 제목이 쓰입니다.</div>
     <button class="pri" id="mkQ" style="width:100%;padding:11px;margin-bottom:8px">문제지 만들기 (PDF)</button>
     <button id="mkQS" style="width:100%;padding:11px">문제지 + 해답지 같이 (PDF)</button>
-    <h3>출력 기록 <button id="openG" class="small" style="margin-left:6px;padding:3px 10px">채점</button></h3>
-    <div id="hist" class="small"></div>
+    <h3>오답 파일 <span id="hCnt" class="hint"></span> <button id="openG" class="small" style="margin-left:6px;padding:3px 10px">채점</button></h3>
+    <input id="hSearch" placeholder="제목으로 찾기" style="width:100%;padding:7px;box-sizing:border-box;margin-bottom:6px">
+    <div id="hist" class="small" style="max-height:440px;overflow:auto"></div>
     <h3>위치 확인이 필요한 번호</h3>
     <div class="hint">눌러서 근처 페이지로 이동한 뒤 「번호 위치 보정」으로 드래그하세요.</div>
     <div id="missBox" class="small"></div>
@@ -393,11 +397,24 @@ function renderStudents(){
   sel.innerHTML=names.map(n=>`<option>${n}</option>`).join('')||'<option value="">(학생을 추가하세요)</option>';
   if(!names.length){S.student='';S.sel=new Set()}else{if(!S.student||!S.data.students[S.student])S.student=names[0];sel.value=S.student;S.sel=new Set(stu().sel||[])}
 }
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function htitle(e){return e.title||((hbook(e)||'교재')+' '+e.date)}
+function defTitle(){const b=bmeta(S.bookId);return (b?b.title:'교재')+' 오답'+(S.student?' · '+S.student:'')}
+function syncTitle(){const t=$('#wTitle');if(t&&!t.dataset.dirty)t.value=defTitle()}
+function scoreOf(e){const r=e.res||{},o=e.keys.filter(k=>r[k]==='o').length,x=e.keys.filter(k=>r[k]==='x').length;return o+x?{s:Math.round(o/(o+x)*100),o,x,u:e.keys.length-o-x}:null}
+function chainScores(h,e){const out=[];let cur=e,g=0;while(cur&&g++<20){const sc=scoreOf(cur);out.unshift({r:cur.round||1,s:sc?sc.s:null});const f=cur.from;cur=f?h.find(z=>z.id===f):null}return out}
+async function loadHist(i){const e=stu().hist[i];if(e.bookId&&e.bookId!==S.bookId)await openBook(e.bookId);S.sel=new Set(e.keys);persist();renderList();show();toast('불러왔습니다')}
 function renderHist(){
-  const h=(S.student&&stu().hist)||[];
-  $('#hist').innerHTML=h.slice(-6).reverse().map((e,i)=>`<div class="row"><span>${e.date} · ${e.keys.length}문제 ${e.withAns?'(해답 포함)':''}</span><span><button class="x g" data-i="${h.length-1-i}">채점</button><button class="x" data-i="${h.length-1-i}">불러오기</button></span></div>`).join('')||'<span class="hint">아직 없습니다.</span>';
-  $('#hist').querySelectorAll('.x:not(.g)').forEach(b=>b.onclick=()=>{S.sel=new Set(stu().hist[+b.dataset.i].keys);persist();show();renderList()});
-  $('#hist').querySelectorAll('.x.g').forEach(b=>b.onclick=()=>openGrade(+b.dataset.i));
+  const h=(S.student&&stu().hist)||[],q=(($('#hSearch')||{}).value||'').trim();
+  const list=h.map((e,i)=>({e,i})).filter(({e})=>!q||htitle(e).includes(q)||hbook(e).includes(q)).reverse();
+  $('#hCnt').textContent=S.student?`${S.student} · ${h.length}개`:'';
+  $('#hist').innerHTML=list.map(({e,i})=>{const sc=scoreOf(e),ch=chainScores(h,e);
+    return `<div style="border-top:1px solid var(--line);padding:9px 0"><div style="font-weight:600;font-size:14px">${esc(htitle(e))}${sc?` <span style="color:#35493D">${sc.s}점</span>`:''}</div><div class="hint">${esc(hbook(e))} · ${e.date} · ${e.keys.length}문제${e.withAns?' · 해답 포함':''} · ${e.round||1}차</div>${ch.length>1?`<div class="hint">${ch.map(c=>c.r+'차 '+(c.s==null?'미채점':c.s+'점')).join(' → ')}</div>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="x" data-a="load" data-i="${i}">불러오기</button><button class="x" data-a="re" data-i="${i}">다시 만들기</button><button class="x" data-a="g" data-i="${i}">채점</button><button class="x" data-a="ren" data-i="${i}">제목 수정</button></div></div>`}).join('')||'<span class="hint">아직 만든 오답 파일이 없습니다.</span>';
+  $('#hist').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i,e=stu().hist[i],a=b.dataset.a;
+    if(a==='load')await loadHist(i);
+    else if(a==='g')openGrade(i);
+    else if(a==='ren'){const t=window.prompt('오답 제목',htitle(e));if(t&&t.trim()){e.title=t.trim();save();renderHist()}}
+    else if(a==='re'){await loadHist(i);S._next={from:e.from||null,round:e.round||1,title:htitle(e)};try{await make(e.withAns)}finally{S._next=null}}});
 }
 function renderMissing(){
   const box=[];
@@ -419,7 +436,7 @@ function renderOvr(){
   $('#ovrList').innerHTML=rows.join('')||'<span class="hint">없습니다.</span>';
   $('#ovrList').querySelectorAll('.x').forEach(b=>b.onclick=()=>{delete S.ovr[b.dataset.kind][b.dataset.key];S.data.ovr[S.bookId]=S.ovr;save();buildIdx();show();renderAll()});
 }
-function renderAll(){renderStudents();renderList();renderHist();renderMissing();renderOvr()}
+function renderAll(){renderStudents();renderList();renderHist();renderMissing();renderOvr();syncTitle()}
 function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').classList.toggle('on',S.mode==='s');
   $('#hintTxt').textContent=S.fix?'보정 중: 번호가 시작되는 문제 한 칸을 마우스로 드래그해서 감싸 주세요.':(S.mode==='q'?'틀린 문제를 누르면 오답으로 담깁니다. 다시 누르면 취소됩니다.':'해설 보기: 문제지에 붙을 풀이 영역을 확인하는 화면입니다.');
   $('#fixBtn').className=S.fix?'pri':''}
@@ -512,8 +529,10 @@ async function make(withAns){
   if(withAns)pages=pages.concat(await layout('정답과 해설',si,false,0));
   const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
   pages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.86),'JPEG',0,0,210,297)});
-  doc.save(`오답_${S.student||'학생'}_${today().replace(/\./g,'')}${withAns?'_해답포함':''}.pdf`);
-  if(S.student){const h=stu().hist=stu().hist||[];h.push({id:Date.now(),date:today(),keys,withAns,sim:picks.map(x=>({wk:x.wk,p:x.picks})),bookId:S.bookId,round:S._next?S._next.round:1,from:S._next?S._next.from:null});save();renderHist()}
+  const title=((S._next&&S._next.title)||($('#wTitle').value||'').trim()||defTitle());
+  doc.save(`${title.replace(/[\\/:*?"<>|]/g,'')}${withAns?' (해답포함)':''}.pdf`);
+  if(S.student){const h=stu().hist=stu().hist||[];h.push({id:Date.now(),date:today(),title,keys,withAns,sim:picks.map(x=>({wk:x.wk,p:x.picks})),bookId:S.bookId,round:S._next?S._next.round:1,from:S._next?S._next.from:null});save();renderHist()}
+  delete $('#wTitle').dataset.dirty;syncTitle();
   toast('PDF를 저장했습니다');
 }
 /* 유사 문제 (단원 단위) */
@@ -577,23 +596,23 @@ async function renderSim(){
 function hbook(e){const b=BOOKS.find(x=>x.id===(e.bookId||S.bookId));return b?b.title+' '+b.sub:''}
 function openGrade(i){
   if(!S.student){toast('학생을 먼저 선택하세요');return}
-  const h=stu().hist||[];if(!h.length){toast('출력 기록이 없습니다');return}
+  const h=stu().hist||[];if(!h.length){toast('오답 파일이 없습니다');return}
   S.gi=(i==null?h.length-1:i);$('#gm').style.display='flex';renderGrade();
 }
 function renderGrade(){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;e.res=e.res||{};
   $('#gList').innerHTML=h.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const done=x.res&&x.keys.every(k=>x.res[k]);
-    return `<div class="gh${i===S.gi?' on':''}" data-i="${i}"><div>${x.date} · ${hbook(x)}</div><div class="hint">${x.keys.length}문제 · ${x.round||1}차${done?' · 채점 완료':''}</div></div>`}).join('');
+    return `<div class="gh${i===S.gi?' on':''}" data-i="${i}"><div>${esc(htitle(x))}${scoreOf(x)?' · '+scoreOf(x).s+'점':''}</div><div class="hint">${x.date} · ${x.keys.length}문제 · ${x.round||1}차${done?' · 채점 완료':''}</div></div>`}).join('');
   $('#gList').querySelectorAll('.gh').forEach(d=>d.onclick=()=>{S.gi=+d.dataset.i;renderGrade()});
   const bk=BK[e.bookId||S.bookId]||S.book,single=bk&&bk.single,same=(e.bookId||S.bookId)===S.bookId&&S.book;
   const st=$('#gRows').scrollTop;
-  $('#gTtl').textContent=`${e.date} ${hbook(e)} ${e.round||1}차 · 채점`;
+  $('#gTtl').textContent=`${htitle(e)} · 채점`;
   $('#gRows').innerHTML=e.keys.map(k=>{const[s,n]=k.split(':'),r=e.res[k],p=same?firstPage('q',k):null;
     return `<div class="gr"><span><b>${single?n+'번':secName(BK[e.bookId||S.bookId],+s)+' '+n+'번'}</b> <span class="hint">${p?'p.'+p:''}</span></span><span class="bt"><button class="o${r==='o'?' on':''}" data-k="${k}" data-v="o">맞음</button><button class="x2${r==='x'?' on':''}" data-k="${k}" data-v="x">틀림</button></span></div>`}).join('');
   $('#gRows').scrollTop=st;
   $('#gRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{e.res[b.dataset.k]=b.dataset.v;save();renderGrade();renderHist()});
   const o=e.keys.filter(k=>e.res[k]==='o').length,x=e.keys.filter(k=>e.res[k]==='x').length,u=e.keys.length-o-x;
-  $('#gSum').textContent=`맞음 ${o} · 틀림 ${x}`+(u?` · 미채점 ${u}`:'');
+  const sc=scoreOf(e);$('#gSum').innerHTML=(sc?`<b style="font-size:18px;color:#35493D">점수 ${sc.s}점</b> · `:'')+`맞음 ${o} · 틀림 ${x}`+(u?` · 미채점 ${u}`:'');
 }
 async function nextRound(withAns){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;
@@ -602,11 +621,11 @@ async function nextRound(withAns){
   const bid=e.bookId||S.bookId;$('#gm').style.display='none';
   if(bid!==S.bookId)await openBook(bid);
   S.sel=new Set(wrong);persist();renderList();
-  S._next={from:e.id||null,round:(e.round||1)+1};
+  S._next={from:e.id||null,round:(e.round||1)+1,title:htitle(e).replace(/\s*\d+차$/,'')+' '+((e.round||1)+1)+'차'};
   try{await make(withAns)}finally{S._next=null}
 }
 /* 이벤트 */
-$('#openG').onclick=()=>openGrade();$('#gClose').onclick=()=>$('#gm').style.display='none';
+$('#openG').onclick=()=>openGrade();$('#hSearch').oninput=renderHist;$('#wTitle').oninput=e=>{e.target.dataset.dirty='1'};$('#gClose').onclick=()=>$('#gm').style.display='none';
 $('#gNext').onclick=()=>nextRound(false);$('#gNextA').onclick=()=>{if(S.book&&S.book.noSolution){toast('이 교재는 해설 파일이 없어 문제지만 만들 수 있습니다');return}nextRound(true)};
 $('#pickQ').onclick=()=>$('#fileQ').click();$('#pickS').onclick=()=>$('#fileS').click();
 $('#fileQ').onchange=async e=>{if(e.target.files[0]){await setDoc('q',e.target.files[0]);S.page=1;await show()}};
@@ -616,7 +635,7 @@ $('#prev').onclick=()=>{S.page--;show()};$('#next').onclick=()=>{S.page++;show()
 $('#pg').onchange=e=>{S.page=+e.target.value||1;show()};
 window.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'){S.page--;show()}if(e.key==='ArrowRight'){S.page++;show()}});
 $('#fixBtn').onclick=()=>{S.fix=!S.fix;$('#pop').style.display='none';setTab();show()};
-$('#stuSel').onchange=e=>{S.student=e.target.value;S.sel=new Set(stu().sel||[]);renderList();renderHist();show()};
+$('#stuSel').onchange=e=>{S.student=e.target.value;S.sel=new Set(stu().sel||[]);renderList();renderHist();syncTitle();show()};
 $('#stuAdd').onclick=()=>{const n=$('#stuNew').value.trim();if(!n)return;if(!S.data.students[n])S.data.students[n]={sel:[],hist:[]};S.student=n;$('#stuNew').value='';save();renderStudents();renderList();renderHist();show()};
 $('#clr').onclick=()=>{S.sel=new Set();persist();renderList();show()};
 $('#mkQ').onclick=()=>make(false);$('#mkQS').onclick=()=>{if(S.book.noSolution){toast('이 교재는 해설 파일이 없어 문제지만 만들 수 있습니다');return}make(true)};
