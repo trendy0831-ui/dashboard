@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>첫 화면 샘플 (미리보기)</title>
+<style>
+:root{--t:#35493D}*{box-sizing:border-box}body{margin:0;background:#F4F6F3;font:14px "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#26352D}
+.hd{background:var(--t);color:#fff;height:60px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+.lg{display:flex;align-items:center;gap:10px}.lb{width:36px;height:36px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}
+.st{display:flex;gap:6px;font-size:13px}.st span{padding:6px 14px;border-radius:16px;color:#cfe0d8}.st .on{background:#fff;color:var(--t);font-weight:600}
+.mn{max-width:1080px;margin:0 auto;padding:28px 24px 40px}
+h1{font-size:26px;margin:0}.sub{font-size:13px;color:#849087;margin-top:4px}
+.fd{background:#fff;border:1px solid #E3E8E3;border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:12px;margin:18px 0 26px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--t)}
+.bt{height:36px;padding:0 16px;border:1px solid var(--t);border-radius:8px;background:#fff;color:var(--t);cursor:pointer;font-size:14px;transition:.15s}.bt:hover{background:var(--t);color:#fff}
+.sr{width:100%;height:42px;border:1px solid #E3E8E3;border-radius:10px;padding:0 14px;background:#fff;margin:10px 0 12px;font-size:14px}
+.tb{display:flex;gap:6px;margin-bottom:14px}.tb button{height:36px;padding:0 18px;border:1px solid #E3E8E3;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;transition:.15s}.tb button.on{background:var(--t);color:#fff;border-color:var(--t)}
+.it{display:flex;align-items:center;height:62px;padding:0 18px;background:#fff;border:1px solid #E3E8E3;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.15s}.it:hover{background:#eef3ef;border-color:var(--t)}
+.it b{font-size:16px;font-weight:600}.it small{color:#849087;font-size:12px;margin-left:10px}.it .r{margin-left:auto;text-align:right}.it .ar{margin-left:16px;color:#849087}
+</style></head><body>
+<div class="hd"><div class="lg"><div class="lb"><svg width="22" height="24" viewBox="0 0 26 28"><polygon points="13,1 25,8 25,20 13,27 1,20 1,8" fill="none" stroke="#1D8A72" stroke-width="5"/></svg></div><div><div style="font-size:11px;opacity:.85">이끌림수학학원</div><div style="font-size:18px;font-weight:600">오답 프로그램</div></div></div>
+<div class="st"><span class="on">01 교재 선택</span><span>02 오답 문제 선택</span><span>03 문제지 만들기</span></div></div>
+<div class="mn"><h1>교재 선택</h1><div class="sub">오답 문제를 만들 교재를 선택해 주세요.</div>
+<div class="fd"><b>교재 PDF 폴더</b><span class="dot"></span><span style="color:#849087;flex:1">폴더가 연결되었습니다.</span><button class="bt">폴더 변경</button></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:17px;font-weight:600">교재 목록</span><span id="cnt" style="font-size:13px;color:#849087"></span></div>
+<input class="sr" id="q" placeholder="교재명 검색"><div class="tb"><button class="on" data-g="">전체</button><button data-g="중1">중1</button><button data-g="중2">중2</button></div><div id="ls"></div></div>
+<script>
+const B=[['쎈B','중1-2','743문항 · 11단원'],['베이직쎈','중1-2','995문항 · 문제만'],['수매씽 유형','중1-2','1,042문항'],['수매씽 워크북','중1-2','672문항 · 문제만'],['고쟁이','중1-2','513문항'],['수매씽 유형','중2-1','1,071문항'],['고쟁이','중2-1','587문항']];
+let g='',q='';
+function r(){const l=B.filter(b=>(!g||b[1].startsWith(g))&&b[0].includes(q));cnt.textContent=(g||q)?l.length+'개 / 총 7개 교재':'총 7개 교재';
+ls.innerHTML=l.map(b=>`<div class="it"><b>${b[0]}</b><small>${b[1]}</small><span class="r">${b[2]}</span><span class="ar">›</span></div>`).join('')||'<div style="color:#849087;padding:14px">검색 결과가 없습니다.</div>'}
+document.querySelectorAll('.tb button').forEach(x=>x.onclick=()=>{document.querySelectorAll('.tb button').forEach(y=>y.classList.remove('on'));x.classList.add('on');g=x.dataset.g;r()});
+q_=document.getElementById('q');q_.oninput=e=>{q=e.target.value.trim();r()};r();
+</script></body></html>
