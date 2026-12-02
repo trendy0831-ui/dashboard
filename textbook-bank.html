@@ -290,7 +290,7 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
    <div id="wsRow"><div class="hint" style="margin:16px 0 6px">풀이 공간 (기본 배치)</div>
     <div class="pills" id="wsP"><button data-v="160">작게</button><button data-v="280">보통</button><button data-v="420">크게</button></div></div>
    <div class="hint" style="margin:16px 0 6px">인쇄 범위</div>
-   <div class="pills" id="rng"><button data-v="qs">문제 + 정답·해설</button><button data-v="q">문제만</button><button data-v="s">정답·해설만</button></div>
+   <div class="pills" id="rng"><button data-v="q">문제만</button><button data-v="qa">문제 + 빠른정답</button><button data-v="qs">문제 + 해설</button></div><div class="hint" id="rngNote" style="margin-top:4px"></div>
    <div class="hint" style="margin:16px 0 6px">머리글 표시</div>
    <div class="ck"><label><input type="checkbox" id="hdLogoOn">로고</label><label><input type="checkbox" id="hdNameOn">학원 이름</label><label><input type="checkbox" id="hdMetaOn">날짜·문제 수</label><label><input type="checkbox" id="hdStuOn">학생 이름란</label><label><input type="checkbox" id="hdRndOn">차수</label></div>
    <div class="ck" style="margin-top:10px;align-items:center"><img id="hdLogoPrev" style="height:36px"><button id="hdLogoUp" class="sm">로고 올리기</button><button id="hdLogoDef" class="sm">기본 로고</button><input type="file" id="hdLogoFile" accept="image/*" hidden></div>
@@ -825,10 +825,11 @@ function initForm(){
   pills('#hdS',d.head,v=>{d.head=v;save();schedPV()});
   pills('#lay',d.split,v=>{d.split=v;save();$('#wsRow').style.display=v==='0'?'':'none';schedPV()});$('#wsRow').style.display=d.split==='0'?'':'none';
   pills('#wsP',d.ws,v=>{d.ws=v;save();schedPV()});
-  if(S.book.noSolution&&d.rng!=='q')d.rng='q';
-  pills('#rng',d.rng,v=>{if(S.book.noSolution&&v!=='q'){toast('이 교재는 해설 파일이 없어 문제만 만들 수 있습니다');pills('#rng','q',()=>{});return}d.rng=v;save();schedPV()});
+  if(d.rng==='s')d.rng='qs';if(S.book.noSolution&&d.rng==='qs')d.rng='q';
+  pills('#rng',d.rng,v=>{if(S.book.noSolution&&v==='qs'){toast('이 교재는 해설 파일이 없어 해설은 넣을 수 없습니다');pills('#rng',d.rng,()=>{});initForm();return}d.rng=v;save();rngNote();schedPV()});rngNote();
   syncHd();setZ(d.zoom||100);
 }
+async function rngNote(){const d=dz(),a=await ansFor(S.bookId);$('#rngNote').textContent=d.rng==='qa'&&!a?'이 교재는 아직 빠른정답 자료가 없어 「해설 참조」로 나옵니다.':''}
 let _pvT=null,_pvTok=0;
 function schedPV(){clearTimeout(_pvT);_pvT=setTimeout(renderPV,250)}
 async function collect(withQ,withS,onProg){
@@ -846,10 +847,33 @@ async function collect(withQ,withS,onProg){
   return{qi,si,count:k-1,picks}
 }
 function metaNow(){const d=dz();return{doc:curTitle(),count:sortKeys().length+(S.sim.on?simPicks().reduce((a,x)=>a+x.picks.length,0):0),round:S._next?S._next.round:1,by:($('#wBy').value||'').trim(),sub:($('#wSub').value||'').trim(),tag:d.tag,color:d.color,head:d.head,split:+d.split,ws:+d.ws}}
+const ANS={};
+async function ansFor(bid){if(ANS[bid]!==undefined)return ANS[bid];try{const r=await fetch('books/'+bid+'.ans.json');ANS[bid]=r.ok?await r.json():null}catch(e){ANS[bid]=null}return ANS[bid]}
+async function quickItems(){const out=[];let k=1;const a=await ansFor(S.bookId)||{};
+  for(const key of sortKeys()){const[s,n]=key.split(':');out.push({no:k++,src:lab(+s,n),ans:a[key]})}
+  for(const x of (S.sim.on?simPicks():[]))for(const p of x.picks){const b=await ansFor(p.bid)||{};out.push({no:k++,src:'유사 · '+bmeta(p.bid).title+' '+labOf(p.bid,p.key),ans:b[p.key]})}
+  return out}
+function layoutQuick(items,meta){
+  const pc=meta.color||'#35493D',pages=[],cols=3,gx=24,cw=(PW-2*M-(cols-1)*gx)/cols,tw=cw-104,lh=42;
+  const mc=document.createElement('canvas').getContext('2d');
+  const wrap=t=>{mc.font='600 32px '+FNT;const out=[];let cur='';for(const ch of t){if(mc.measureText(cur+ch).width>tw&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out.slice(0,4)};
+  const cells=items.map(it=>({it,lines:wrap(it.ans||'해설 참조')}));
+  let c=null,g=null,y=FOOT;
+  const np=()=>{c=newPage('빠른정답',meta);g=c.getContext('2d');pages.push(c);y=HDR};
+  for(let r=0;r<cells.length;r+=cols){const row=cells.slice(r,r+cols),h=Math.max(...row.map(x=>x.lines.length))*lh+50;
+    if(y+h>FOOT)np();
+    row.forEach((x,k)=>{const cx=M+k*(cw+gx);g.fillStyle=(r/cols)%2?'#fff':'#F4F7F5';g.fillRect(cx,y,cw,h-8);
+      g.fillStyle=pc;g.font='800 34px '+FNT;g.fillText(String(x.it.no).padStart(2,'0'),cx+16,y+48);
+      g.fillStyle='#9aa59f';g.font='400 20px '+FNT;g.textAlign='right';g.fillText(x.it.src,cx+cw-12,y+h-18);g.textAlign='left';
+      g.fillStyle=x.it.ans?'#1f2a25':'#9aa59f';g.font='600 32px '+FNT;x.lines.forEach((l,li)=>g.fillText(l,cx+92,y+48+li*lh))});
+    y+=h}
+  if(!pages.length)np();
+  return pages}
 async function buildPages(onProg){
-  const d=dz(),wq=d.rng!=='s',ws=d.rng!=='q'&&!S.book.noSolution&&!!S.docs.s;
-  const r=await collect(wq,ws,onProg);await loadLogo();const meta=metaNow();
-  let pages=[];if(wq)pages=pages.concat(await layout(meta.tag&&meta.tag!=='기본'?meta.tag:'오답 다시 풀기',r.qi,true,meta));
+  const d=dz();if(d.rng==='s')d.rng='qs';const ws=d.rng==='qs'&&!S.book.noSolution&&!!S.docs.s;
+  const r=await collect(true,ws,onProg);await loadLogo();const meta=metaNow();
+  let pages=await layout(meta.tag&&meta.tag!=='기본'?meta.tag:'오답 다시 풀기',r.qi,true,meta);
+  if(d.rng==='qa')pages=pages.concat(layoutQuick(await quickItems(),meta));
   if(ws)pages=pages.concat(await layout('정답과 해설',r.si,false,Object.assign({},meta,{split:0})));
   return{pages,r,meta}
 }
@@ -915,7 +939,7 @@ async function layout(title,items,withWork,meta){
 function saveHist(meta){
   if(!S.student){toast('1단계에서 학생을 먼저 골라 주세요');return null}
   const h=stu().hist=stu().hist||[],d=dz(),keys=sortKeys();
-  const rec={date:today(),title:meta.doc,keys,withAns:d.rng!=='q',sim:S.sim.on?simPicks().map(x=>({wk:x.wk,p:x.picks})):[],bookId:S.bookId,round:meta.round||1,from:S._next?S._next.from:null,tag:d.tag,by:meta.by,sub:meta.sub};
+  const rec={date:today(),title:meta.doc,keys,withAns:d.rng==='qs',rng:d.rng,sim:S.sim.on?simPicks().map(x=>({wk:x.wk,p:x.picks})):[],bookId:S.bookId,round:meta.round||1,from:S._next?S._next.from:null,tag:d.tag,by:meta.by,sub:meta.sub};
   let e=S._edit&&h.find(z=>z.id===S._edit);
   if(e){Object.assign(e,rec);if(e.res){for(const k in e.res)if(!keys.includes(k))delete e.res[k]}}else{e=Object.assign({id:Date.now()},rec);h.push(e);S._edit=e.id}
   save();return e}
@@ -966,7 +990,7 @@ function renderLib(){
 }
 async function reopen(i){const e=stu().hist[i];await openBook(e.bookId||S.bookId);S.student=Object.keys(S.data.students).find(n=>S.data.students[n].hist&&S.data.students[n].hist.includes(e))||S.student;renderStudents();
   S.sel=new Set(e.keys);S.manual=!isSorted(e.keys);persist();S._edit=e.id;S._next={from:e.from||null,round:e.round||1,title:htitle(e)};
-  if(e.tag)dz().tag=e.tag;if(e.by!==undefined)dz().by=e.by;dz().rng=e.withAns?'qs':'q';renderList();goStep(2)}
+  if(e.tag)dz().tag=e.tag;if(e.by!==undefined)dz().by=e.by;dz().rng=e.rng||(e.withAns?'qs':'q');renderList();goStep(2)}
 async function nextRound(){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;const st=S.student;
   const wrong=e.keys.filter(k=>e.res&&e.res[k]==='x');
