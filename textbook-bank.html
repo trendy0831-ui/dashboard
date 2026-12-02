@@ -81,7 +81,9 @@ h3:first-child{margin-top:0}
 .ic2{height:80px;border:1px solid #ccc;border-radius:3px;padding:8px;background:#fff;margin-bottom:5px}.hd1 .a{border-left:3px solid #222;height:8px;background:#444;width:70%}.hd1 .b{border-top:2px solid #222;margin-top:6px}.hd2 .a{border:1px solid #222;height:20px;display:flex;align-items:center;justify-content:center}.hd2 .a div{width:50%;height:6px;background:#444}
 .ck{display:flex;flex-wrap:wrap;gap:6px 16px}.ck label{font-weight:400;display:flex;gap:5px;align-items:center;margin:0}
 .dot{width:30px;height:30px;border-radius:50%;border:0;padding:0;outline-offset:3px}.dot.on{outline:3px solid var(--ink)}
-.pvw{background:#E9EDEA;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}.pvw img{width:100%;max-width:520px;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
+.pvw{background:#E9EDEA;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}.pvw img{width:calc(var(--z,100)*1%);max-width:none;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
+.pvw.zoomed{align-items:flex-start}.zm{display:flex;align-items:center;gap:4px}.zm button{height:32px;min-width:34px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:15px}.zm .zf{font-size:13px}.zm #zLab{min-width:48px;text-align:center;font-size:13px;color:var(--sub)}
+#pvBig{position:fixed;inset:0;z-index:30;background:rgba(31,42,37,.85);display:none;flex-direction:column}#pvBig .bt{display:flex;gap:8px;align-items:center;padding:10px 16px;background:#fff}#pvBig .bd{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px}#pvBig img{width:calc(var(--z,100)*1%);max-width:none;flex:none;background:#fff}
 #lib{display:flex;gap:22px;padding:22px 24px}
 .libside{width:200px;flex:none}.libside .g{font-size:12px;color:var(--sub);margin:4px 0 8px 6px}.libside button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-radius:9px;font-size:15px;color:#4A554F;margin-bottom:2px}.libside button.on{background:var(--teal);color:#fff;font-weight:700}
 .libmain{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;align-self:flex-start}
@@ -268,7 +270,7 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 </div>
 <!-- STEP 3 -->
 <div id="s3" class="scrn wrap" style="display:none">
- <div class="pn" style="flex:1.25"><div class="scr form">
+ <div class="pn" style="flex:1;min-width:460px"><div class="scr form">
   <div class="r2"><div><label>학습지명</label><input id="wTitle"></div><div><label>출제자</label><input id="wBy" placeholder="예: 신혜원T"></div></div>
   <div class="r2"><div><label>학원 이름</label><input id="hdName"></div><div><label>과목 표시</label><input id="wSub"></div></div>
   <label>학습지 태그</label>
@@ -294,8 +296,9 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
    <div class="ck" style="margin-top:10px;align-items:center"><img id="hdLogoPrev" style="height:36px"><button id="hdLogoUp" class="sm">로고 올리기</button><button id="hdLogoDef" class="sm">기본 로고</button><input type="file" id="hdLogoFile" accept="image/*" hidden></div>
   </div>
  </div></div>
- <div class="pn" style="flex:1">
-  <div class="vb"><b>학습지 미리보기</b><span class="hint" id="pvInfo"></span></div>
+ <div class="pn" style="flex:1.35">
+  <div class="vb"><b>학습지 미리보기</b><span class="hint" id="pvInfo"></span><span style="flex:1"></span>
+   <span class="zm"><button id="zOut" title="작게">−</button><span id="zLab">100%</span><button id="zIn" title="크게">+</button><button id="zFit" class="zf">폭 맞춤</button><button id="zBig" class="zf">⤢ 크게 보기</button></span></div>
   <div class="scr pvw" id="pvw"></div>
   <div class="ft"><button class="b" data-go="2">이전</button><span style="flex:1"></span><button class="b" id="saveOnly">내 학습지에 저장</button><button class="b" id="pdfOnly">PDF 저장</button><button class="bp" id="mkPrint">학습지 만들기 (인쇄 · PDF)</button></div>
  </div>
@@ -307,6 +310,7 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
       <div id="gFoot"><span id="gSum"></span><span style="flex:1"></span>
         <button id="gNext" class="pri">틀린 문제로 오답의 오답 만들기</button></div></div></div>
 </div></div>
+<div id="pvBig"><div class="bt"><b>학습지 크게 보기</b><span class="hint" id="bgInfo"></span><span style="flex:1"></span><span class="zm"><button id="bOut">−</button><span id="bLab"></span><button id="bIn">+</button><button id="bFit" class="zf">폭 맞춤</button></span><button class="bp" id="bClose" style="height:36px">닫기</button></div><div class="bd" id="bgBody"></div></div>
 <div id="msg"></div>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -823,7 +827,7 @@ function initForm(){
   pills('#wsP',d.ws,v=>{d.ws=v;save();schedPV()});
   if(S.book.noSolution&&d.rng!=='q')d.rng='q';
   pills('#rng',d.rng,v=>{if(S.book.noSolution&&v!=='q'){toast('이 교재는 해설 파일이 없어 문제만 만들 수 있습니다');pills('#rng','q',()=>{});return}d.rng=v;save();schedPV()});
-  syncHd();
+  syncHd();setZ(d.zoom||100);
 }
 let _pvT=null,_pvTok=0;
 function schedPV(){clearTimeout(_pvT);_pvT=setTimeout(renderPV,250)}
@@ -852,7 +856,7 @@ async function buildPages(onProg){
 async function renderPV(){
   const tok=++_pvTok;$('#pvInfo').textContent='만드는 중…';
   try{const{pages}=await buildPages();if(tok!==_pvTok)return;
-    $('#pvw').innerHTML=pages.map(c=>`<img src="${c.toDataURL('image/jpeg',.7)}">`).join('');
+    $('#pvw').innerHTML=pages.map(c=>`<img src="${c.toDataURL('image/jpeg',.82)}">`).join('');
     $('#pvInfo').textContent=`${pages.length}쪽 · 문제 ${metaNow().count}개`}
   catch(e){console.error(e);$('#pvInfo').textContent='미리보기를 만들지 못했습니다: '+(e.message||e)}
 }
@@ -999,6 +1003,15 @@ $('#ordSel').onchange=e=>{const v=e.target.value;e.target.value='';if(v==='book'
 $('#cardSel').onchange=()=>renderCards();
 ['#wTitle','#wBy','#wSub'].forEach(id=>$(id).oninput=()=>{if(id==='#wBy'){dz().by=$('#wBy').value;save()}schedPV()});
 $('#saveOnly').onclick=()=>{const e=saveHist(metaNow());if(e)toast('「내 오답 학습지」에 저장했습니다')};
+const ZS=[60,80,100,125,150,175,200,250,300];let ZP=100,ZB=100;
+function setZ(z){ZP=Math.max(60,Math.min(300,z));$('#pvw').style.setProperty('--z',ZP);$('#pvw').classList.toggle('zoomed',ZP>100);$('#zLab').textContent=ZP+'%';dz().zoom=ZP;save()}
+function stepZ(cur,d){const i=ZS.findIndex(v=>v>=cur);return d>0?(ZS.find(v=>v>cur)||300):([...ZS].reverse().find(v=>v<cur)||60)}
+$('#zIn').onclick=()=>setZ(stepZ(ZP,1));$('#zOut').onclick=()=>setZ(stepZ(ZP,-1));$('#zFit').onclick=()=>setZ(100);
+$('#pvw').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(stepZ(ZP,e.deltaY<0?1:-1))}},{passive:false});
+function setB(z){ZB=Math.max(40,Math.min(300,z));dz().zoomB=ZB;save();$('#bgBody').style.setProperty('--z',ZB);$('#bLab').textContent=ZB+'%'}
+$('#zBig').onclick=()=>{const ims=$('#pvw').querySelectorAll('img');if(!ims.length){toast('미리보기가 아직 없습니다');return}$('#bgBody').innerHTML=[...ims].map(i=>`<img src="${i.src}">`).join('');$('#bgInfo').textContent=$('#pvInfo').textContent;$('#pvBig').style.display='flex';setB(dz().zoomB||70)};
+$('#bIn').onclick=()=>setB(ZB+20);$('#bOut').onclick=()=>setB(ZB-20);$('#bFit').onclick=()=>setB(100);$('#bClose').onclick=()=>$('#pvBig').style.display='none';
+window.addEventListener('keydown',e=>{if(e.key==='Escape')$('#pvBig').style.display='none'});
 $('#pdfOnly').onclick=()=>runMake('pdf');$('#mkPrint').onclick=()=>runMake('print');
 $('#navLib').onclick=goLib;$('#brand').onclick=goLib;$('#navHome').onclick=goLib;$('#brand').title='첫 화면으로';$('#navMake').onclick=()=>{if(S.book&&S.step)goStep(S.step===1||!S.sel.size?1:S.step);else newMake()};
 $('#libMake').onclick=newMake;$('#libMake2').onclick=newMake;$('#libPaste').onclick=selPaste;
