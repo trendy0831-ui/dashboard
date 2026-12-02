@@ -169,7 +169,7 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
  <div class="pn" style="flex:1">
   <div class="vb"><b style="font-size:17px">내 오답 학습지</b><span style="width:8px"></span><span id="lbGrade" style="display:flex;gap:6px"></span>
    <select id="lbStu" class="sel"></select>
-   <select id="lbDone" class="sel"><option value="0">진행 중만</option><option value="1">완료 포함 전체</option></select>
+   <select id="lbDone" class="sel"><option value="1" selected>전체 보기</option><option value="0">진행 중만 보기</option></select>
    <input id="lbQ" class="sel" placeholder="학습지 이름 · 교재로 찾기" style="flex:1;min-width:200px">
    <button class="sm" id="libPaste">선택 목록 붙여넣기</button></div>
   <div class="goal"><span id="lbSum"></span><span style="margin-left:auto">목표: 틀린 문제가 <b style="font-size:14px">0개</b>가 될 때까지 오답의 오답을 반복</span></div>
@@ -741,7 +741,7 @@ const SCR=['lib','home','work','s2','s3'];
 function showScr(id){SCR.forEach(x=>$('#'+x).style.display=x===id?(x==='home'?'block':'flex'):'none');window.scrollTo(0,0);
   $('#navLib').classList.toggle('on',id==='lib');$('#navMake').classList.toggle('on',id!=='lib');$('#stepper').style.display=id==='lib'?'none':'flex'}
 function setStep(n){S.step=n;document.querySelectorAll('.stp').forEach(e=>e.classList.toggle('on',+e.dataset.s===n))}
-function goLib(){showScr('lib');renderLib()}
+function goLib(){showScr('lib');$('#lbDone').value='1';renderLib()}
 function goHome(){showScr('home');setStep(1);renderHome()}
 function newMake(){S._next=null;S._edit=null;goHome()}
 function goWork(){goStep(1)}
