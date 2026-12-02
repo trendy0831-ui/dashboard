@@ -580,14 +580,16 @@ async function make(withAns){
   if(withAns&&!S.docs.s){toast('해설 PDF를 먼저 선택하세요');return}
   toast('만드는 중입니다…');
   const ws=+$('#wsSel').value;
-  const qi=[],si=[];let k=1;
-  for(const key of keys){const[s,n]=key.split(':'),lb=`오답 ${k}  (${lab(+s,n)})`;
-    qi.push({label:lb,img:await cropItem('q',key)});
-    if(withAns)si.push({label:lb,img:await cropItem('s',key)});k++}
+  const qi=[],si=[],jobs=[];let k=1;
+  const job=(item,tag,pg,run)=>jobs.push({item,tag,pg:pg||0,run});
+  for(const key of keys){const[s,n]=key.split(':'),lb=`오답 ${k}  (${lab(+s,n)})`,a={label:lb,img:null};qi.push(a);job(a,S.bookId+'q',firstPage('q',key),()=>cropItem('q',key));
+    if(withAns){const c={label:lb,img:null};si.push(c);job(c,S.bookId+'s',firstPage('s',key),()=>cropItem('s',key))}k++}
   const picks=S.sim.on?simPicks():[];let sj=0,sn=0;
   for(const x of picks)for(const p of x.picks){sj++;const lb=`유사 ${sj}  (${bmeta(p.bid).title} ${labOf(p.bid,p.key)})`;
-    qi.push({label:lb,img:await cropSim(p.bid,'q',p.key)});
-    if(withAns)si.push({label:lb,img:await cropSim(p.bid,'s',p.key)});sn++}
+    const a={label:lb,img:null};qi.push(a);const gq=effOf(p.bid,'q',...p.key.split(':').map((v,i)=>i?v:+v));job(a,p.bid+'q',gq?gq[0][0]:0,()=>cropSim(p.bid,'q',p.key));
+    if(withAns){const c={label:lb,img:null};si.push(c);const gs=effOf(p.bid,'s',...p.key.split(':').map((v,i)=>i?v:+v));job(c,p.bid+'s',gs?gs[0][0]:0,()=>cropSim(p.bid,'s',p.key))}sn++}
+  jobs.sort((x,y)=>x.tag<y.tag?-1:x.tag>y.tag?1:x.pg-y.pg);
+  for(let i=0;i<jobs.length;i++){toast(`문제 이미지를 만드는 중입니다… ${i+1} / ${jobs.length}`);jobs[i].item.img=await jobs[i].run()}
   const title=((S._next&&S._next.title)||($('#wTitle').value||'').trim()||defTitle());
   await loadLogo();const meta={doc:title,count:qi.length,round:S._next?S._next.round:1};
   let pages=await layout('오답 다시 풀기',qi,true,ws,meta);
