@@ -670,7 +670,7 @@ async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
-    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);clean(t,/^ssenB-(2-2|3-[12])/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-)/.test(tag)?228:196,/^lssen-/.test(tag));parts.push(trim(t,/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);clean(t,/^ssenB-(2-2|3-[12])/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-)/.test(tag)?228:196,/^lssen-/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
   if(!parts.length)return null;
   const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
@@ -678,8 +678,8 @@ async function cropSegs(doc,tag,segs){
 }
 function clean(c,th=196,keepEdge=false){/* 뒷면 비침·옅은 얼룩을 흰색으로 (th가 높을수록 옅은 색을 살림) */const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height),d=im.data;
   for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mn>th&&mx-mn<28){d[i]=d[i+1]=d[i+2]=255}}
-  /* 가장자리 세로줄(단 구분선) 지우기 */const W=c.width,H=c.height,band=Math.max(4,Math.round(W*0.035)),need=Math.max(20,H*0.1);
-  for(const x of keepEdge?[]:[...Array(band).keys()].concat([...Array(band).keys()].map(k=>W-1-k))){let run=0,best=0;for(let y=0;y<H;y++){const j=(y*W+x)*4;if(d[j]<215&&d[j+1]<215&&d[j+2]<215){run++;if(run>best)best=run}else run=0}
+  /* 가장자리 세로줄(단 구분선) 지우기 */const W=c.width,H=c.height,band=keepEdge==='narrow'?10:Math.max(4,Math.round(W*0.035)),need=Math.max(20,H*0.1);
+  for(const x of keepEdge===true?[]:[...Array(band).keys()].concat([...Array(band).keys()].map(k=>W-1-k))){let run=0,best=0;for(let y=0;y<H;y++){const j=(y*W+x)*4;if(d[j]<215&&d[j+1]<215&&d[j+2]<215){run++;if(run>best)best=run}else run=0}
     if(best>=need)for(let y=0;y<H;y++){const j=(y*W+x)*4;for(const xx of [-1,0,1]){const k=j+xx*4;if(x+xx>=0&&x+xx<W){d[k]=d[k+1]=d[k+2]=255}}}}
   g.putImageData(im,0,0)}
 function trim(c,ik=215){
