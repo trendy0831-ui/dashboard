@@ -321,6 +321,7 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B',sub:'중1-1',grade:'중1',file:'books/
 {id:'ssenB-1-2',title:'쎈B',sub:'중1-2',grade:'중1',file:'books/ssenB-1-2.json'},
 {id:'ssenB-2-1',title:'쎈B',sub:'중2-1',grade:'중2',file:'books/ssenB-2-1.json'},
 {id:'ssenB-2-2',title:'쎈B',sub:'중2-2',grade:'중2',file:'books/ssenB-2-2.json'},
+{id:'ssenB-3-1',title:'쎈B',sub:'중3-1',grade:'중3',file:'books/ssenB-3-1.json'},
 {id:'sumae-1-2',title:'수매씽 유형',sub:'중1-2',grade:'중1',file:'books/sumae-1-2.json'},
 {id:'sumae-wb-1-2',title:'수매씽 워크북',sub:'중1-2',grade:'중1',file:'books/sumae-wb-1-2.json'},
 {id:'gojaeng-1-2',title:'고쟁이',sub:'중1-2',grade:'중1',file:'books/gojaeng-1-2.json'},
@@ -340,7 +341,8 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('ohdap-file
 async function idbGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
 async function idbSet(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
 /* 교재 폴더 지정 */
-const PAT={'ssenB-2-2':[['쎈B','2-2','(22개정)-'],['베이직','교사용','스터디','빠른정답']],
+const PAT={'ssenB-3-1':[['쎈B','3-1','(22개정)-'],['베이직','교사용','스터디','빠른정답']],
+'ssenB-2-2':[['쎈B','2-2','(22개정)-'],['베이직','교사용','스터디','빠른정답']],
 'ssenB-2-1':[['쎈B','2-1','[22개정]-'],['베이직','교사용','플래너','빠른정답']],
 'ssenB-1-1':[['쎈B','1-1','(22개정)-'],['베이직','교사용','스터디','빠른정답']],
 'ssenB-1-2':[['쎈B','1-2','(22개정)-'],['베이직','교사용','스터디','빠른정답']],'basicssen-1-2':[['베이직','1-2'],[]],
@@ -645,7 +647,7 @@ async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
-    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);clean(t,/^ssenB-2-2/.test(tag)?240:/^ssenB-(1-[12]|2-1)/.test(tag)?228:196);parts.push(trim(t,/^ssenB-2-2/.test(tag)?236:215))}
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);clean(t,/^ssenB-(2-2|3-1)/.test(tag)?240:/^ssenB-(1-[12]|2-1)/.test(tag)?228:196);parts.push(trim(t,/^ssenB-(2-2|3-1)/.test(tag)?236:215))}
   if(!parts.length)return null;
   const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
