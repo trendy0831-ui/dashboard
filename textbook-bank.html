@@ -410,10 +410,11 @@ async function selPaste(){
   const name=m[1].trim(),bid=m[2],keys=m[3].split(',').map(x=>x.trim()).filter(Boolean);
   if(!BOOKS.find(b=>b.id===bid)){toast('알 수 없는 교재입니다');return}
   if(!S.data.students[name])S.data.students[name]={sel:[],hist:[]};
-  S.student=name;S.data.students[name].sel=keys;S.data.students[name].manual=!isSorted(keys);save();
+  S.student=name;const o=S.data.students[name].sels=S.data.students[name].sels||{};o[bid]={keys,manual:!isSorted(keys)};save();
   await openBook(bid);toast(`${name} · 선택 ${keys.length}개를 불러왔습니다`)}
 /* 책 불러오기 */
 async function openBook(id){
+  if(S.bookId&&S.bookId!==id){S._next=null;S._edit=null}
   const b=BOOKS.find(x=>x.id===id);S.bookId=id;
   await loadMeta();S.book=BK[id]||await (await fetch(b.file)).json();
   S.ovr=S.data.ovr[id]||{q:{},s:{}};S.ovr.q=S.ovr.q||{};S.ovr.s=S.ovr.s||{};
@@ -471,7 +472,7 @@ function chips(){
     c.textContent=d?(k==='q'?'문제 ':'해설 ')+d.numPages+'쪽':(k==='q'?'문제 파일 없음':'해설 파일 없음');c.className='chip'+(d?' ok':'')}
 }
 /* 위치 색인 */
-function eff(kind,sec,n){const key=sec+':'+n;return S.ovr[kind][key]||S.book.sections[sec-1][kind][n]||null}
+function eff(kind,sec,n){const key=sec+':'+n,t=S.book.sections[sec-1];return S.ovr[kind][key]||(t&&t[kind]&&t[kind][n])||null}
 let IDX={q:{},s:{}};
 function buildIdx(){
   IDX={q:{},s:{}};UI={};UK={};
@@ -596,7 +597,10 @@ async function show(){
 S.sel=new Set();
 function stu(){return S.data.students[S.student]}
 function toggle(key){if(S.sel.has(key))S.sel.delete(key);else S.sel.add(key);persist();show();renderList()}
-function persist(){if(!S.student)return;stu().sel=[...S.sel];stu().manual=!!S.manual;save()}
+/* 고른 번호는 교재마다 따로 저장 (다른 교재 번호가 섞이지 않게) */
+function persist(){if(!S.student||!S.bookId)return;const o=stu().sels=stu().sels||{};o[S.bookId]={keys:[...S.sel],manual:!!S.manual};save()}
+function hasKey(k){const[sec,n]=k.split(':'),s=S.book&&S.book.sections[sec-1];return !!(s&&((S.ovr.q||{})[k]||s.q[n]))}
+function loadSel(){const v=S.student&&stu().sels&&stu().sels[S.bookId];S.sel=new Set(v?v.keys.filter(hasKey):[]);S.manual=!!(v&&v.manual)}
 function sortKeys(){if(S.manual)return [...S.sel];return [...S.sel].sort((a,b)=>{const[x,y]=a.split(':').map(Number),[p,q]=b.split(':').map(Number);return x-p||y-q})}
 function firstPage(kind,key){const[sec,n]=key.split(':');const g=eff(kind,+sec,n);return g?g[0][0]:null}
 function moveSel(i,d){const k=sortKeys(),j=i+d;if(j<0||j>=k.length)return;[k[i],k[j]]=[k[j],k[i]];S.sel=new Set(k);persist();renderList()}
@@ -605,7 +609,7 @@ function isSorted(keys){const a=[...keys].sort((a,b)=>{const[x,y]=a.split(':').m
 function renderStudents(){
   const names=Object.keys(S.data.students);const sel=$('#stuSel');
   sel.innerHTML=names.map(n=>`<option>${n}</option>`).join('')||'<option value="">(학생을 추가하세요)</option>';
-  if(!names.length){S.student='';S.sel=new Set()}else{if(!S.student||!S.data.students[S.student])S.student=names[0];sel.value=S.student;S.sel=new Set(stu().sel||[]);S.manual=!!stu().manual}
+  if(!names.length){S.student='';S.sel=new Set()}else{if(!S.student||!S.data.students[S.student])S.student=names[0];sel.value=S.student;loadSel()}
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function htitle(e){return e.title||((hbook(e)||'교재')+' '+e.date)}
@@ -1116,7 +1120,7 @@ $('#prev').onclick=()=>{S.page--;show()};$('#next').onclick=()=>{S.page++;show()
 $('#pg').onchange=e=>{S.page=+e.target.value||1;show()};
 window.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if($('#work').style.display==='none'||S.view!=='pv')return;if(e.key==='ArrowLeft'){S.page--;show()}if(e.key==='ArrowRight'){S.page++;show()}});
 $('#fixBtn').onclick=()=>{S.fix=!S.fix;$('#pop').style.display='none';setTab();show()};
-$('#stuSel').onchange=e=>{S.student=e.target.value;S.sel=new Set(stu().sel||[]);S.manual=!!stu().manual;renderList();show()};
+$('#stuSel').onchange=e=>{S.student=e.target.value;loadSel();renderList();show()};
 $('#stuAdd').onclick=()=>{const n=$('#stuNew').value.trim();if(!n)return;if(!S.data.students[n])S.data.students[n]={sel:[],hist:[]};S.student=n;$('#stuNew').value='';save();renderStudents();renderList();show()};
 $('#clr').onclick=()=>{S.sel=new Set();persist();renderList();show()};
 $('#expOvr').onclick=()=>{const b=new Blob([JSON.stringify(S.ovr,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=S.bookId+'-보정.json';a.click()};
