@@ -345,6 +345,7 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B',sub:'중1-1',grade:'중1',file:'books/
 {id:'gojaeng-2-1',title:'고쟁이',sub:'중2-1',grade:'중2',file:'books/gojaeng-2-1.json'},
 {id:'basicssen-1-1',title:'베이직쎈',sub:'중1-1',grade:'중1',file:'books/basicssen-1-1.json'},
 {id:'basicssen-1-2',title:'베이직쎈',sub:'중1-2',grade:'중1',file:'books/basicssen-1-2.json'},
+{id:'basicssen-2-1',title:'베이직쎈',sub:'중2-1',grade:'중2',file:'books/basicssen-2-1.json'},
 {id:'lssen-1-1',title:'라이트쎈',sub:'중1-1',grade:'중1',file:'books/lssen-1-1.json'},
 {id:'lssen-1-2',title:'라이트쎈',sub:'중1-2',grade:'중1',file:'books/lssen-1-2.json'},
 {id:'lssen-2-1',title:'라이트쎈',sub:'중2-1',grade:'중2',file:'books/lssen-2-1.json'},
@@ -370,7 +371,7 @@ const PAT={'ssenB-3-2':[['쎈B','3-2','(22개정)'],['베이직','교사용','�
 'ssenB-2-2':[['쎈B','2-2','(22개정)-'],['베이직','교사용','스터디','빠른정답']],
 'ssenB-2-1':[['쎈B','2-1','[22개정]-'],['베이직','교사용','플래너','빠른정답']],
 'ssenB-1-1':[['쎈B','1-1','(22개정)-'],['베이직','교사용','스터디','빠른정답']],
-'ssenB-1-2':[['쎈B','1-2','(22개정)-'],['베이직','교사용','스터디','빠른정답']],'basicssen-1-1':[['베이직','1-1'],['스터디','플래너','빠른정답','빠른답']],'basicssen-1-2':[['베이직','1-2'],[]],
+'ssenB-1-2':[['쎈B','1-2','(22개정)-'],['베이직','교사용','스터디','빠른정답']],'basicssen-1-1':[['베이직','1-1'],['스터디','플래너','빠른정답','빠른답']],'basicssen-1-2':[['베이직','1-2'],[]],'basicssen-2-1':[['베이직','2-1'],['스터디','플래너','빠른정답','빠른답']],
 'sumae-1-2':[['수매씽','1-2'],['워크북']],'sumae-wb-1-2':[['수매씽','워크북','1-2'],[]],
 'lssen-1-1':[['라이트쎈','1-1'],['교사용','스터디','플래너','빠른정답','빠른답']],
 'lssen-1-2':[['라이트쎈','1-2'],['교사용','스터디','플래너','빠른정답','빠른답']],
@@ -684,7 +685,7 @@ async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
-    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);if(sg[5]){const g=t.getContext('2d');g.fillStyle='#fff';for(const m of sg[5])g.fillRect(m[0]*W-x0,m[1]*H-y0,(m[2]-m[0])*W,(m[3]-m[1])*H)}clean(t,/^(ssenB-(2-2|3-[12])|rpm-(1-2|2-|3-))/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-|basicssen-1-1)/.test(tag)?228:196,/^(lssen-|rpm-|basicssen-1-1)/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^basicssen-1-1/.test(tag)?250:/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);if(sg[5]){const g=t.getContext('2d');g.fillStyle='#fff';for(const m of sg[5])g.fillRect(m[0]*W-x0,m[1]*H-y0,(m[2]-m[0])*W,(m[3]-m[1])*H)}clean(t,/^(ssenB-(2-2|3-[12])|rpm-(1-2|2-|3-))/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-|basicssen-(1-1|2-1))/.test(tag)?228:196,/^(lssen-|rpm-|basicssen-(1-1|2-1))/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^basicssen-(1-1|2-1)/.test(tag)?250:/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
   if(!parts.length)return null;
   const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
