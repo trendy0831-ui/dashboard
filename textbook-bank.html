@@ -682,7 +682,7 @@ async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
-    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);if(sg[5]){const g=t.getContext('2d');g.fillStyle='#fff';for(const m of sg[5])g.fillRect(m[0]*W-x0,m[1]*H-y0,(m[2]-m[0])*W,(m[3]-m[1])*H)}clean(t,/^(ssenB-(2-2|3-[12])|rpm-(1-2|2-|3-))/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-)/.test(tag)?228:196,/^(lssen-|rpm-(1-2|2-|3-))/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);if(sg[5]){const g=t.getContext('2d');g.fillStyle='#fff';for(const m of sg[5])g.fillRect(m[0]*W-x0,m[1]*H-y0,(m[2]-m[0])*W,(m[3]-m[1])*H)}clean(t,/^(ssenB-(2-2|3-[12])|rpm-(1-2|2-|3-))/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-)/.test(tag)?228:196,/^(lssen-|rpm-)/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
   if(!parts.length)return null;
   const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
