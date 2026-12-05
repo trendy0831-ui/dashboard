@@ -94,6 +94,7 @@ h3:first-child{margin-top:0}
 .bkt{display:inline-block;background:#F1F3F1;border-radius:12px;padding:4px 12px;font-size:var(--fs);color:#4A554F;white-space:nowrap}
 .tt{font-weight:700;font-size:calc(var(--fs) + 1px)}.tt+div{font-size:var(--fs);color:var(--teal);margin-top:3px}
 .chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rd{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:var(--fs);white-space:nowrap}.rd.cur{border-color:var(--teal);color:var(--teal);font-weight:700}.rd.ok{background:var(--teal);color:#fff;border-color:var(--teal)}.rd.wait{border-style:dashed;color:var(--sub)}.arr{color:#B0B8B3;font-size:var(--fs)}
+.sm.del{border-color:#9a3b3b;color:#9a3b3b}.sm.del:hover{background:#f7ecec}.delov{position:fixed;inset:0;z-index:200;background:rgba(20,30,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}.deld{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;border-top:6px solid var(--teal)}.deld h3{margin:0 0 8px;font-size:calc(var(--fs) + 4px);color:var(--teal)}.deld p{line-height:1.6;margin:0 0 12px}.delo{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}.delb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.delb .sm{height:42px;padding:0 20px}.delb .delgo{background:#9a3b3b;color:#fff;border-color:#9a3b3b}
 .lact{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}.lact .nx{border-color:var(--teal);color:var(--teal);font-weight:700}
 tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 #home{max-width:1080px;margin:0 auto;padding:18px 20px 40px}
@@ -1161,15 +1162,26 @@ function renderLib(){
     const ch=r.chain.map((c,k)=>{const s=scoreOf(c),cl=k===r.chain.length-1?(r.fin?'ok':'cur'):'';return `<span class="rd ${cl}">${c.round||k+1}차 ${s&&s.u===0?(s.o+'/'+c.keys.length):c.keys.length+'문제 · '+(s?'채점 중':'채점 전')}</span>`}).join('<span class="arr">▶</span>')
       +(need?`<span class="arr">▶</span><span class="rd wait">${(r.e.round||1)+1}차 ${r.sc.x}문제</span>`:'')+(r.fin?' <span style="color:var(--teal);font-weight:700;font-size:var(--fs);white-space:nowrap">✓ 완료</span>':'')+(r.moved?'<span class="arr">▶</span><span class="rd wait">남은 문제는 모음 학습지로</span>':'');
     return `<tr class="${r.fin?'done':''}"><td><span class="bkt">${b.title} ${b.sub}</span></td><td><div class="tt">${esc(htitle(r.e))}</div><div>${esc(r.st)} · ${r.e.keys.length}문제${r.e.tag&&r.e.tag!=='기본'?' · '+esc(r.e.tag):''}</div></td><td><div class="chain">${ch}</div></td><td style="color:var(--sub);white-space:nowrap">${r.e.date}</td>
-      <td><div class="lact">${arc?'<button class="sm" data-a="back">되돌리기</button>':`<button class="sm" data-a="open">다시 열기</button><button class="sm" data-a="g">채점</button>${need?'<button class="sm nx" data-a="next">오답의 오답 만들기</button>':''}<button class="sm" data-a="arc">보관</button>`}</div></td></tr>`.replace(/data-a="(\w+)"/g,`data-a="$1" data-st="${esc(r.st)}" data-i="${r.i}"`)}).join('');
+      <td><div class="lact">${arc?'<button class="sm" data-a="back">되돌리기</button><button class="sm del" data-a="del">삭제</button>':`<button class="sm" data-a="open">다시 열기</button><button class="sm" data-a="g">채점</button>${need?'<button class="sm nx" data-a="next">오답의 오답 만들기</button>':''}<button class="sm" data-a="arc">보관</button>`}</div></td></tr>`.replace(/data-a="(\w+)"/g,`data-a="$1" data-st="${esc(r.st)}" data-i="${r.i}"`)}).join('');
   $('#lbEmpty').style.display=vis.length?'none':'';$('#lbEmpty').textContent=arc&&!rows.length?'보관한 학습지가 없습니다.':rows.length?'조건에 맞는 학습지가 없습니다.':'아직 만든 오답 학습지가 없습니다. 「+ 오답 만들기」로 시작해 보세요.';
   $('#lbBody').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const st=b.dataset.st,i=+b.dataset.i,a=b.dataset.a;S.student=st;const e=stu().hist[i];
     if(a==='g')openGrade(i);
     else if(a==='open')await reopen(i);
     else if(a==='next'){S.gi=i;await nextRound()}
     else if(a==='arc'){archiveChain(stu().hist,e);save();renderLib();toast('보관했습니다. 채점 기록은 그대로 남아 있습니다')}
-    else if(a==='back'){restoreChain(stu().hist,e);save();renderLib();toast('목록으로 되돌렸습니다')}});
+    else if(a==='back'){restoreChain(stu().hist,e);save();renderLib();toast('목록으로 되돌렸습니다')}
+    else if(a==='del')askDelete(st,e)});
 }
+function askDelete(st,e){/* 보관함에서만: 시험용 기록을 완전히 지움(되돌릴 수 없음) */
+  const h=S.data.students[st].hist,chain=[];let cur=e,g=0;while(cur&&g++<30){chain.push(cur);const f=cur.from;cur=f?h.find(z=>z.id===f):null}
+  const b=bmeta(e.bookId)||{title:'',sub:''},ov=document.createElement('div');ov.className='delov';
+  ov.innerHTML=`<div class="deld"><h3>완전히 삭제할까요?</h3><p><b>${esc(htitle(e))} <span style="font-weight:400;color:var(--sub)">· ${esc(st)}</span></b></p><p>지운 기록은 되돌릴 수 없습니다. 채점 기록도 함께 사라집니다.</p>`
+    +(chain.length>1?`<label class="delo"><input type="radio" name="dm" value="one" checked> 이 학습지만 지우기</label><label class="delo"><input type="radio" name="dm" value="all"> 연결된 1차~${chain.length}차 모두 지우기</label>`:'')
+    +`<div class="delb"><button class="sm" id="delNo">취소</button><button class="sm delgo" id="delGo">삭제</button></div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();ov.onclick=ev=>{if(ev.target===ov)close()};ov.querySelector('#delNo').onclick=close;
+  ov.querySelector('#delGo').onclick=()=>{const all=(ov.querySelector('input[name=dm]:checked')||{}).value==='all',ids=new Set(all?chain.map(c=>c.id):[e.id]);
+    S.data.students[st].hist=h.filter(z=>!ids.has(z.id));save();close();renderLib();toast('삭제했습니다')}}
 async function reopen(i){const e=stu().hist[i];await openBook(e.bookId||S.bookId);S.student=Object.keys(S.data.students).find(n=>S.data.students[n].hist&&S.data.students[n].hist.includes(e))||S.student;renderStudents();
   S.sel=new Set(e.keys);S.manual=!isSorted(e.keys);persist();S._edit=e.id;S._next={from:e.from||null,round:e.round||1,title:htitle(e)};
   if(e.tag)dz().tag=e.tag;if(e.by!==undefined)dz().by=e.by;dz().rng=e.rng||(e.withAns?'qs':'q');renderList();goStep(2)}
