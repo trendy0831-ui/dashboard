@@ -356,7 +356,8 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B',sub:'중1-1',grade:'중1',file:'books/
 {id:'rpm-1-2',title:'개념원리 RPM',sub:'중1-2',grade:'중1',file:'books/rpm-1-2.json'},
 {id:'rpm-2-1',title:'개념원리 RPM',sub:'중2-1',grade:'중2',file:'books/rpm-2-1.json'},
 {id:'rpm-2-2',title:'개념원리 RPM',sub:'중2-2',grade:'중2',file:'books/rpm-2-2.json'},
-{id:'rpm-3-1',title:'개념원리 RPM',sub:'중3-1',grade:'중3',file:'books/rpm-3-1.json'}];
+{id:'rpm-3-1',title:'개념원리 RPM',sub:'중3-1',grade:'중3',file:'books/rpm-3-1.json'},
+{id:'rpm-3-2',title:'개념원리 RPM',sub:'중3-2',grade:'중3',file:'books/rpm-3-2.json'}];
 function secName(d,sid){const t=d&&d.sections[sid-1]&&d.sections[sid-1].tag;return t||sid+'구간'}
 function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+' '+n+'번'}
 const $=s=>document.querySelector(s);
@@ -386,6 +387,7 @@ const PAT={'ssenB-3-2':[['쎈B','3-2','(22개정)'],['베이직','교사용','�
 'rpm-1-2':[['RPM','1-2','(22개정)-'],['교사','빠른정답','빠른답']],
 'rpm-2-1':[['RPM','2-1'],['빠른정답','빠른답']],
 'rpm-3-1':[['RPM','3-1'],['빠른정답','빠른답']],
+'rpm-3-2':[['RPM','3-2'],['빠른정답','빠른답']],
 'rpm-2-2':[['RPM','2-2','본문'],['빠른정답','빠른답','해설','정답및풀이']],
 'gojaeng-1-2':[['고쟁이','1-2'],[]],'sumae-2-1':[['수매씽','2-1'],['워크북']],'gojaeng-2-1':[['고쟁이','2-1'],[]]};
 let DIRMAP={},DIRH=null,DIRPERM='none';
