@@ -1070,11 +1070,19 @@ async function layout(title,items,withWork,meta){
   const lbl=(g,it,x,y)=>{g.fillStyle=pc;g.font='800 40px '+FNT;const no=String(it.no).padStart(2,'0');g.fillText(no,x,y+38);const w=g.measureText(no).width;g.fillStyle='#8a958e';g.font='400 24px '+FNT;g.fillText(it.src,x+w+16,y+36)};
   const noImg=(g,x,y)=>{g.fillStyle='#5d6b64';g.font='400 28px '+FNT;g.fillText('(원본 위치를 찾지 못했습니다)',x,y+40)};
   if(split){
-    const rows=split/2,cellH=(FOOT-HDR)/rows;let cur=null;
-    items.forEach((it,i)=>{const pos=i%split;if(!pos){cur=newPage(title,meta);pages.push(cur);const g=cur.getContext('2d');g.strokeStyle='#d5dcd7';g.lineWidth=2;
-        g.beginPath();g.moveTo(PW/2,HDR);g.lineTo(PW/2,FOOT-10);for(let r=1;r<rows;r++){g.moveTo(M,HDR+r*cellH-GAP/2);g.lineTo(PW-M,HDR+r*cellH-GAP/2)}g.stroke()}
-      const g=cur.getContext('2d'),col=pos%2,row=Math.floor(pos/2),x=M+col*(COLW+GAP),y=HDR+row*cellH;lbl(g,it,x,y);
-      if(it.img){const maxH=Math.max(120,cellH-GAP-60-Math.min(300,cellH*.3)),sc=Math.min(1,COLW/it.img.width,maxH/it.img.height);g.drawImage(it.img,x,y+56,Math.round(it.img.width*sc),Math.round(it.img.height*sc))}else noImg(g,x,y+56)});
+    /* 원본 크기 고정: 모든 문제를 폭 기준 같은 배율로 두고, 칸 높이는 문제에 맞춰 가변(쪽당 최대 split문제) */
+    const rows=split/2,R=Math.min(300,((FOOT-HDR)/rows)*.3);let cur=null,col=0,k=0,y=HDR;
+    const np=()=>{cur=newPage(title,meta);pages.push(cur);const g=cur.getContext('2d');g.strokeStyle='#d5dcd7';g.lineWidth=2;g.beginPath();g.moveTo(PW/2,HDR);g.lineTo(PW/2,FOOT-10);g.stroke();col=0;k=0;y=HDR};
+    np();
+    for(const it of items){
+      let sc=1,h=60;
+      if(it.img){sc=Math.min(1,COLW/it.img.width);h=Math.round(it.img.height*sc);const mx=FOOT-HDR-56-R-10;if(h>mx){sc*=mx/h;h=Math.round(it.img.height*sc)}}
+      if(k>0&&(k>=rows||y+56+h+R>FOOT)){if(col===0){col=1;y=HDR;k=0}else np()}
+      const g=cur.getContext('2d'),x=M+col*(COLW+GAP);
+      if(k>0){g.strokeStyle='#d5dcd7';g.lineWidth=2;g.beginPath();g.moveTo(x,y-GAP/2);g.lineTo(x+COLW,y-GAP/2);g.stroke()}
+      lbl(g,it,x,y);
+      if(it.img)g.drawImage(it.img,x,y+56,Math.round(it.img.width*sc),h);else noImg(g,x,y+56);
+      y+=56+h+R+GAP;k++}
     if(!pages.length)pages.push(newPage(title,meta));
   }else{
     let cur=newPage(title,meta),col=0,y=HDR;
