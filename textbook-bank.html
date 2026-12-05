@@ -94,7 +94,7 @@ h3:first-child{margin-top:0}
 .bkt{display:inline-block;background:#F1F3F1;border-radius:12px;padding:4px 12px;font-size:var(--fs);color:#4A554F;white-space:nowrap}
 .tt{font-weight:700;font-size:calc(var(--fs) + 1px)}.tt+div{font-size:var(--fs);color:var(--teal);margin-top:3px}
 .chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rd{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:var(--fs);white-space:nowrap}.rd.cur{border-color:var(--teal);color:var(--teal);font-weight:700}.rd.ok{background:var(--teal);color:#fff;border-color:var(--teal)}.rd.wait{border-style:dashed;color:var(--sub)}.arr{color:#B0B8B3;font-size:var(--fs)}
-.sm.del{border-color:#9a3b3b;color:#9a3b3b}.sm.del:hover{background:#f7ecec}.delov{position:fixed;inset:0;z-index:200;background:rgba(20,30,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}.deld{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;border-top:6px solid var(--teal)}.deld h3{margin:0 0 8px;font-size:calc(var(--fs) + 4px);color:var(--teal)}.deld p{line-height:1.6;margin:0 0 12px}.delo{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}.delb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.delb .sm{height:42px;padding:0 20px}.delb .delgo{background:#9a3b3b;color:#fff;border-color:#9a3b3b}
+.sm.del{border-color:#9a3b3b;color:#9a3b3b}.sm.del:hover{background:#f7ecec}.delov{position:fixed;inset:0;z-index:200;background:rgba(20,30,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}.deld{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;border-top:6px solid var(--teal)}.deld h3{margin:0 0 8px;font-size:calc(var(--fs) + 4px);color:var(--teal)}.deld p{line-height:1.6;margin:0 0 12px}.delo{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}.delb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.delb .sm{height:42px;padding:0 20px}.svo{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:var(--fs);color:var(--ink);cursor:pointer}.svo small{display:block;font-size:var(--fs)}.svo.main{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}.svo.main small{font-weight:400}.svo:disabled{background:#F4F6F5;color:#8B9791;cursor:default}.svo.mid{text-align:center}.delb .delgo{background:#9a3b3b;color:#fff;border-color:#9a3b3b}
 .lact{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}.lact .nx{border-color:var(--teal);color:var(--teal);font-weight:700}
 tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 #home{max-width:1080px;margin:0 auto;padding:18px 20px 40px}
@@ -1137,6 +1137,27 @@ async function layout(title,items,withWork,meta){
   return pages;
 }
 /* 저장 · 인쇄 · PDF */
+/* 번호가 바뀐 채 저장하면 옛 학습지를 덮어쓰지 않도록 먼저 물어봄 */
+function askSaveTarget(){
+  const h=S.student&&stu().hist,e=h&&S._edit&&h.find(z=>z.id===S._edit);
+  if(!e)return Promise.resolve(true);
+  const keys=sortKeys(),old=new Set(e.keys);
+  if(keys.length===e.keys.length&&keys.every(k=>old.has(k)))return Promise.resolve(true);
+  const graded=e.res&&Object.keys(e.res).length>0,child=h.some(z=>z.from===e.id),locked=graded||child;
+  const why=graded?'채점한 학습지라 고칠 수 없어요':child?'다음 차수가 있어 고칠 수 없어요':`${e.keys.length}문제가 지금 고른 ${keys.length}문제로 바뀌어요`;
+  return new Promise(done=>{
+    const ov=document.createElement('div');ov.className='delov';
+    ov.innerHTML=`<div class="deld" role="dialog" aria-modal="true"><h3>번호가 바뀌었어요. 어떻게 저장할까요?</h3><p>기존: <b>${esc(htitle(e))}</b> (${e.keys.length}문제)</p>
+      <button class="svo main" data-v="new">새 학습지로 저장 (추천)<small>기존 학습지와 채점 기록은 그대로 남아요</small></button>
+      <button class="svo" data-v="fix"${locked?' disabled':''}>기존 학습지 고치기<small>${why}</small></button>
+      <button class="svo mid" data-v="no">취소</button></div>`;
+    document.body.appendChild(ov);
+    const end=v=>{ov.remove();window.removeEventListener('keydown',esc_);
+      if(v==='new'){const t=($('#wTitle').value||'').trim(),auto=!t||t===htitle(e);S._edit=null;S._next=null;if(auto)$('#wTitle').value=defTitle();schedPV()}
+      done(v!=='no')};
+    const esc_=ev=>{if(ev.key==='Escape')end('no')};window.addEventListener('keydown',esc_);
+    ov.onclick=ev=>{if(ev.target===ov)end('no')};ov.querySelectorAll('.svo').forEach(b=>b.onclick=()=>end(b.dataset.v));
+    ov.querySelector('.svo.main').focus()})}
 function saveHist(meta){
   if(!S.student){toast('1단계에서 학생을 먼저 골라 주세요');return null}
   const h=stu().hist=stu().hist||[],d=dz(),keys=sortKeys();
@@ -1146,8 +1167,9 @@ function saveHist(meta){
   if(e){Object.assign(e,rec);if(e.res){for(const k in e.res)if(!keys.includes(k))delete e.res[k]}}else{e=Object.assign({id:Date.now()},rec);h.push(e);S._edit=e.id}
   save();return e}
 async function runMake(mode){
-  if(_making){toast('이미 만드는 중입니다');return}_making=true;const t0=Date.now();
+  if(_making){toast('이미 만드는 중입니다');return}_making=true;
   try{
+    if(!await askSaveTarget())return;const t0=Date.now();
     prog('학습지를 만드는 중입니다','준비 중…',2);await tick();
     const{pages,meta}=await buildPages(async(i,n)=>{prog('문제 그림을 준비하는 중입니다',`${i+1} / ${n}`,5+70*i/n);await tick()});
     const urls=[];for(let i=0;i<pages.length;i++){prog('쪽을 정리하는 중입니다',`${i+1} / ${pages.length} 쪽`,78+18*i/pages.length);await tick();urls.push(pages[i].toDataURL('image/jpeg',0.88))}
@@ -1243,7 +1265,7 @@ document.querySelectorAll('.tb2').forEach(b=>b.onclick=()=>{document.querySelect
 $('#ordSel').onchange=e=>{const v=e.target.value;e.target.value='';if(v==='book')setManual(false);else if(v==='manual'){setManual(true);toast('왼쪽 표의 ▲▼로 순서를 바꿔 주세요')}};
 $('#cardSel').onchange=()=>renderCards();
 ['#wTitle','#wBy','#wSub'].forEach(id=>$(id).oninput=()=>{if(id==='#wBy'){dz().by=$('#wBy').value;save()}schedPV()});
-$('#saveOnly').onclick=()=>{const e=saveHist(metaNow());if(e)toast('「내 오답 학습지」에 저장했습니다')};
+$('#saveOnly').onclick=async()=>{if(document.querySelector('.delov')||!await askSaveTarget())return;const e=saveHist(metaNow());if(e)toast('「내 오답 학습지」에 저장했습니다')};
 const ZS=[60,80,100,125,150,175,200,250,300];let ZP=100,ZB=100;
 function setZ(z){ZP=Math.max(60,Math.min(300,z));$('#pvw').style.setProperty('--z',ZP);$('#pvw').classList.toggle('zoomed',ZP>100);$('#zLab').textContent=ZP+'%';dz().zoom=ZP;save()}
 function stepZ(cur,d){const i=ZS.findIndex(v=>v>=cur);return d>0?(ZS.find(v=>v>cur)||300):([...ZS].reverse().find(v=>v<cur)||60)}
