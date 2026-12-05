@@ -349,7 +349,8 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B',sub:'중1-1',grade:'중1',file:'books/
 {id:'lssen-2-1',title:'라이트쎈',sub:'중2-1',grade:'중2',file:'books/lssen-2-1.json'},
 {id:'lssen-2-2',title:'라이트쎈',sub:'중2-2',grade:'중2',file:'books/lssen-2-2.json'},
 {id:'lssen-3-1',title:'라이트쎈',sub:'중3-1',grade:'중3',file:'books/lssen-3-1.json'},
-{id:'rpm-1-1',title:'개념원리 RPM',sub:'중1-1',grade:'중1',file:'books/rpm-1-1.json'}];
+{id:'rpm-1-1',title:'개념원리 RPM',sub:'중1-1',grade:'중1',file:'books/rpm-1-1.json'},
+{id:'rpm-1-2',title:'개념원리 RPM',sub:'중1-2',grade:'중1',file:'books/rpm-1-2.json'}];
 function secName(d,sid){const t=d&&d.sections[sid-1]&&d.sections[sid-1].tag;return t||sid+'구간'}
 function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+' '+n+'번'}
 const $=s=>document.querySelector(s);
@@ -376,6 +377,7 @@ const PAT={'ssenB-3-2':[['쎈B','3-2','(22개정)'],['베이직','교사용','�
 'lssen-2-2':[['라이트쎈','2-2'],['교사용','스터디','플래너','빠른정답','빠른답']],
 'lssen-3-1':[['라이트쎈','3-1'],['교사용','스터디','플래너','빠른정답','빠른답']],
 'rpm-1-1':[['RPM','1-1'],['빠른정답','빠른답']],
+'rpm-1-2':[['RPM','1-2','(22개정)-'],['교사','빠른정답','빠른답']],
 'gojaeng-1-2':[['고쟁이','1-2'],[]],'sumae-2-1':[['수매씽','2-1'],['워크북']],'gojaeng-2-1':[['고쟁이','2-1'],[]]};
 let DIRMAP={},DIRH=null,DIRPERM='none';
 function kindOf(n){return /해설|정답/.test(n)?'s':'q'}
@@ -475,7 +477,7 @@ function renderPN(){
 }
 async function setDoc(k,blob,store=true){
   const url=URL.createObjectURL(blob);
-  try{S.docs[k]=await pdfjsLib.getDocument({url}).promise;S.docs[k]._blob=blob}catch(e){toast('PDF를 열 수 없습니다');return}
+  try{S.docs[k]=await pdfjsLib.getDocument({url,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;S.docs[k]._blob=blob}catch(e){toast('PDF를 열 수 없습니다');return}
   if(store)await idbSet(S.bookId+':'+k,blob);
   cache.clear();chips();
 }
@@ -680,7 +682,7 @@ async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
-    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);clean(t,/^ssenB-(2-2|3-[12])/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-)/.test(tag)?228:196,/^lssen-/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);if(sg[5]){const g=t.getContext('2d');g.fillStyle='#fff';for(const m of sg[5])g.fillRect(m[0]*W-x0,m[1]*H-y0,(m[2]-m[0])*W,(m[3]-m[1])*H)}clean(t,/^(ssenB-(2-2|3-[12])|rpm-(1-2|2-|3-))/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-)/.test(tag)?228:196,/^(lssen-|rpm-(1-2|2-|3-))/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
   if(!parts.length)return null;
   const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
@@ -740,7 +742,7 @@ async function docFor(bid,kind){
   const k=bid+':'+kind;if(DOCS[k]!==undefined)return DOCS[k];
   if(bid===S.bookId&&S.docs[kind])return S.docs[kind];
   const blob=await idbGet(k);if(!blob)return DOCS[k]=null;
-  try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob)}).promise;DOCS[k]._blob=blob}catch(e){DOCS[k]=null}return DOCS[k]}
+  try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;DOCS[k]._blob=blob}catch(e){DOCS[k]=null}return DOCS[k]}
 S.sim={on:false,cnt:2,books:null,skip:{},have:{}};
 async function simHave(){for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=!!(await idbGet(b.id+':q'))}
 function hasUnits(id){return !!(UST[id]||USEC[id])}
