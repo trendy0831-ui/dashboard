@@ -694,11 +694,35 @@ async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
     const x0=Math.round(sg[1]*W),y0=Math.round(sg[2]*H),w=Math.round((sg[3]-sg[1])*W),h=Math.round((sg[4]-sg[2])*H);if(w<10||h<10)continue;
-    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);if(sg[5]){const g=t.getContext('2d');g.fillStyle='#fff';for(const m of sg[5])g.fillRect(m[0]*W-x0,m[1]*H-y0,(m[2]-m[0])*W,(m[3]-m[1])*H)}clean(t,/^(ssenB-(2-2|3-[12])|rpm-(1-2|2-|3-))/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-|basicssen-(1-1|2-1|3-1))/.test(tag)?228:196,/^(lssen-|rpm-|basicssen-(1-1|2-1|3-1))/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^basicssen-(1-1|2-1|3-1)/.test(tag)?250:/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
+    const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);if(sg[5]){const g=t.getContext('2d');g.fillStyle='#fff';for(const m of sg[5])g.fillRect(m[0]*W-x0,m[1]*H-y0,(m[2]-m[0])*W,(m[3]-m[1])*H)}if(!window.NOFOOT){if(sg[4]>0.94)footCut(t,H,y0);edgeCut(t)}clean(t,/^(ssenB-(2-2|3-[12])|rpm-(1-2|2-|3-))/.test(tag)?240:/^(ssenB-(1-[12]|2-1)|lssen-|basicssen-(1-1|2-1|3-1))/.test(tag)?228:196,/^(lssen-|rpm-|basicssen-(1-1|2-1|3-1))/.test(tag)?true:/^ssenB-/.test(tag)?'narrow':false);parts.push(trim(t,/^basicssen-(1-1|2-1|3-1)/.test(tag)?250:/^(ssenB-(2-2|3-[12])|lssen-)/.test(tag)?236:215))}
   if(!parts.length)return null;
   const w=Math.max(...parts.map(p=>p.width)),h=parts.reduce((s,p)=>s+p.height,0)+10*(parts.length-1);
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);
   let y=0;for(const p of parts){g.drawImage(p,0,y);y+=p.height+10}return o;
+}
+function sat(d,i){return Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])}
+function edgeCut(t){/* 오른쪽 가장자리에 옆 칸의 색깔 탭 조각(예: 주황 '8')이 좁게 떨어져 있으면 지움 */
+  const g=t.getContext('2d'),W=t.width,H=t.height,d=g.getImageData(0,0,W,H).data,x1=W-1,from=Math.round(W*0.94);
+  let c0=-1;for(let x=x1;x>=from;x--){let col=false;for(let y=0;y<H;y+=2){const i=(y*W+x)*4;if(sat(d,i)>70){col=true;break}}if(col)c0=x;else if(c0>=0)break}
+  if(c0<0)return;
+  let gap=0,x=c0-1;while(x>=0){let ink=false;for(let y=0;y<H;y+=2){const i=(y*W+x)*4;if(d[i]<215||sat(d,i)>60){ink=true;break}}if(ink)break;gap++;x--}
+  if(gap>=Math.round(W*0.03)&&x>=0){g.fillStyle='#fff';g.fillRect(c0-3,0,W-c0+3,H)}
+}
+function footCut(t,pageH,y0){/* 쪽 맨 아래 꼬리말('028 I. 기본 도형')·'개념ON 유형ON' 띠가 문제에 딸려 오면 지움 */
+  const g=t.getContext('2d'),W=t.width,H=t.height,d=g.getImageData(0,0,W,H).data;
+  const ink=y=>{for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(d[i]<200&&d[i+1]<200&&d[i+2]<200||sat(d,i)>60)return true}return false};
+  const row=[];for(let y=0;y<H;y++)row.push(ink(y));
+  const gapF=Math.round(pageH*0.012);
+  for(let rep=0;rep<3;rep++){
+    let b=H-1;while(b>=0&&!row[b])b--;if(b<0)return;
+    let s=b,gap=0;for(let y=b;y>=0;y--){if(row[y]){s=y;gap=0}else{gap++;if(gap>gapF)break}}
+    let a=s-1;while(a>=0&&!row[a])a--;if(a<0)return;
+    const gp=s-a,bh=b-s,py=(y0+s)/pageH;
+    let xs=W,xe=0,colored=0,tot=0;for(let y=s;y<=b;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(d[i]<200||sat(d,i)>60){tot++;if(sat(d,i)>40)colored++;if(x<xs)xs=x;if(x>xe)xe=x}}
+    const foot=gp>=Math.round(pageH*0.02)&&bh<=Math.round(pageH*0.035)&&py>0.93;
+    const bar=gp>=Math.round(pageH*0.008)&&bh<=Math.round(pageH*0.04)&&py>0.85&&(xe-xs)>W*0.6&&tot&&colored/tot>0.3;
+    if(foot||bar){g.fillStyle='#fff';g.fillRect(0,a+1,W,H-a-1);for(let y=a+1;y<H;y++)row[y]=false}else return;
+  }
 }
 function clean(c,th=196,keepEdge=false){/* 뒷면 비침·옅은 얼룩을 흰색으로 (th가 높을수록 옅은 색을 살림) */const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height),d=im.data;
   for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mn>th&&mx-mn<28){d[i]=d[i+1]=d[i+2]=255}}
