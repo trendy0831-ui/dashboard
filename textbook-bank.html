@@ -65,7 +65,7 @@ h3:first-child{margin-top:0}
 .seg2{display:flex;gap:6px}.seg2 button,.sbk{flex:1;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff}.seg2 button.on,.sbk.on{background:var(--tealbg);border-color:#9CC4B6;font-weight:700;color:var(--teal)}.sbk{flex:none;padding:0 12px}.sbk.off{color:#aaa;border-style:dashed}
 .tb2{flex:1;height:48px;border:0;border-radius:0;background:#fff;color:var(--sub);font-size:var(--fs);border-bottom:3px solid transparent}.tb2.on{color:var(--ink);font-weight:700;border-color:var(--teal)}
 .stat{display:flex;gap:20px;border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px}.stat .big{font-size:30px;font-weight:800}
-.bars{flex:1;display:flex;align-items:flex-end;gap:10px;height:130px;border-left:1px solid var(--line);padding-left:16px;overflow-x:auto}.bars div{flex:1;min-width:60px;text-align:center;font-size:var(--fs);color:var(--sub)}.bars s{display:block;background:#8DB8A9;border-radius:3px 3px 0 0;margin:3px auto;width:28px;text-decoration:none}
+.bars{flex:1;display:flex;align-items:flex-end;gap:10px;min-height:150px;border-left:1px solid var(--line);padding:6px 0 0 16px;overflow-x:auto}.bars div{flex:1;min-width:72px;text-align:center;font-size:var(--fs);color:var(--sub)}.bars s{display:block;background:#8DB8A9;border-radius:3px 3px 0 0;margin:3px auto;width:28px;text-decoration:none}
 .t2{width:calc(100% - 32px);margin:0 16px 16px;border-collapse:collapse}.t2 th{background:#F5F7F5;font-weight:600;color:var(--sub);font-size:var(--fs);padding:9px;text-align:left}.t2 td{padding:10px 9px;border-bottom:1px solid #EEF1EF;font-size:var(--fs)}
 .ar{border:0;background:none;color:#8C968F;font-size:var(--fs);padding:2px 6px}.ar:hover{color:var(--teal)}.ar:disabled{opacity:.3}
 .dark{background:#46716A;border:0}.dark .vb{border-color:rgba(255,255,255,.18);color:#fff}.dark .vb select{height:34px;border-radius:7px;border:0;padding:0 8px}
@@ -1248,6 +1248,15 @@ function wrongBases(e){const r=e.res||{},out=new Set();
   e.keys.forEach(k=>{const sims=((e.sim||[]).find(x=>x.wk===k)||{p:[]}).p;
     if((!e.simOnly&&r[k]==='x')||sims.some(p=>r['~'+p.bid+'|'+p.key]==='x'))out.add(k)});
   return e.keys.filter(k=>out.has(k))}
+function askHasNext(e,c){return new Promise(done=>{
+  const ov=document.createElement('div');ov.className='delov';
+  ov.innerHTML=`<div class="deld" role="dialog" aria-modal="true"><h3>이 학습지는 ${(c.round||2)}차가 이미 있어요</h3><p><b>${esc(htitle(e))}</b>에서 만든 <b>${c.round||2}차</b>가 있습니다. 또 만들면 목록이 두 갈래로 나뉘어요.</p>
+    <button class="svo main" data-v="open">만든 ${c.round||2}차 열기 (추천)<small>이어서 채점하거나 다시 인쇄해요</small></button>
+    <button class="svo" data-v="new">${c.round||2}차를 하나 더 만들기<small>이 1차에서 갈라지는 새 ${c.round||2}차가 생겨요</small></button>
+    <button class="svo mid" data-v="no">취소</button></div>`;
+  document.body.appendChild(ov);
+  const end=v=>{ov.remove();window.removeEventListener('keydown',kd);done(v==='no'?null:v)},kd=ev=>{if(ev.key==='Escape')end('no')};
+  window.addEventListener('keydown',kd);ov.onclick=ev=>{if(ev.target===ov)end('no')};ov.querySelectorAll('.svo').forEach(b=>b.onclick=()=>end(b.dataset.v));ov.querySelector('.svo.main').focus()})}
 function askNextMode(n){return new Promise(done=>{
   const ov=document.createElement('div');ov.className='delov';
   ov.innerHTML=`<div class="deld" role="dialog" aria-modal="true"><h3>2차를 어떻게 만들까요?</h3><p>다시 풀 원래 문제 <b>${n}</b>개 기준</p>
@@ -1262,6 +1271,8 @@ async function nextRound(){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;const st=S.student;
   const wrong=wrongBases(e);
   if(!wrong.length){toast('틀림으로 표시한 문제가 없습니다');return}
+  const kid=h.find(z=>z.from&&z.from===e.id&&!z.archived);
+  if(kid){const r=await askHasNext(e,kid);if(!r)return;if(r==='open'){openGrade(h.indexOf(kid));return}}
   const mode=await askNextMode(wrong.length);if(!mode)return;
   $('#gm').style.display='none';
   await openBook(e.bookId||S.bookId);S.student=st;renderStudents();
