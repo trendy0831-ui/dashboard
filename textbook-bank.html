@@ -1015,7 +1015,10 @@ const COLS=['#222222','#3B7FC4','#C98A2E','#C9662B','#B94A6E','#3A4AA8','#4E8F55
 const TAGS=['기본','연습문제','숙제','복습','단원 TEST','주간 TEST','내신대비','기출 유사','유형별 학습','오답','모의고사'];
 function dz(){const D={color:'#35493D',head:'s',split:'0',ws:'280',rng:'qs',tag:'오답',by:'',tags:[]},d=S.data.design=S.data.design||{};for(const k in D)if(d[k]===undefined)d[k]=D[k];return d}
 function curTitle(){return ($('#wTitle').value||'').trim()||defTitle()}
-function defTitle(){const b=bmeta(S.bookId);let t=(b?b.title+' '+b.sub:'교재')+' 오답';if(S._next&&S._next.round>1)t+=' '+S._next.round+'차';return t+(S.student?' · '+S.student:'')}
+function defTitle(){const b=bmeta(S.bookId);let t=(b?b.title+' '+b.sub:'교재')+' 오답';if(S._next&&S._next.round>1)t+=' '+S._next.round+'차';t+=(S.student?' · '+S.student:'');
+  const names=new Set(((S.student&&S.data.students[S.student]&&S.data.students[S.student].hist)||[]).filter(z=>!z.archived).map(htitle));
+  if(!names.has(t))return t;const CN='②③④⑤⑥⑦⑧⑨⑩';for(let i=0;i<CN.length;i++){const u=t+' '+CN[i];if(!names.has(u))return u}
+  for(let i=11;;i++){const u=t+' ('+i+')';if(!names.has(u))return u}}
 function syncTitle(){}
 function pills(id,val,on){const el=$(id);el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===val);b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));on(b.dataset.v)}})}
 function initForm(){
