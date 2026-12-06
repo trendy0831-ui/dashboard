@@ -96,6 +96,10 @@ h3:first-child{margin-top:0}
 .chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rd{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:var(--fs);white-space:nowrap}.rd.cur{border-color:var(--teal);color:var(--teal);font-weight:700}.rd.ok{background:var(--teal);color:#fff;border-color:var(--teal)}.rd.wait{border-style:dashed;color:var(--sub)}.arr{color:#B0B8B3;font-size:var(--fs)}
 .sm.del{border-color:#9a3b3b;color:#9a3b3b}.sm.del:hover{background:#f7ecec}.delov{position:fixed;inset:0;z-index:200;background:rgba(20,30,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}.deld{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;border-top:6px solid var(--teal)}.deld h3{margin:0 0 8px;font-size:calc(var(--fs) + 4px);color:var(--teal)}.deld p{line-height:1.6;margin:0 0 12px}.delo{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}.delb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.delb .sm{height:42px;padding:0 20px}.svo{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:var(--fs);color:var(--ink);cursor:pointer}.svo small{display:block;font-size:var(--fs)}.svo.main{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}.svo.main small{font-weight:400}.svo:disabled{background:#F4F6F5;color:#8B9791;cursor:default}.gr.simr{background:#F7FAF8;padding-left:30px;border-left:6px solid var(--teal)}.gr.base{background:#fff;font-size:var(--fs);color:var(--sub)}.stag{display:inline-block;background:var(--tealbg);color:var(--teal2);border-radius:8px;padding:0 8px;margin-right:6px}.svo.mid{text-align:center}.delb .delgo{background:#9a3b3b;color:#fff;border-color:#9a3b3b}
 .lact{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}.lact .nx{border-color:var(--teal);color:var(--teal);font-weight:700}
+.ltb{table-layout:fixed}.stuc{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--tealbg);color:var(--teal2);border-radius:20px;padding:3px 12px;font-weight:700}
+.ltb .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ltb .tt+div{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lact{flex-wrap:nowrap!important;align-items:center}.lmore{width:42px;padding:0!important;font-weight:700}
+.lmenu{display:none;position:fixed;z-index:150;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(30,50,40,.18);padding:6px;min-width:180px}.lmenu.on{display:block}.lmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;font-size:var(--fs);color:var(--ink);border-radius:8px;cursor:pointer}.lmenu button:hover{background:var(--tealbg)}
 tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 #home{max-width:1080px;margin:0 auto;padding:18px 20px 40px}
 #work #pnWrap{flex:1;min-height:0;border:0;border-radius:0}#work #pgList{max-height:none;flex:1}#work #pgCol{min-height:0}#work #numCol{overflow:auto}#pvWrap{overflow:auto;flex:1}
@@ -178,10 +182,10 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
    <select id="lbStu" class="sel"></select>
    <select id="lbDone" class="sel"><option value="1" selected>전체 보기</option><option value="0">진행 중만 보기</option></select>
    <input id="lbQ" class="sel" placeholder="학습지 이름 · 교재로 찾기" style="flex:1;min-width:200px">
-   <button id="lbRemain" class="pri">남은 오답 한 번에 모으기</button><button id="lbArc">보관함 보기</button>
-   <button class="sm" id="libPaste">선택 목록 붙여넣기</button></div>
+   <button id="lbRemain" class="pri">남은 오답 한 번에 모으기</button>
+   <span style="position:relative"><button class="sm lmore" id="lbMore" aria-label="더보기">⋯</button><div class="lmenu" id="lbMenu"><button id="lbArc">보관함 보기</button><button id="libPaste">선택 목록 붙여넣기</button></div></span></div>
   <div class="goal"><span id="lbSum"></span><span style="margin-left:auto">목표: 틀린 문제가 <b style="font-size:var(--fs)">0개</b>가 될 때까지 오답의 오답을 반복</span></div>
-  <div class="scr"><table class="ltb"><thead><tr><th>교재</th><th>학습지명 · 학생</th><th>차수 진행</th><th>만든 날</th><th></th></tr></thead><tbody id="lbBody"></tbody></table>
+  <div class="scr"><table class="ltb"><colgroup><col style="width:84px"><col style="width:30%"><col><col style="width:290px"></colgroup><thead><tr><th>학생</th><th>학습지명</th><th>차수 진행</th><th></th></tr></thead><tbody id="lbBody"></tbody></table>
   <div id="lbEmpty" class="hint" style="padding:40px;text-align:center;display:none"></div></div>
   <div class="ft"><span class="hint">학습지를 고르고 「채점」 → 틀린 문제가 있으면 「오답의 오답 만들기」</span><span style="flex:1"></span><button class="bp" id="libMake">+ 오답 만들기</button></div>
  </div>
@@ -1222,10 +1226,14 @@ function renderLib(){
   $('#lbBody').innerHTML=vis.map(r=>{const b=bmeta(r.e.bookId)||{title:'',sub:''},need=!arc&&r.graded&&!r.fin&&!r.moved;
     const ch=r.chain.map((c,k)=>{const s=scoreOf(c),cl=k===r.chain.length-1?(r.fin?'ok':'cur'):'';return `<span class="rd ${cl}">${c.round||k+1}차 ${s&&s.u===0?(s.o+'/'+(s.o+s.x)):gKeys(c).length+'문제 · '+(s?'채점 중':'채점 전')}</span>`}).join('<span class="arr">▶</span>')
       +(need?`<span class="arr">▶</span><span class="rd wait">${(r.e.round||1)+1}차 ${r.sc.x}문제</span>`:'')+(r.fin?' <span style="color:var(--teal);font-weight:700;font-size:var(--fs);white-space:nowrap">✓ 완료</span>':'')+(r.moved?'<span class="arr">▶</span><span class="rd wait">남은 문제는 모음 학습지로</span>':'');
-    return `<tr class="${r.fin?'done':''}"><td><span class="bkt">${b.title} ${b.sub}</span></td><td><div class="tt">${esc(htitle(r.e))}</div><div>${esc(r.st)} · ${r.e.keys.length}문제${r.e.tag&&r.e.tag!=='기본'?' · '+esc(r.e.tag):''}</div></td><td><div class="chain">${ch}</div></td><td style="color:var(--sub);white-space:nowrap">${r.e.date}</td>
-      <td><div class="lact">${arc?'<button class="sm" data-a="back">되돌리기</button><button class="sm del" data-a="del">삭제</button>':`<button class="sm" data-a="open">다시 열기</button><button class="sm" data-a="g">채점</button>${need?'<button class="sm nx" data-a="next">오답의 오답 만들기</button>':''}<button class="sm" data-a="arc">보관</button>`}</div></td></tr>`.replace(/data-a="(\w+)"/g,`data-a="$1" data-st="${esc(r.st)}" data-i="${r.i}"`)}).join('');
+    const nm=htitle(r.e).replace(new RegExp('\\s*·\\s*'+r.st.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s*(?:[②-⑩]|\\(\\d+\\))?$)'),'');
+    const mi=(a,t)=>`<button data-a="${a}">${t}</button>`;
+    const prim=arc?`<button class="sm" data-a="back">되돌리기</button><button class="sm del" data-a="del">삭제</button>`:need?`<button class="sm nx" data-a="next">오답의 오답 만들기</button>`:(r.fin||r.moved||r.graded)?`<button class="sm" data-a="open">열기</button>`:`<button class="sm nx" data-a="g">채점</button>`;
+    const menu=arc?'':`<span style="position:relative"><button class="sm lmore" data-a="more" aria-label="더보기">⋯</button><div class="lmenu">${need||r.fin||r.moved||r.graded?mi('g','채점'):''}${mi('open','다시 열기')}${mi('arc','보관')}</div></span>`;
+    return `<tr class="${r.fin?'done':''}"><td><span class="stuc">${esc(r.st)}</span></td><td><div class="tt" title="${esc(nm)}">${esc(nm)}</div><div>${b.title} ${b.sub} · ${r.e.date.slice(5).replace('-','/')} · ${r.e.keys.length}문제${r.e.tag&&r.e.tag!=='기본'?' · '+esc(r.e.tag):''}</div></td><td><div class="chain">${ch}</div></td>
+      <td><div class="lact">${prim}${menu}</div></td></tr>`.replace(/data-a="(\w+)"/g,`data-a="$1" data-st="${esc(r.st)}" data-i="${r.i}"`)}).join('');
   $('#lbEmpty').style.display=vis.length?'none':'';$('#lbEmpty').textContent=arc&&!rows.length?'보관한 학습지가 없습니다.':rows.length?'조건에 맞는 학습지가 없습니다.':'아직 만든 오답 학습지가 없습니다. 「+ 오답 만들기」로 시작해 보세요.';
-  $('#lbBody').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const st=b.dataset.st,i=+b.dataset.i,a=b.dataset.a;S.student=st;const e=stu().hist[i];
+  $('#lbBody').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const st=b.dataset.st,i=+b.dataset.i,a=b.dataset.a;if(a==='more'){toggleMenu(b.nextElementSibling,b);return}closeMenus();S.student=st;const e=stu().hist[i];
     if(a==='g')openGrade(i);
     else if(a==='open')await reopen(i);
     else if(a==='next'){S.gi=i;await nextRound()}
@@ -1329,6 +1337,12 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')$('#pvBig').style.disp
 $('#pdfOnly').onclick=()=>runMake('pdf');$('#mkPrint').onclick=()=>runMake('print');
 $('#navLib').onclick=goLib;$('#brand').onclick=goLib;$('#navHome').onclick=goLib;$('#brand').title='첫 화면으로';$('#navMake').onclick=()=>{if(S.book&&S.step)goStep(S.step===1||!S.sel.size?1:S.step);else newMake()};
 $('#libMake').onclick=newMake;$('#gAllO').onclick=()=>markAll('o');$('#gAllX').onclick=()=>markAll('x');$('#gAllN').onclick=()=>markAll(null);
+function closeMenus(){document.querySelectorAll('.lmenu.on').forEach(m=>m.classList.remove('on'))}
+function toggleMenu(m,btn){const was=m.classList.contains('on');closeMenus();if(was)return;const r=btn.getBoundingClientRect();m.classList.add('on');
+  const h=m.offsetHeight,w=m.offsetWidth;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-6-h):r.bottom+6)+'px'}
+document.addEventListener('click',ev=>{if(!ev.target.closest('.lmore'))closeMenus()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeMenus()});
+$('#lbMore').onclick=()=>toggleMenu($('#lbMenu'),$('#lbMore'));
 $('#lbRemain').onclick=openRemain;$('#lbArc').onclick=()=>{S.arcView=!S.arcView;renderLib()};
 $('#rmClose').onclick=()=>$('#rm').style.display='none';$('#rmStu').onchange=remainBooks;$('#rmBook').onchange=remainInfo;$('#rmGo').onclick=makeRemain;$('#libPaste').onclick=selPaste;
 ['#lbStu','#lbDone'].forEach(id=>$(id).onchange=renderLib);$('#lbQ').oninput=renderLib;
