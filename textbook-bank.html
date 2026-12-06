@@ -94,7 +94,7 @@ h3:first-child{margin-top:0}
 .bkt{display:inline-block;background:#F1F3F1;border-radius:12px;padding:4px 12px;font-size:var(--fs);color:#4A554F;white-space:nowrap}
 .tt{font-weight:700;font-size:calc(var(--fs) + 1px)}.tt+div{font-size:var(--fs);color:var(--teal);margin-top:3px}
 .chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.rd{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:var(--fs);white-space:nowrap}.rd.cur{border-color:var(--teal);color:var(--teal);font-weight:700}.rd.ok{background:var(--teal);color:#fff;border-color:var(--teal)}.rd.wait{border-style:dashed;color:var(--sub)}.arr{color:#B0B8B3;font-size:var(--fs)}
-.sm.del{border-color:#9a3b3b;color:#9a3b3b}.sm.del:hover{background:#f7ecec}.delov{position:fixed;inset:0;z-index:200;background:rgba(20,30,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}.deld{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;border-top:6px solid var(--teal)}.deld h3{margin:0 0 8px;font-size:calc(var(--fs) + 4px);color:var(--teal)}.deld p{line-height:1.6;margin:0 0 12px}.delo{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}.delb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.delb .sm{height:42px;padding:0 20px}.svo{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:var(--fs);color:var(--ink);cursor:pointer}.svo small{display:block;font-size:var(--fs)}.svo.main{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}.svo.main small{font-weight:400}.svo:disabled{background:#F4F6F5;color:#8B9791;cursor:default}.svo.mid{text-align:center}.delb .delgo{background:#9a3b3b;color:#fff;border-color:#9a3b3b}
+.sm.del{border-color:#9a3b3b;color:#9a3b3b}.sm.del:hover{background:#f7ecec}.delov{position:fixed;inset:0;z-index:200;background:rgba(20,30,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}.deld{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;border-top:6px solid var(--teal)}.deld h3{margin:0 0 8px;font-size:calc(var(--fs) + 4px);color:var(--teal)}.deld p{line-height:1.6;margin:0 0 12px}.delo{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}.delb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.delb .sm{height:42px;padding:0 20px}.svo{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:var(--fs);color:var(--ink);cursor:pointer}.svo small{display:block;font-size:var(--fs)}.svo.main{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}.svo.main small{font-weight:400}.svo:disabled{background:#F4F6F5;color:#8B9791;cursor:default}.gr.simr{background:#F7FAF8;padding-left:30px;border-left:6px solid var(--teal)}.gr.base{background:#fff;font-size:var(--fs);color:var(--sub)}.stag{display:inline-block;background:var(--tealbg);color:var(--teal2);border-radius:8px;padding:0 8px;margin-right:6px}.svo.mid{text-align:center}.delb .delgo{background:#9a3b3b;color:#fff;border-color:#9a3b3b}
 .lact{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}.lact .nx{border-color:var(--teal);color:var(--teal);font-weight:700}
 tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 #home{max-width:1080px;margin:0 auto;padding:18px 20px 40px}
@@ -450,7 +450,7 @@ async function openBookRaw(id){
   $('#hintChip').textContent=S.book.hint||'';
   chips();buildIdx();S.page=1;S.pgs=new Set();S.mode='q';S.fix=false;
   const bb=BOOKS.find(x=>x.id===id);$('#bookTtl').textContent=bb.title+'  '+bb.sub;
-  S.sim.skip={};UI={};UK={};renderAll();goWork();setView('pn');
+  S.sim.skip={};S.sim.books=null;UI={};UK={};renderAll();goWork();setView('pn');
 }
 /* 화면 전환 */
 let BK={};
@@ -647,7 +647,9 @@ function renderStudents(){
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function htitle(e){return e.title||((hbook(e)||'교재')+' '+e.date)}
-function scoreOf(e){const r=e.res||{},o=e.keys.filter(k=>r[k]==='o').length,x=e.keys.filter(k=>r[k]==='x').length;return o+x?{s:Math.round(o/(o+x)*100),o,x,u:e.keys.length-o-x}:null}
+function simKeysOf(e){return[...new Set((e.sim||[]).flatMap(x=>(x.p||[]).map(p=>'~'+p.bid+'|'+p.key)))]}
+function gKeys(e){return e.simOnly?simKeysOf(e):e.keys.concat(simKeysOf(e))}
+function scoreOf(e){const r=e.res||{},K=gKeys(e),o=K.filter(k=>r[k]==='o').length,x=K.filter(k=>r[k]==='x').length;return o+x?{s:Math.round(o/(o+x)*100),o,x,u:K.length-o-x}:null}
 function chainScores(h,e){const out=[];let cur=e,g=0;while(cur&&g++<20){const sc=scoreOf(cur);out.unshift({r:cur.round||1,s:sc?sc.s:null});const f=cur.from;cur=f?h.find(z=>z.id===f):null}return out}
 function renderMissing(){
   const box=[];
@@ -779,11 +781,20 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 let _making=false;
 /* 유사 문제 (단원 단위) */
 const UN={'중1-2':['기본 도형','위치 관계','작도와 합동','다각형','원과 부채꼴','다면체와 회전체','입체도형의 겉넓이와 부피','자료의 정리와 해석'],
+'중1-1':['소인수분해','최대공약수와 최소공배수','정수와 유리수','정수와 유리수의 계산','문자의 사용과 식','일차방정식의 풀이','일차방정식의 활용','좌표평면과 그래프','정비례와 반비례'],
+'중2-2':['삼각형의 성질(1)','삼각형의 성질(2)','평행사변형','여러 가지 사각형','도형의 닮음','평행선과 선분의 길이의 비','삼각형의 무게중심','닮음의 활용·피타고라스 정리','경우의 수','확률'],
+'중3-1':['제곱근의 뜻과 성질','무리수와 실수','근호를 포함한 식의 계산','다항식의 곱셈','인수분해','이차방정식의 풀이','이차방정식의 활용','이차함수의 그래프(1)','이차함수의 그래프(2)'],
+'중3-2':['삼각비','삼각비의 활용','원과 직선','원주각','대푯값과 산포도','상관관계'],
 '중2-1':['유리수와 순환소수','단항식의 계산','다항식의 계산','일차부등식','일차부등식의 활용','연립일차방정식','연립일차방정식의 활용','일차함수와 그래프(1)','일차함수와 그래프(2)','일차함수와 일차방정식의 관계']};
 const UST={'sumae-1-2':{off:0,s:[8,26,46,66,88,106,124,146]},'sumae-wb-1-2':{off:0,s:[4,15,29,39,54,66,78,93]},
 'gojaeng-1-2':{off:1,s:[6,20,34,50,64,78,92,108,128],map:[0,1,2,3,4,5,6,7,7]},
 'sumae-2-1':{off:0,s:[8,24,40,54,68,82,102,120,138,152]},'gojaeng-2-1':{off:1,s:[6,22,36,52,64,80,94,110,124,138]}};
-const USEC={'ssenB-1-2':[0,1,1,2,3,4,5,5,6,7,7],'ssenB-2-1':[0,1,2,3,4,5,5,6,7,8,9]};
+const USEC={'ssenB-1-2':[0,1,1,2,3,4,5,5,6,7,7],'ssenB-2-1':[0,1,2,3,4,5,5,6,7,8,9],
+'lssen-1-2':[0,1,1,2,3,4,5,6,7],'rpm-1-2':[0,1,2,3,4,5,6,7,7],'lssen-2-1':[0,1,2,3,4,5,6,7,8,9],'rpm-2-1':[0,1,2,3,4,5,6,7,8,9],
+'ssenB-1-1':[0,1,2,3,4,5,6,7,8],'lssen-1-1':[0,1,2,3,4,5,6,7,8],'rpm-1-1':[0,1,2,3,4,5,6,7,8],
+'ssenB-2-2':[0,1,2,3,4,5,6,7,7,8,9],'lssen-2-2':[0,1,2,3,4,5,6,7,7,8,9],'rpm-2-2':[0,1,2,3,4,5,6,7,8,9],
+'ssenB-3-1':[0,1,2,2,3,4,4,5,5,6,7,8,8],'lssen-3-1':[0,1,2,2,3,4,5,6,7,8],'rpm-3-1':[0,1,2,3,4,5,6,7,8],
+'ssenB-3-2':[0,1,2,3,3,4,5],'rpm-3-2':[0,1,2,3,4,5]};
 let UI={},UK={},DOCS={};
 function bmeta(id){return BOOKS.find(b=>b.id===id)}
 function unitOfBook(bid,sec,page){
@@ -805,12 +816,12 @@ async function docFor(bid,kind){
 S.sim={on:false,cnt:2,books:null,skip:{},have:{}};
 async function simHave(){for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=!!(await idbGet(b.id+':q'))}
 function hasUnits(id){return !!(UST[id]||USEC[id])}
-function simPicks(){const all=simPicksAll(),mx=+(dz().max||0);if(!mx)return all;let room=mx-sortKeys().length;
+function simPicks(){const all=simPicksAll(),mx=+(dz().max||0);if(!mx)return all;let room=mx-(S.simOnly?0:sortKeys().length);
   const out=all.map(x=>({wk:x.wk,u:x.u,picks:[]}));if(room<=0)return out;
   for(let r=0;room>0;r++){let any=false;for(let i=0;i<all.length&&room>0;i++){if(all[i].picks[r]){out[i].picks.push(all[i].picks[r]);room--;any=true}}if(!any)break}
   return out}
 function simPicksAll(){
-  const cur=bmeta(S.bookId);if(!S.sim.on||!hasUnits(S.bookId))return[];
+  const cur=bmeta(S.bookId);if(!S.sim.on||!S.sim.books||!hasUnits(S.bookId))return[];
   const books=BOOKS.filter(b=>b.sub===cur.sub&&b.id!==S.bookId&&hasUnits(b.id)&&S.sim.books.has(b.id)&&S.sim.have[b.id]);
   if(!books.length)return[];unitIndex(S.bookId);
   const used=new Set(),out=[];
@@ -833,17 +844,20 @@ function openGrade(i){
 }
 function renderGrade(){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;e.res=e.res||{};
-  $('#gList').innerHTML=h.map((x,i)=>({x,i})).filter(v=>!v.x.archived).reverse().map(({x,i})=>{const done=x.res&&x.keys.every(k=>x.res[k]);
+  $('#gList').innerHTML=h.map((x,i)=>({x,i})).filter(v=>!v.x.archived).reverse().map(({x,i})=>{const done=x.res&&gKeys(x).every(k=>x.res[k]);
     return `<div class="gh${i===S.gi?' on':''}" data-i="${i}"><div>${esc(htitle(x))}${scoreOf(x)?' · '+scoreOf(x).s+'점':''}</div><div class="hint">${x.date} · ${x.keys.length}문제 · ${x.round||1}차${done?' · 채점 완료':''}</div></div>`}).join('');
   $('#gList').querySelectorAll('.gh').forEach(d=>d.onclick=()=>{S.gi=+d.dataset.i;renderGrade()});
   const bk=BK[e.bookId||S.bookId]||S.book,single=bk&&bk.single,same=(e.bookId||S.bookId)===S.bookId&&S.book;
   const st=$('#gRows').scrollTop;
   $('#gTtl').textContent=`${htitle(e)} · 채점`;
-  $('#gRows').innerHTML=e.keys.map(k=>{const[s,n]=k.split(':'),r=e.res[k],p=same?firstPage('q',k):null;
-    return `<div class="gr"><span><b>${single?n+'번':secName(BK[e.bookId||S.bookId],+s)+' '+n+'번'}</b> <span class="hint">${p?'p.'+p:''}</span>${pastMarks(h,e,k)}</span><span class="bt"><button class="o${r==='o'?' on':''}" data-k="${k}" data-v="o">맞음</button><button class="x2${r==='x'?' on':''}" data-k="${k}" data-v="x">틀림</button></span></div>`}).join('');
+  const rowH=(k,name,page,extra,sim)=>{const r=e.res[k];return `<div class="gr${sim?' simr':''}"><span>${sim?'<span class="stag">유사</span>':''}<b>${name}</b> <span class="hint">${page}</span>${extra}</span><span class="bt"><button class="o${r==='o'?' on':''}" data-k="${esc(k)}" data-v="o">맞음</button><button class="x2${r==='x'?' on':''}" data-k="${esc(k)}" data-v="x">틀림</button></span></div>`};
+  $('#gRows').innerHTML=e.keys.map(k=>{const[s,n]=k.split(':'),p=same?firstPage('q',k):null,nm=single?n+'번':secName(BK[e.bookId||S.bookId],+s)+' '+n+'번';
+    const sims=((e.sim||[]).find(x=>x.wk===k)||{p:[]}).p.map(p=>{const b=bmeta(p.bid)||{title:''};return rowH('~'+p.bid+'|'+p.key,esc(b.title+' '+labOf(p.bid,p.key)),'','',1)}).join('');
+    if(e.simOnly)return `<div class="gr base"><span><b>${nm}</b> <span class="hint">에서 나온 유사 문제</span></span></div>`+sims;
+    return rowH(k,nm,p?'p.'+p:'',pastMarks(h,e,k),0)+sims}).join('');
   $('#gRows').scrollTop=st;
   $('#gRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{e.res[b.dataset.k]=b.dataset.v;save();renderGrade();renderHist()});
-  const o=e.keys.filter(k=>e.res[k]==='o').length,x=e.keys.filter(k=>e.res[k]==='x').length,u=e.keys.length-o-x;
+  const GK=gKeys(e),o=GK.filter(k=>e.res[k]==='o').length,x=GK.filter(k=>e.res[k]==='x').length,u=GK.length-o-x;
   const sc=scoreOf(e);$('#gSum').innerHTML=(sc?`<b style="font-size:18px;color:var(--teal)">점수 ${sc.s}점</b> · `:'')+`맞음 ${o} · 틀림 ${x}`+(u?` · 미채점 ${u}`:'');
 }
 /* 지난 차수 기록: 같은 학생·같은 교재의 이전 학습지에서 이 문제를 채점한 결과 */
@@ -856,9 +870,9 @@ function pastMarks(h,e,k){
 }
 function markAll(v){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;e.res=e.res||{};
-  const changed=e.keys.filter(k=>e.res[k]&&e.res[k]!==v).length;
+  const GK=gKeys(e),changed=GK.filter(k=>e.res[k]&&e.res[k]!==v).length;
   if(changed&&!confirm(v?`이미 표시한 ${changed}문제의 채점이 바뀝니다. 계속할까요?`:`표시한 ${changed}문제의 채점을 모두 취소할까요?`))return;
-  e.keys.forEach(k=>{if(v)e.res[k]=v;else delete e.res[k]});save();renderGrade();renderHist();
+  GK.forEach(k=>{if(v)e.res[k]=v;else delete e.res[k]});save();renderGrade();renderHist();
 }
 /* ───── 남은 오답 모으기 ───── */
 function remaining(st,bid){
@@ -912,7 +926,7 @@ function showScr(id){SCR.forEach(x=>$('#'+x).style.display=x===id?(x==='home'?'b
 function setStep(n){S.step=n;document.querySelectorAll('.stp').forEach(e=>e.classList.toggle('on',+e.dataset.s===n))}
 function goLib(){showScr('lib');$('#lbDone').value='1';renderLib()}
 function goHome(){showScr('home');setStep(1);renderHome()}
-function newMake(){S._next=null;S._edit=null;goHome()}
+function newMake(){S.simOnly=false;S._next=null;S._edit=null;goHome()}
 function goWork(){goStep(1)}
 function goStep(n){
   if(n>1&&!S.book){goHome();return}
@@ -1028,7 +1042,7 @@ async function collect(withQ,withS,onProg){
   const keys=sortKeys(),qi=[],si=[],jobs=[];let k=1;
   const job=(item,bid,kind,key,pg)=>jobs.push({item,tag:bid+kind,pg:pg||0,run:()=>cropC(bid,kind,key)});
   const picks=S.sim.on?simPicks():[];
-  for(const key of keys){const[s,n]=key.split(':'),lb=`${lab(+s,n)}`,
+  for(const key of (S.simOnly&&S.sim.on?[]:keys)){const[s,n]=key.split(':'),lb=`${lab(+s,n)}`,
     a={no:k,src:lb,img:null};if(withQ){qi.push(a);job(a,S.bookId,'q',key,firstPage('q',key))}
     if(withS){const c={no:k,src:lb,img:null};si.push(c);job(c,S.bookId,'s',key,firstPage('s',key))}k++}
   for(const x of picks)for(const p of x.picks){const lb=`유사 · ${bmeta(p.bid).title} ${labOf(p.bid,p.key)}`,kk=p.key.split(':'),
@@ -1039,7 +1053,7 @@ async function collect(withQ,withS,onProg){
   await Promise.all([0,1,2].map(async()=>{while(next<jobs.length){const j=jobs[next++];j.item.img=await j.run();onProg&&await onProg(done++,jobs.length)}}));
   return{qi,si,count:k-1,picks}
 }
-function metaNow(){const d=dz();return{doc:curTitle(),count:sortKeys().length+(S.sim.on?simPicks().reduce((a,x)=>a+x.picks.length,0):0),round:S._next?S._next.round:1,by:($('#wBy').value||'').trim(),sub:($('#wSub').value||'').trim(),tag:d.tag,color:d.color,head:d.head,split:+d.split,ws:+d.ws}}
+function metaNow(){const d=dz();return{doc:curTitle(),count:(S.simOnly&&S.sim.on?0:sortKeys().length)+(S.sim.on?simPicks().reduce((a,x)=>a+x.picks.length,0):0),round:S._next?S._next.round:1,by:($('#wBy').value||'').trim(),sub:($('#wSub').value||'').trim(),tag:d.tag,color:d.color,head:d.head,split:+d.split,ws:+d.ws}}
 const ANS={};
 async function ansFor(bid){if(ANS[bid]!==undefined)return ANS[bid];try{const r=await fetch('books/'+bid+'.ans.json');ANS[bid]=r.ok?await r.json():null}catch(e){ANS[bid]=null}return ANS[bid]}
 async function quickItems(){const out=[];let k=1;const a=await ansFor(S.bookId)||{};
@@ -1161,10 +1175,10 @@ function askSaveTarget(){
 function saveHist(meta){
   if(!S.student){toast('1단계에서 학생을 먼저 골라 주세요');return null}
   const h=stu().hist=stu().hist||[],d=dz(),keys=sortKeys();
-  const rec={date:today(),title:meta.doc,keys,withAns:d.rng==='qs',rng:d.rng,sim:S.sim.on?simPicks().map(x=>({wk:x.wk,p:x.picks})):[],bookId:S.bookId,round:meta.round||1,from:S._next?S._next.from:null,tag:d.tag,by:meta.by,sub:meta.sub};
+  const rec={date:today(),title:meta.doc,keys,withAns:d.rng==='qs',rng:d.rng,sim:S.sim.on?simPicks().map(x=>({wk:x.wk,p:x.picks})):[],simOnly:!!(S.simOnly&&S.sim.on),bookId:S.bookId,round:meta.round||1,from:S._next?S._next.from:null,tag:d.tag,by:meta.by,sub:meta.sub};
   if(S._next&&S._next.merged&&S._next.bookId===S.bookId)rec.merged=S._next.merged;
   let e=S._edit&&h.find(z=>z.id===S._edit);
-  if(e){Object.assign(e,rec);if(e.res){for(const k in e.res)if(!keys.includes(k))delete e.res[k]}}else{e=Object.assign({id:Date.now()},rec);h.push(e);S._edit=e.id}
+  if(e){Object.assign(e,rec);if(e.res){const ok=new Set(keys.concat(simKeysOf(e)));for(const k in e.res)if(!ok.has(k))delete e.res[k]}}else{e=Object.assign({id:Date.now()},rec);h.push(e);S._edit=e.id}
   save();return e}
 async function runMake(mode){
   if(_making){toast('이미 만드는 중입니다');return}_making=true;
@@ -1203,7 +1217,7 @@ function renderLib(){
   let ip=0,dn=0,todo=0;rows.forEach(r=>{if(r.fin)dn++;else if(!r.moved){ip++;todo+=r.graded?r.sc.x:r.e.keys.length}});
   $('#lbSum').innerHTML=`<b>${ip}</b>개 진행 중 &nbsp; <b>${dn}</b>개 완료 (모두 맞힘) &nbsp; <b>${todo}</b>문제 아직 다시 풀어야 함`;
   $('#lbBody').innerHTML=vis.map(r=>{const b=bmeta(r.e.bookId)||{title:'',sub:''},need=!arc&&r.graded&&!r.fin&&!r.moved;
-    const ch=r.chain.map((c,k)=>{const s=scoreOf(c),cl=k===r.chain.length-1?(r.fin?'ok':'cur'):'';return `<span class="rd ${cl}">${c.round||k+1}차 ${s&&s.u===0?(s.o+'/'+c.keys.length):c.keys.length+'문제 · '+(s?'채점 중':'채점 전')}</span>`}).join('<span class="arr">▶</span>')
+    const ch=r.chain.map((c,k)=>{const s=scoreOf(c),cl=k===r.chain.length-1?(r.fin?'ok':'cur'):'';return `<span class="rd ${cl}">${c.round||k+1}차 ${s&&s.u===0?(s.o+'/'+(s.o+s.x)):gKeys(c).length+'문제 · '+(s?'채점 중':'채점 전')}</span>`}).join('<span class="arr">▶</span>')
       +(need?`<span class="arr">▶</span><span class="rd wait">${(r.e.round||1)+1}차 ${r.sc.x}문제</span>`:'')+(r.fin?' <span style="color:var(--teal);font-weight:700;font-size:var(--fs);white-space:nowrap">✓ 완료</span>':'')+(r.moved?'<span class="arr">▶</span><span class="rd wait">남은 문제는 모음 학습지로</span>':'');
     return `<tr class="${r.fin?'done':''}"><td><span class="bkt">${b.title} ${b.sub}</span></td><td><div class="tt">${esc(htitle(r.e))}</div><div>${esc(r.st)} · ${r.e.keys.length}문제${r.e.tag&&r.e.tag!=='기본'?' · '+esc(r.e.tag):''}</div></td><td><div class="chain">${ch}</div></td><td style="color:var(--sub);white-space:nowrap">${r.e.date}</td>
       <td><div class="lact">${arc?'<button class="sm" data-a="back">되돌리기</button><button class="sm del" data-a="del">삭제</button>':`<button class="sm" data-a="open">다시 열기</button><button class="sm" data-a="g">채점</button>${need?'<button class="sm nx" data-a="next">오답의 오답 만들기</button>':''}<button class="sm" data-a="arc">보관</button>`}</div></td></tr>`.replace(/data-a="(\w+)"/g,`data-a="$1" data-st="${esc(r.st)}" data-i="${r.i}"`)}).join('');
@@ -1227,17 +1241,40 @@ function askDelete(st,e){/* 보관함에서만: 시험용 기록을 완전히 �
   ov.querySelector('#delGo').onclick=()=>{const all=(ov.querySelector('input[name=dm]:checked')||{}).value==='all',ids=new Set(all?chain.map(c=>c.id):[e.id]);
     S.data.students[st].hist=h.filter(z=>!ids.has(z.id));save();close();renderLib();toast('삭제했습니다')}}
 async function reopen(i){const e=stu().hist[i];await openBook(e.bookId||S.bookId);S.student=Object.keys(S.data.students).find(n=>S.data.students[n].hist&&S.data.students[n].hist.includes(e))||S.student;renderStudents();
+  S.simOnly=!!e.simOnly;if(e.simOnly){S.sim.on=true;S.sim.cnt=Math.max(1,...(e.sim||[]).map(x=>x.p.length));S.sim.skip={};(e.sim||[]).forEach(x=>{S.sim.skip[x.wk]=0})}
   S.sel=new Set(e.keys);S.manual=!isSorted(e.keys);persist();S._edit=e.id;S._next={from:e.from||null,round:e.round||1,title:htitle(e)};
   if(e.tag)dz().tag=e.tag;if(e.by!==undefined)dz().by=e.by;dz().rng=e.rng||(e.withAns?'qs':'q');renderList();goStep(2)}
+function wrongBases(e){const r=e.res||{},out=new Set();
+  e.keys.forEach(k=>{const sims=((e.sim||[]).find(x=>x.wk===k)||{p:[]}).p;
+    if((!e.simOnly&&r[k]==='x')||sims.some(p=>r['~'+p.bid+'|'+p.key]==='x'))out.add(k)});
+  return e.keys.filter(k=>out.has(k))}
+function askNextMode(n){return new Promise(done=>{
+  const ov=document.createElement('div');ov.className='delov';
+  ov.innerHTML=`<div class="deld" role="dialog" aria-modal="true"><h3>2차를 어떻게 만들까요?</h3><p>다시 풀 원래 문제 <b>${n}</b>개 기준</p>
+    <button class="svo main" data-v="same">그대로 다시 풀기 (추천)<small>틀린 문제를 그대로 다시 내요</small></button>
+    <button class="svo" data-v="sim">유사 문제로 새로 풀기<small>같은 단원의 다른 교재 문제로 바꿔 내요</small></button>
+    <button class="svo" data-v="both">그대로 + 유사 문제<small>틀린 문제와 그 유사 문제를 함께 내요</small></button>
+    <button class="svo mid" data-v="no">취소</button></div>`;
+  document.body.appendChild(ov);
+  const end=v=>{ov.remove();window.removeEventListener('keydown',kd);done(v==='no'?null:v)},kd=ev=>{if(ev.key==='Escape')end('no')};
+  window.addEventListener('keydown',kd);ov.onclick=ev=>{if(ev.target===ov)end('no')};ov.querySelectorAll('.svo').forEach(b=>b.onclick=()=>end(b.dataset.v));ov.querySelector('.svo.main').focus()})}
 async function nextRound(){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;const st=S.student;
-  const wrong=e.keys.filter(k=>e.res&&e.res[k]==='x');
+  const wrong=wrongBases(e);
   if(!wrong.length){toast('틀림으로 표시한 문제가 없습니다');return}
+  const mode=await askNextMode(wrong.length);if(!mode)return;
   $('#gm').style.display='none';
   await openBook(e.bookId||S.bookId);S.student=st;renderStudents();
-  S.sel=new Set(wrong);S.manual=!isSorted(wrong);persist();S._edit=null;
+  S.sel=new Set(wrong);S.manual=!isSorted(wrong);persist();S._edit=null;S.simOnly=false;
   S._next={from:e.id||null,round:(e.round||1)+1,title:htitle(e).replace(/\s*\d+차/,'').replace(/(\s·\s.+)?$/,m=>' '+((e.round||1)+1)+'차'+m)};
-  renderList();goStep(2);toast(`틀린 ${wrong.length}문제로 ${(e.round||1)+1}차 오답을 만듭니다`)}
+  let note=`틀린 ${wrong.length}문제로 ${(e.round||1)+1}차 오답을 만듭니다`;
+  if(mode!=='same'){
+    const used={};let c=e,g=0;while(c&&g++<30){(c.sim||[]).forEach(x=>{used[x.wk]=(used[x.wk]||0)+x.p.length});c=c.from?h.find(z=>z.id===c.from):null}
+    S.sim.on=true;S.sim.cnt=1;await renderSim();S.sim.skip={};wrong.forEach(k=>{S.sim.skip[k]=used[k]||0});
+    if(!simPicksAll().length){S.sim.on=false;await renderSim();note='유사 문제로 쓸 교재(같은 학기, PDF를 한 번 연 것)가 없어 그대로 만듭니다'}
+    else if(mode==='sim'){S.simOnly=true;note=`틀린 ${wrong.length}문제의 유사 문제로 ${(e.round||1)+1}차를 만듭니다 (원래 문제는 인쇄되지 않아요)`}
+    else note=`틀린 ${wrong.length}문제와 유사 문제로 ${(e.round||1)+1}차를 만듭니다`}
+  renderList();goStep(2);toast(note)}
 async function loadHist(i){return reopen(i)}
 /* ───── 이벤트 ───── */
 $('#gClose').onclick=()=>{$('#gm').style.display='none';renderHist()};$('#gNext').onclick=()=>nextRound();
@@ -1260,7 +1297,7 @@ $('#go2').onclick=()=>goStep(2);
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goStep(+b.dataset.go));
 document.querySelectorAll('.stp').forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n===1&&!S.book)goHome();else goStep(n)});
 $('#maxSel').onchange=e=>{dz().max=+e.target.value;save();renderSim();renderList()};
-$('#simSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(c&&!hasUnits(S.bookId)){toast('이 교재는 아직 단원 정보가 없어 유사 문제를 쓸 수 없습니다');return}S.sim.on=c>0;if(c)S.sim.cnt=c;renderSim();renderList()});
+$('#simSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(!c)S.simOnly=false;if(c&&!hasUnits(S.bookId)){toast('이 교재는 아직 단원 정보가 없어 유사 문제를 쓸 수 없습니다');return}S.sim.on=c>0;if(c)S.sim.cnt=c;renderSim();renderList()});
 document.querySelectorAll('.tb2').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tb2').forEach(x=>x.classList.toggle('on',x===b));$('#t2sum').style.display=b.dataset.t==='sum'?'':'none';$('#t2sim').style.display=b.dataset.t==='sim'?'':'none'});
 $('#ordSel').onchange=e=>{const v=e.target.value;e.target.value='';if(v==='book')setManual(false);else if(v==='manual'){setManual(true);toast('왼쪽 표의 ▲▼로 순서를 바꿔 주세요')}};
 $('#cardSel').onchange=()=>renderCards();
