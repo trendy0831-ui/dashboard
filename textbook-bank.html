@@ -351,6 +351,7 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B',sub:'중1-1',grade:'중1',file:'books/
 {id:'gojaeng-1-2',title:'고쟁이',sub:'중1-2',grade:'중1',file:'books/gojaeng-1-2.json'},
 {id:'sumae-2-1',title:'수매씽 유형',sub:'중2-1',grade:'중2',file:'books/sumae-2-1.json'},
 {id:'gojaeng-2-1',title:'고쟁이',sub:'중2-1',grade:'중2',file:'books/gojaeng-2-1.json'},
+{id:'gojaeng-2-2',title:'고쟁이',sub:'중2-2',grade:'중2',file:'books/gojaeng-2-2.json'},
 {id:'basicssen-1-1',title:'베이직쎈',sub:'중1-1',grade:'중1',file:'books/basicssen-1-1.json'},
 {id:'basicssen-1-2',title:'베이직쎈',sub:'중1-2',grade:'중1',file:'books/basicssen-1-2.json'},
 {id:'basicssen-2-1',title:'베이직쎈',sub:'중2-1',grade:'중2',file:'books/basicssen-2-1.json'},
@@ -397,7 +398,7 @@ const PAT={'ssenB-3-2':[['쎈B','3-2','(22개정)'],['베이직','교사용','�
 'rpm-3-1':[['RPM','3-1'],['빠른정답','빠른답']],
 'rpm-3-2':[['RPM','3-2'],['빠른정답','빠른답']],
 'rpm-2-2':[['RPM','2-2','본문'],['빠른정답','빠른답','해설','정답및풀이']],
-'gojaeng-1-1':[['고쟁이','1-1'],[]],'gojaeng-1-2':[['고쟁이','1-2'],[]],'sumae-2-1':[['수매씽','2-1'],['워크북']],'gojaeng-2-1':[['고쟁이','2-1'],[]]};
+'gojaeng-1-1':[['고쟁이','1-1'],[]],'gojaeng-1-2':[['고쟁이','1-2'],[]],'sumae-2-1':[['수매씽','2-1'],['워크북']],'gojaeng-2-1':[['고쟁이','2-1'],[]],'gojaeng-2-2':[['고쟁이','2-2'],[]]};
 let DIRMAP={},DIRH=null,DIRPERM='none';
 function kindOf(n){return /해설|정답/.test(n)?'s':'q'}
 async function scanDir(h,depth){
@@ -485,7 +486,7 @@ function pageMap(){const m={};
     nums.forEach(n=>{const g=eff('q',sec.id,n);if(!g)return;(m[g[0][0]]=m[g[0][0]]||[]).push({sec:sec.id,n:+n})})});
   for(const p in m)m[p].sort((a,b)=>a.sec-b.sec||a.n-b.n);return m}
 function unitLab(p){/* 고쟁이 등 한 구간짜리 책: 쪽 → 소단원 이름 (번호 키는 그대로) */
-  if(!S.book||!S.book.single||!UST[S.bookId])return '';const mt=bmeta(S.bookId),nm=mt&&UN[mt.sub];if(!nm)return '';return nm[unitOfBook(S.bookId,1,p)]||''}
+  if(!S.book||!S.book.single||!UST[S.bookId])return '';const mt=bmeta(S.bookId),nm=UNB[S.bookId]||(mt&&UN[mt.sub]);if(!nm)return '';return nm[unitOfBook(S.bookId,1,p)]||''}
 function renderPN(){
   if(!S.book||S.view!=='pn')return;
   const m=pageMap(),pages=Object.keys(m).map(Number).sort((a,b)=>a-b);
@@ -802,7 +803,9 @@ const UN={'중1-2':['기본 도형','위치 관계','작도와 합동','다각�
 const UST={'sumae-1-2':{off:0,s:[8,26,46,66,88,106,124,146]},'sumae-wb-1-2':{off:0,s:[4,15,29,39,54,66,78,93]},
 'gojaeng-1-1':{off:0,s:[7,21,37,51,67,83,97,113,127]},
 'gojaeng-1-2':{off:1,s:[6,20,34,50,64,78,92,108,128],map:[0,1,2,3,4,5,6,7,7]},
-'sumae-2-1':{off:0,s:[8,24,40,54,68,82,102,120,138,152]},'gojaeng-2-1':{off:1,s:[6,22,36,52,64,80,94,110,124,138]}};
+'sumae-2-1':{off:0,s:[8,24,40,54,68,82,102,120,138,152]},'gojaeng-2-1':{off:1,s:[6,22,36,52,64,80,94,110,124,138]},'gojaeng-2-2':{off:0,s:[7,26,37,51,69,83,97,115,133,149]}};
+/* 책마다 소단원 이름이 다른 경우 */
+const UNB={'gojaeng-2-2':['이등변삼각형과 직각삼각형','삼각형의 외심과 내심','평행사변형','여러 가지 사각형','도형의 닮음','평행선 사이의 선분의 길이의 비','삼각형의 무게중심과 닮음의 활용','피타고라스 정리','경우의 수','확률']};
 const USEC={'ssenB-1-2':[0,1,1,2,3,4,5,5,6,7,7],'ssenB-2-1':[0,1,2,3,4,5,5,6,7,8,9],
 'lssen-1-2':[0,1,1,2,3,4,5,6,7],'rpm-1-2':[0,1,2,3,4,5,6,7,7],'lssen-2-1':[0,1,2,3,4,5,6,7,8,9],'rpm-2-1':[0,1,2,3,4,5,6,7,8,9],
 'ssenB-1-1':[0,1,2,3,4,5,6,7,8],'lssen-1-1':[0,1,2,3,4,5,6,7,8],'rpm-1-1':[0,1,2,3,4,5,6,7,8],
