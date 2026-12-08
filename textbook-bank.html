@@ -827,7 +827,11 @@ const USEC={'ssenB-1-2':[0,1,1,2,3,4,5,5,6,7,7],'ssenB-2-1':[0,1,2,3,4,5,5,6,7,8
 'basicssen-1-1':[0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6,6,6,6,7,7,7,7,7,8,8,8,8,8],
 'basicssen-2-1':[0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5,5,5,6,6,6,6,6,7,7,7,7,7,8,8,8,8,8,8,8,9,9,9,9,9],
 'basicssen-3-1':[0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6,6,7,7,7,7,7,8,8,8,8,8]};
-let UI={},UK={},DOCS={};
+/* 소단원 (같은 학기·단원·소단원, 교재만 다른 문제 = 유사 문제): 번호 구간 → 소단원 번호. 구간에 없으면 소단원 미정 → 단원 기준 */
+const SUBN={'중1-2':["점·선·면","각","위치 관계","평행선의 성질","삼각형의 작도","삼각형의 합동 조건","다각형","삼각형의 내각과 외각","다각형의 내각과 외각","원과 부채꼴","다면체","회전체","기둥의 겉넓이와 부피","뿔·구의 겉넓이와 부피","대푯값","줄기와 잎 그림과 도수분포표","히스토그램과 도수분포다각형","상대도수와 그 그래프"]};
+const SUBR={"ncheck-1-2":[[1,47,0],[48,96,1],[97,166,2],[167,234,3],[235,289,4],[290,356,5],[357,391,6],[392,435,7],[436,505,8],[506,604,9],[605,677,10],[678,717,11],[718,777,12],[778,859,13],[860,899,14],[900,932,15],[933,971,16],[972,1036,17]],"sumae-1-2":[[1,22,0],[23,42,1],[43,70,0],[71,105,1],[129,150,2],[151,168,3],[169,210,2],[211,240,3],[264,291,4],[292,309,5],[310,332,4],[333,356,5],[378,389,6],[390,399,7],[400,421,8],[422,446,6],[447,472,7],[473,509,8],[533,636,9],[637,651,10],[652,663,11],[664,699,10],[700,718,11],[719,721,11],[722,728,10],[751,773,12],[774,789,13],[790,796,12],[797,804,12],[805,822,12],[823,856,13],[857,868,13],[869,874,12],[899,904,14],[905,912,15],[913,919,16],[920,926,17],[927,946,14],[947,962,15],[963,982,16],[983,1015,17]],"rpm-1-2":[[1,25,0],[26,47,1],[48,66,0],[67,94,1],[113,158,2],[159,173,3],[174,215,2],[216,249,3],[276,297,4],[298,306,5],[309,330,4],[331,353,5],[379,400,6],[401,404,7],[405,420,8],[421,442,6],[443,469,7],[470,495,8],[496,498,6],[499,505,7],[530,655,9],[656,672,10],[673,686,11],[687,732,10],[733,752,11],[753,759,10],[789,797,12],[798,821,13],[822,854,12],[855,915,13],[943,1001,14],[1002,1016,15],[1017,1031,16],[1032,1044,15],[1045,1064,16],[1065,1090,17]],"lssen-1-2":[[1,36,0],[37,66,1],[67,91,0],[92,112,1],[133,233,2],[234,307,3],[308,349,4],[350,366,5],[367,387,4],[388,419,5],[440,447,6],[448,456,7],[457,466,6],[467,497,8],[499,522,7],[523,529,6],[530,562,8],[574,697,9],[698,722,10],[723,737,11],[738,776,10],[777,803,11],[831,842,12],[843,863,13],[865,893,12],[894,929,13],[956,966,14],[967,980,15],[981,987,16],[988,991,17],[992,1008,14],[1009,1021,15],[1022,1038,16],[1039,1065,17]],"ssenB-1-2":{"1":[[1,31,0],[32,64,1]],"2":[[1,53,2]],"3":[[1,55,3]],"4":[[1,25,4],[26,63,5]],"5":[[1,12,6],[13,42,7],[43,49,6],[50,92,8]],"6":[[1,90,9]],"7":[[1,70,10]],"8":[[1,43,11]],"9":[[1,41,12],[42,107,13]],"10":[[1,25,14],[26,47,15],[48,65,16]],"11":[[1,41,17]]},"basicssen-1-2":{"1":[[1,38,0]],"2":[[1,18,0]],"3":[[1,47,1]],"4":[[1,25,1]],"5":[],"6":[[1,32,2]],"7":[[1,24,2]],"8":[[1,36,3]],"9":[[1,30,3]],"10":[[1,17,4]],"11":[[1,10,4]],"12":[[1,34,4]],"13":[[1,11,4]],"14":[[1,29,5]],"15":[[1,22,5]],"16":[[1,6,6],[7,26,7],[27,33,6]],"17":[[1,1,6],[3,3,6],[5,27,6],[28,45,7],[46,51,6]],"18":[[1,3,8],[5,20,8],[22,30,8]],"19":[[1,24,8]],"20":[[1,39,9]],"21":[[1,30,9]],"22":[[1,28,9]],"23":[[1,29,9]],"24":[[1,27,10]],"25":[[1,27,10]],"26":[[1,23,10]],"27":[[1,13,10]],"28":[[1,27,11]],"29":[[1,35,11]],"30":[[1,12,12]],"31":[[1,25,12]],"32":[[1,12,12]],"33":[[1,22,13]],"34":[[1,34,13]],"35":[[1,25,14]],"36":[[1,21,15]],"37":[[1,26,16]],"38":[[1,29,17]]}};
+function subOf(bid,sec,n){const r=SUBR[bid];if(!r)return null;const a=Array.isArray(r)?r:r[sec];if(!a)return null;n=+n;for(const x of a)if(n>=x[0]&&n<=x[1])return x[2];return null}
+let UI={},UK={},SI={},SK={},DOCS={};
 function bmeta(id){return BOOKS.find(b=>b.id===id)}
 function unitOfBook(bid,sec,page,n){
   if(UNUM[bid]&&n!==undefined)return UNUM[bid].map[numUnit(bid,n)];
@@ -835,11 +839,11 @@ function unitOfBook(bid,sec,page,n){
   const t=UST[bid];let u=0;t.s.forEach((st,i)=>{if(page>=st+t.off)u=i});return t.map?t.map[u]:u}
 function effOf(bid,kind,sec,n){const o=((S.data.ovr[bid]||{})[kind]||{})[sec+':'+n];return o||(BK[bid]&&BK[bid].sections[sec-1][kind][n])||null}
 function unitIndex(bid){
-  if(UI[bid])return UI[bid];const d=BK[bid],units=[],uk={};if(!d){return UI[bid]=units}
+  if(UI[bid])return UI[bid];const d=BK[bid],units=[],uk={},sk={},si={};if(!d){return UI[bid]=units}
   d.sections.forEach(sec=>{const nums=new Set(Object.keys(sec.q));const ov=((S.data.ovr[bid]||{}).q)||{};
     for(const k in ov){const[a,b]=k.split(':');if(+a===sec.id)nums.add(b)}
-    [...nums].map(Number).sort((x,y)=>x-y).forEach(n=>{const g=effOf(bid,'q',sec.id,n);if(!g)return;const u=unitOfBook(bid,sec.id,g[0][0],n),key=sec.id+':'+n;(units[u]=units[u]||[]).push(key);uk[key]=u})});
-  UK[bid]=uk;return UI[bid]=units}
+    [...nums].map(Number).sort((x,y)=>x-y).forEach(n=>{const g=effOf(bid,'q',sec.id,n);if(!g)return;const u=unitOfBook(bid,sec.id,g[0][0],n),key=sec.id+':'+n;(units[u]=units[u]||[]).push(key);uk[key]=u;const sb=subOf(bid,sec.id,n);if(sb!==null){sk[key]=sb;(si[sb]=si[sb]||[]).push(key)}})});
+  UK[bid]=uk;SK[bid]=sk;SI[bid]=si;return UI[bid]=units}
 function labOf(bid,key){const[s,n]=key.split(':');return (BK[bid]&&BK[bid].single)?n+'번':secName(BK[bid],+s)+' '+n+'번'}
 async function docFor(bid,kind){
   const k=bid+':'+kind;if(DOCS[k]!==undefined)return DOCS[k];
@@ -860,12 +864,12 @@ function simPicksAll(){
   const used=new Set(),out=[];
   sortKeys().forEach(wk=>{
     const u=UK[S.bookId][wk];if(u===undefined)return;
-    const wl=unitIndex(S.bookId)[u],r=wl.length>1?wl.indexOf(wk)/(wl.length-1):0.5;
+    const ws=SK[S.bookId]&&SK[S.bookId][wk],wl=(ws!==undefined&&SI[S.bookId][ws])||unitIndex(S.bookId)[u],r=wl.length>1?wl.indexOf(wk)/(wl.length-1):0.5;
     const picks=[];
-    for(let i=0;i<S.sim.cnt;i++){const b=books[i%books.length],cl=unitIndex(b.id)[u]||[];if(!cl.length)continue;
+    for(let i=0;i<S.sim.cnt;i++){const b=books[i%books.length];unitIndex(b.id);const cl=(ws!==undefined&&SI[b.id]&&SI[b.id][ws])||unitIndex(b.id)[u]||[];if(!cl.length)continue;
       const order=cl.map((k,j)=>({k,d:Math.abs((cl.length>1?j/(cl.length-1):0.5)-r)})).filter(x=>!used.has(b.id+'|'+x.k)).sort((a,c)=>a.d-c.d);
       const x=order[((S.sim.skip[wk]||0)+Math.floor(i/books.length))%Math.max(1,order.length)];if(!x)continue;used.add(b.id+'|'+x.k);picks.push({bid:b.id,key:x.k})}
-    out.push({wk,u,picks})});
+    out.push({wk,u,ws,picks})});
   return out}
 /* 재시험 채점 */
 function hbook(e){const b=BOOKS.find(x=>x.id===(e.bookId||S.bookId));return b?b.title+' '+b.sub:''}
@@ -1040,7 +1044,7 @@ async function renderSim(){
   $('#simBooks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!S.sim.have[b.dataset.id]){toast('이 교재의 문제 PDF를 한 번 열어 두면 쓸 수 있습니다');return}if(S.sim.books.has(b.dataset.id))S.sim.books.delete(b.dataset.id);else S.sim.books.add(b.dataset.id);renderSim();renderList()});
   const picks=S.sim.on?simPicks():[];
   $('#simNote').textContent=S.sim.on?'같은 단원에서 원래 문제와 비슷한 위치의 문제를 골랐습니다. 「바꾸기」로 다른 문제로 바꿀 수 있습니다.':'1단계에서 「문항마다 유사 문제」를 1개 이상으로 고르면 여기에 나옵니다.';
-  $('#simTbl').innerHTML=picks.map(x=>`<div class="sr"><button class="sx" data-k="${x.wk}">바꾸기</button><b>${labOf(S.bookId,x.wk)}</b><div class="u">${UN[cur.sub][x.u]}</div><div>${x.picks.map(p=>bmeta(p.bid).title+' '+labOf(p.bid,p.key)).join(' · ')||'<span class="hint">같은 단원 문제 없음</span>'}</div></div>`).join('');
+  $('#simTbl').innerHTML=picks.map(x=>`<div class="sr"><button class="sx" data-k="${x.wk}">바꾸기</button><b>${labOf(S.bookId,x.wk)}</b><div class="u">${UN[cur.sub][x.u]}${x.ws!==undefined&&SUBN[cur.sub]?' › '+SUBN[cur.sub][x.ws]:''}</div><div>${x.picks.map(p=>bmeta(p.bid).title+' '+labOf(p.bid,p.key)).join(' · ')||'<span class="hint">같은 단원 문제 없음</span>'}</div></div>`).join('');
   $('#simTbl').querySelectorAll('.sx').forEach(b=>b.onclick=()=>{S.sim.skip[b.dataset.k]=(S.sim.skip[b.dataset.k]||0)+1;renderSim();if($('#s2').style.display!=='none')renderCards()});
 }
 /* ───── 3단계: 구성 설정 ───── */
