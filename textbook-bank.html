@@ -490,6 +490,7 @@ function pageMap(){const m={};
     nums.forEach(n=>{const g=eff('q',sec.id,n);if(!g)return;(m[g[0][0]]=m[g[0][0]]||[]).push({sec:sec.id,n:+n})})});
   for(const p in m)m[p].sort((a,b)=>a.sec-b.sec||a.n-b.n);return m}
 function unitLab(p){/* 고쟁이 등 한 구간짜리 책: 쪽 → 소단원 이름 (번호 키는 그대로) */
+  if(UNUM[S.bookId]&&S.book&&S.book.single){const m=pageMap()[p];if(!m||!m.length)return '';return UNUM[S.bookId].nm[numUnit(S.bookId,Math.min(...m.map(e=>e.n)))]||''}
   if(!S.book||!S.book.single||!UST[S.bookId])return '';const mt=bmeta(S.bookId),nm=UNB[S.bookId]||(mt&&UN[mt.sub]);if(!nm)return '';return nm[unitOfBook(S.bookId,1,p)]||''}
 function renderPN(){
   if(!S.book||S.view!=='pn')return;
@@ -808,6 +809,11 @@ const UST={'sumae-1-1':{off:0,s:[8,22,36,52,76,96,112,128,142]},'sumae-1-2':{off
 'gojaeng-1-1':{off:0,s:[7,21,37,51,67,83,97,113,127]},
 'gojaeng-1-2':{off:1,s:[6,20,34,50,64,78,92,108,128],map:[0,1,2,3,4,5,6,7,7]},
 'sumae-2-1':{off:0,s:[8,24,40,54,68,82,102,120,138,152]},'sumae-2-2':{off:0,s:[8,22,36,50,70,88,104,118,136,152]},'gojaeng-2-1':{off:1,s:[6,22,36,52,64,80,94,110,124,138]},'gojaeng-2-2':{off:0,s:[7,26,37,51,69,83,97,115,133,149]}};
+/* 유형체크N제: 번호 구간 → 단원 (s=단원 시작 번호, map=공통 단원표 UN 의 번호) */
+const UNUM={'ncheck-1-2':{s:[1,235,358,605,860],map:[0,2,3,5,7],nm:['기본 도형','작도와 합동','평면도형','입체도형','자료의 정리와 해석']},
+'ncheck-2-1':{s:[1,147,338,494,699,811,919],map:[0,1,3,5,7,8,9],nm:['유리수와 순환소수','식의 계산','일차부등식','연립일차방정식','일차함수와 그래프 (1)','일차함수와 그래프 (2)','일차함수와 일차방정식의 관계']},
+'ncheck-2-2':{s:[1,212,419,541,693,823,964],map:[0,2,4,5,7,8,9],nm:['삼각형의 성질','사각형의 성질','도형의 닮음','닮음의 응용','피타고라스 정리','경우의 수','확률']}};
+function numUnit(bid,n){const t=UNUM[bid];let u=0;t.s.forEach((st,i)=>{if(+n>=st)u=i});return u}
 /* 책마다 소단원 이름이 다른 경우 */
 const UNB={'sumae-1-1':['소인수분해','최대공약수와 최소공배수','정수와 유리수','정수와 유리수의 계산','문자의 사용과 식의 계산','일차방정식','일차방정식의 활용','좌표평면과 그래프','정비례와 반비례'],'sumae-2-2':['삼각형의 성질','삼각형의 외심과 내심','평행사변형의 성질','여러 가지 사각형','도형의 닮음','평행선 사이의 선분의 길이의 비','삼각형의 무게중심','피타고라스 정리','경우의 수','확률'],'gojaeng-2-2':['이등변삼각형과 직각삼각형','삼각형의 외심과 내심','평행사변형','여러 가지 사각형','도형의 닮음','평행선 사이의 선분의 길이의 비','삼각형의 무게중심과 닮음의 활용','피타고라스 정리','경우의 수','확률']};
 const USEC={'ssenB-1-2':[0,1,1,2,3,4,5,5,6,7,7],'ssenB-2-1':[0,1,2,3,4,5,5,6,7,8,9],
@@ -818,7 +824,8 @@ const USEC={'ssenB-1-2':[0,1,1,2,3,4,5,5,6,7,7],'ssenB-2-1':[0,1,2,3,4,5,5,6,7,8
 'ssenB-3-2':[0,1,2,3,3,4,5],'rpm-3-2':[0,1,2,3,4,5]};
 let UI={},UK={},DOCS={};
 function bmeta(id){return BOOKS.find(b=>b.id===id)}
-function unitOfBook(bid,sec,page){
+function unitOfBook(bid,sec,page,n){
+  if(UNUM[bid]&&n!==undefined)return UNUM[bid].map[numUnit(bid,n)];
   if(USEC[bid])return USEC[bid][sec-1];
   const t=UST[bid];let u=0;t.s.forEach((st,i)=>{if(page>=st+t.off)u=i});return t.map?t.map[u]:u}
 function effOf(bid,kind,sec,n){const o=((S.data.ovr[bid]||{})[kind]||{})[sec+':'+n];return o||(BK[bid]&&BK[bid].sections[sec-1][kind][n])||null}
@@ -826,7 +833,7 @@ function unitIndex(bid){
   if(UI[bid])return UI[bid];const d=BK[bid],units=[],uk={};if(!d){return UI[bid]=units}
   d.sections.forEach(sec=>{const nums=new Set(Object.keys(sec.q));const ov=((S.data.ovr[bid]||{}).q)||{};
     for(const k in ov){const[a,b]=k.split(':');if(+a===sec.id)nums.add(b)}
-    [...nums].map(Number).sort((x,y)=>x-y).forEach(n=>{const g=effOf(bid,'q',sec.id,n);if(!g)return;const u=unitOfBook(bid,sec.id,g[0][0]),key=sec.id+':'+n;(units[u]=units[u]||[]).push(key);uk[key]=u})});
+    [...nums].map(Number).sort((x,y)=>x-y).forEach(n=>{const g=effOf(bid,'q',sec.id,n);if(!g)return;const u=unitOfBook(bid,sec.id,g[0][0],n),key=sec.id+':'+n;(units[u]=units[u]||[]).push(key);uk[key]=u})});
   UK[bid]=uk;return UI[bid]=units}
 function labOf(bid,key){const[s,n]=key.split(':');return (BK[bid]&&BK[bid].single)?n+'번':secName(BK[bid],+s)+' '+n+'번'}
 async function docFor(bid,kind){
@@ -836,7 +843,7 @@ async function docFor(bid,kind){
   try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;DOCS[k]._blob=blob}catch(e){DOCS[k]=null}return DOCS[k]}
 S.sim={on:false,cnt:2,books:null,skip:{},have:{}};
 async function simHave(){for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=!!(await idbGet(b.id+':q'))}
-function hasUnits(id){return !!(UST[id]||USEC[id])}
+function hasUnits(id){return !!(UST[id]||USEC[id]||UNUM[id])}
 function simPicks(){const all=simPicksAll(),mx=+(dz().max||0);if(!mx)return all;let room=mx-(S.simOnly?0:sortKeys().length);
   const out=all.map(x=>({wk:x.wk,u:x.u,picks:[]}));if(room<=0)return out;
   for(let r=0;room>0;r++){let any=false;for(let i=0;i<all.length&&room>0;i++){if(all[i].picks[r]){out[i].picks.push(all[i].picks[r]);room--;any=true}}if(!any)break}
