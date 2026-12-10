@@ -2100,9 +2100,10 @@ async function setClosure(dateStr, status, memo){
     if(prev) closures[dateStr] = prev; else delete closures[dateStr];
     showSaveFailToast('휴강 설정을 저장하지 못했어요. 다시 시도해주세요.');
     renderAdjustModal(); renderCardView();
-    return;
+    return false;
   }
   await afterScheduleChange();
+  return true;
 }
 function newAdjId(){ return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 // 보강 슬롯: 지웠던 것까지 포함해 그 날짜에서 가장 큰 번호 다음부터 — 옛 기록이 다른 학생에게 붙지 않게 한다
@@ -2783,7 +2784,8 @@ document.getElementById('closureModal').addEventListener('click', async e=>{
     const it = document.getElementById('adjSuggest')._items[parseInt(t.dataset.adjSug,10)];
     if(!it) return;
     const group = newAdjId();
-    await saveAdjustRows(it.names.map(n=>({ id: newAdjId(), date: it.end, type:'closed', name:n, block:'', slot:0, memo: `${it.school} 시험 종료`, group })));
+    const okSug = await saveAdjustRows(it.names.map(n=>({ id: newAdjId(), date: it.end, type:'closed', name:n, block:'', slot:0, memo: `${it.school} 시험 종료`, group })));
+    if(okSug){ closeAdjustModal(); showRosterToast(`${fmtKoDay(it.end)} ${it.school} 휴강을 저장했어요`, 'ok'); }
     return;
   }
   if(t.parentElement.id === 'adjType'){ adjForm.type = t.dataset.v; renderAdjustForm(); return; }
@@ -2825,7 +2827,8 @@ async function submitAdjust(){
   if(!wholeDay && !adjForm.sel.size){ adjError('대상 학생을 한 명 이상 골라주세요.'); return; }
   document.getElementById('closureErr').classList.remove('show');
   if(wholeDay){
-    await setClosure(date, 'closed', memo);
+    const okWhole = await setClosure(date, 'closed', memo);
+    if(!okWhole) return;
   } else {
     const group = newAdjId();
     let slot = nextExtraSlot(date) - 1;
@@ -2840,6 +2843,10 @@ async function submitAdjust(){
   adjForm.sel = new Map();
   document.getElementById('adjMemo').value = '';
   renderAdjustForm();
+  // 저장이 끝나면 창을 닫고, 저장됐다는 안내를 띄운다
+  closeAdjustModal();
+  const kind = wholeDay ? '휴강' : (adjForm.type === 'extra' ? '보강' : '휴강');
+  showRosterToast(`${fmtKoDay(date)} ${kind} 일정을 저장했어요`, 'ok');
 }
 document.getElementById('dayPanel').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
