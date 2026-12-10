@@ -383,6 +383,7 @@ function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clea
 /* IndexedDB: 교재 PDF 보관 */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('ohdap-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbHas(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').count(k);q.onsuccess=()=>r(q.result>0);q.onerror=()=>r(false)})}catch(e){return false}}
 async function idbSet(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
 /* 교재 폴더 지정 */
 const PAT={'ssenB-3-2':[['쎈B','3-2','(22개정)'],['베이직','교사용','스터디','빠른정답','빠른답']],
@@ -423,7 +424,8 @@ async function dirInit(){
 async function renderDir(){
   $('#dirAllow').style.display=(DIRH&&DIRPERM!=='granted')?'':'none';
   const rows=[];let ok=0;
-  for(const b of BOOKS){const bq=!!(await idbGet(b.id+':q')),bs=!!(await idbGet(b.id+':s')),d=DIRMAP[b.id]||{};
+  const HAS=await Promise.all(BOOKS.map(async b=>[await idbHas(b.id+':q'),await idbHas(b.id+':s')]));
+  for(const [bi,b] of BOOKS.entries()){const bq=HAS[bi][0],bs=HAS[bi][1],d=DIRMAP[b.id]||{};
     const q=bq||!!d.q,sl=bs||!!d.s;if(q)ok++;
     rows.push(`<div style="display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:var(--fs)"><span style="min-width:44px;font-weight:600;color:${q?'var(--teal)':'#999'}">${q?'연결됨':'없음'}</span><span>${b.title} ${b.sub}</span><span class="hint" style="margin-left:auto">문제 ${q?'✓':'–'} · 해설 ${sl?'✓':'–'}</span></div>`)}
   $('#dirList').innerHTML=rows.join('');
@@ -456,10 +458,10 @@ async function openBook(id){S.loading=true;try{await openBookRaw(id)}finally{S.l
 async function openBookRaw(id){
   if(S.bookId&&S.bookId!==id){S._next=null;S._edit=null}
   const b=BOOKS.find(x=>x.id===id);S.bookId=id;
-  await loadMeta();S.book=BK[id]||await (await fetch(b.file)).json();
+  S.book=BK[id]||await (await fetch(b.file)).json();BK[id]=S.book;window._metaP=loadMeta();
   S.ovr=S.data.ovr[id]||{q:{},s:{}};S.ovr.q=S.ovr.q||{};S.ovr.s=S.ovr.s||{};
   S.docs={q:null,s:null};
-  for(const k of ['q','s']){const blob=await idbGet(id+':'+k);if(blob)await setDoc(k,blob,false);else if(DIRMAP[id]&&DIRMAP[id][k]){try{await setDoc(k,await DIRMAP[id][k].getFile(),false)}catch(e){}}}
+  await Promise.all(['q','s'].map(async k=>{const blob=await idbGet(id+':'+k);if(blob)await setDoc(k,blob,false);else if(DIRMAP[id]&&DIRMAP[id][k]){try{await setDoc(k,await DIRMAP[id][k].getFile(),false)}catch(e){}}}));
   $('#hintChip').textContent=S.book.hint||'';
   chips();buildIdx();S.page=1;S.pgs=new Set();S.mode='q';S.fix=false;
   const bb=BOOKS.find(x=>x.id===id);$('#bookTtl').textContent=bb.title+'  '+bb.sub;
@@ -506,9 +508,17 @@ function renderPN(){
   $('#numArea').querySelectorAll('.nb').forEach(b=>b.onclick=()=>toggle(b.dataset.k));
   S._pages=pages;
 }
+/* 큰 PDF는 통째로 읽지 않고 필요한 부분만 읽어서 엽니다(연결 속도) */
+async function openPdf(blob){
+  try{
+    const len=blob.size,head=new Uint8Array(await blob.slice(0,Math.min(len,65536)).arrayBuffer());
+    const tr=new pdfjsLib.PDFDataRangeTransport(len,head);
+    tr.requestDataRange=(b,e)=>{blob.slice(b,Math.min(e,len)).arrayBuffer().then(buf=>tr.onDataRange(b,new Uint8Array(buf)),()=>{})};
+    return await pdfjsLib.getDocument({range:tr,length:len,disableAutoFetch:true,disableStream:true,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise}
+  catch(e){return await pdfjsLib.getDocument({url:URL.createObjectURL(blob),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise}}
 async function setDoc(k,blob,store=true){
-  const url=URL.createObjectURL(blob);if(S.docs[k])S.docs[k]._dead=true;
-  try{S.docs[k]=await pdfjsLib.getDocument({url,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;S.docs[k]._blob=blob}catch(e){toast('PDF를 열 수 없습니다');return}
+  if(S.docs[k])S.docs[k]._dead=true;
+  try{S.docs[k]=await openPdf(blob);S.docs[k]._blob=blob}catch(e){toast('PDF를 열 수 없습니다');return}
   if(store)await idbSet(S.bookId+':'+k,blob);
   cache.clear();dropCrops();chips();
 }
@@ -857,9 +867,9 @@ async function docFor(bid,kind){
   const k=bid+':'+kind;if(DOCS[k]!==undefined)return DOCS[k];
   if(bid===S.bookId&&S.docs[kind])return S.docs[kind];
   const blob=await idbGet(k);if(!blob)return DOCS[k]=null;
-  try{DOCS[k]=await pdfjsLib.getDocument({url:URL.createObjectURL(blob),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;DOCS[k]._blob=blob}catch(e){DOCS[k]=null}return DOCS[k]}
+  try{DOCS[k]=await openPdf(blob);DOCS[k]._blob=blob}catch(e){DOCS[k]=null}return DOCS[k]}
 S.sim={on:false,cnt:2,books:null,skip:{},have:{}};
-async function simHave(){for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=!!(await idbGet(b.id+':q'))}
+async function simHave(){await (window._metaP||loadMeta());for(const b of BOOKS)if(b.sub===bmeta(S.bookId).sub&&b.id!==S.bookId)S.sim.have[b.id]=await idbHas(b.id+':q')}
 function hasUnits(id){return !!(UST[id]||USEC[id]||UNUM[id])}
 function simPicks(){const all=simPicksAll(),mx=+(dz().max||0);if(!mx)return all;let room=mx-(S.simOnly?0:sortKeys().length);
   const out=all.map(x=>({wk:x.wk,u:x.u,picks:[]}));if(room<=0)return out;
