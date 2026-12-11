@@ -380,7 +380,15 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B (22개정)',sub:'중1-1',grade:'중1',f
 {id:'ncf-2-2',title:'내신콘서트 기말고사 기출 (15개정)',sub:'중2-2',grade:'중2',file:'books/ncf-2-2.json'},
 {id:'ncf-3-1',title:'내신콘서트 기말고사 기출 (15개정)',sub:'중3-1',grade:'중3',file:'books/ncf-3-1.json'},
 {id:'ncm-3-2',title:'내신콘서트 중간고사 기출 (15개정)',sub:'중3-2',grade:'중3',file:'books/ncm-3-2.json'},
-{id:'ncf-3-2',title:'내신콘서트 기말고사 기출 (15개정)',sub:'중3-2',grade:'중3',file:'books/ncf-3-2.json'}];
+{id:'ncf-3-2',title:'내신콘서트 기말고사 기출 (15개정)',sub:'중3-2',grade:'중3',file:'books/ncf-3-2.json'},
+{id:'ncm22-1-2',title:'내신콘서트 중간고사 기출 (22개정)',sub:'중1-2',grade:'중1',file:'books/ncm22-1-2.json'},
+{id:'ncd22-1-2m',title:'내신콘서트 중간고사 대비 (22개정)',sub:'중1-2',grade:'중1',file:'books/ncd22-1-2m.json'},
+{id:'ncd22-1-2f',title:'내신콘서트 기말고사 대비 (22개정)',sub:'중1-2',grade:'중1',file:'books/ncd22-1-2f.json'},
+{id:'ncm22-2-2',title:'내신콘서트 중간고사 기출 (22개정)',sub:'중2-2',grade:'중2',file:'books/ncm22-2-2.json'},
+{id:'ncf22-2-2',title:'내신콘서트 기말고사 기출 (22개정)',sub:'중2-2',grade:'중2',file:'books/ncf22-2-2.json'},
+{id:'ncf22-2-2x',title:'내신콘서트 기말고사 기출 부록 (22개정)',sub:'중2-2',grade:'중2',file:'books/ncf22-2-2x.json'},
+{id:'ncf22-3-2',title:'내신콘서트 기말고사 기출 (22개정)',sub:'중3-2',grade:'중3',file:'books/ncf22-3-2.json'},
+{id:'ncf22-3-2x',title:'내신콘서트 기말고사 기출 부록 (22개정)',sub:'중3-2',grade:'중3',file:'books/ncf22-3-2x.json'}];
 function secName(d,sid){const t=d&&d.sections[sid-1]&&d.sections[sid-1].tag;return t||sid+'구간'}
 function nmOf(d,sec,n){const x=d&&d.sections[sec-1];return (x&&x.nm&&x.nm[n])||(n+'번')}
 function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+' '+nmOf(S.book,sec,n)}
@@ -423,6 +431,14 @@ const PAT={'ssenB-3-2':[['쎈B','3-2','(22개정)'],['베이직','교사용','�
 'ncf-3-1':[['내신콘서트','기말고사','기출문제집','3-1'],['빠른정답','부록','대비','22개정','2025']],
 'ncm-3-2':[['내신콘서트','중간고사','기출문제집','3-2'],['빠른정답','부록','대비','22개정','2025']],
 'ncf-3-2':[['내신콘서트','기말고사','기출문제집','3-2'],['빠른정답','부록','대비','22개정','2025']],
+'ncm22-1-2':[['내신콘서트','중간고사','기출문제집','1-2','22개정'],['빠른정답','부록','교사용']],
+'ncd22-1-2m':[['내신콘서트','1-2','중간고사대비'],['빠른정답','부록','교사용','15개정']],
+'ncd22-1-2f':[['내신콘서트','1-2','기말고사대비'],['빠른정답','부록','교사용','15개정']],
+'ncm22-2-2':[['내신콘서트','중간고사','기출문제집','2-2','22개정'],['빠른정답','부록','교사용']],
+'ncf22-2-2':[['내신콘서트','2-2','기말고사','2025'],['빠른정답','부록']],
+'ncf22-2-2x':[[['내신콘서트','2-2','기말고사','2025','부록'],['빠른정답']],[['내신콘서트','2-2','기말고사','2025','해설'],['빠른정답','부록']]],
+'ncf22-3-2':[['내신콘서트','3-2','기말고사','2025'],['빠른정답','부록']],
+'ncf22-3-2x':[[['내신콘서트','3-2','기말고사','2025','부록'],['빠른정답']],[['내신콘서트','3-2','기말고사','2025','해설'],['빠른정답','부록']]],
 'rpm-2-2':[['RPM','2-2'],['빠른정답','빠른답']],
 'gojaeng-1-1':[['고쟁이','1-1'],[]],'gojaeng-1-2':[['고쟁이','1-2'],[]],'sumae-2-1':[['수매씽','2-1'],['워크북']],'sumae-2-2':[['수매씽','2-2'],['워크북']],'gojaeng-2-1':[['고쟁이','2-1'],[]],'gojaeng-2-2':[['고쟁이','2-2'],[]],'ncheck-1-2':[['유형체크N제','1-2'],['중단원','실전']],'ncheck-2-1':[['유형체크N제','2-1'],['중단원','실전']],'ncheck-2-2':[['유형체크N제','2-2'],['중단원','실전']]};
 let DIRMAP={},DIRH=null,DIRPERM='none';
@@ -432,8 +448,9 @@ async function scanDir(h,depth){
     if(e.kind==='directory'){if(depth<2)await scanDir(e,depth+1);continue}
     if(!/\.pdf$/i.test(name))continue;
     const nn=name.replace(/[\s_]/g,'');
-    for(const b of BOOKS){const pt=PAT[b.id];if(!pt)continue;
-      if(pt[0].every(t=>nn.includes(t))&&!pt[1].some(t=>nn.includes(t))){const k=kindOf(nn,b.id);DIRMAP[b.id]=DIRMAP[b.id]||{};if(!DIRMAP[b.id][k])DIRMAP[b.id][k]=e}}}}
+    for(const b of BOOKS){const P0=PAT[b.id];if(!P0)continue;
+      const pt=(Array.isArray(P0[0][0])?P0:[P0]).find(p=>p[0].every(t=>nn.includes(t))&&!p[1].some(t=>nn.includes(t)));
+      if(pt){const k=kindOf(nn,b.id);DIRMAP[b.id]=DIRMAP[b.id]||{};if(!DIRMAP[b.id][k])DIRMAP[b.id][k]=e}}}}
 async function dirInit(){
   if(!window.showDirectoryPicker){$('#dirBar').style.display='none';return}
   $('#dirBar').style.display='';
