@@ -515,14 +515,18 @@ async function setDoc(k,blob,store=true){
   if(S.docs[k])S.docs[k]._dead=true;
   try{S.docs[k]=await openPdf(blob);S.docs[k]._blob=blob}catch(e){toast('PDF를 열 수 없습니다');return}
   if(store)await idbSet(S.bookId+':'+k,blob);
-  cache.clear();dropCrops();chips();
+  cache.clear();dropCrops();chips();if(k==='s'&&S.book&&SOFF[S.bookId]){try{buildIdx()}catch(e){}}
 }
 function chips(){
   for(const k of ['q','s']){const c=$(k==='q'?'#chipQ':'#chipS'),d=S.docs[k];
     c.textContent=d?(k==='q'?'문제 ':'해설 ')+d.numPages+'쪽':(k==='q'?'문제 파일 없음':'해설 파일 없음');c.className='chip'+(d?' ok':'')}
 }
 /* 위치 색인 */
-function eff(kind,sec,n){const key=sec+':'+n,t=S.book.sections[sec-1];return S.ovr[kind][key]||(t&&t[kind]&&t[kind][n])||null}
+/* 해설 PDF 쪽수가 다른 판본(표지 쪽 유무)이면 기본 위치의 쪽을 보정: {교재id:{PDF 쪽수:보정값}} */
+const SOFF={'lssen-1-1':{104:-2}};
+function sOff(bid,doc){const m=SOFF[bid];return m&&doc&&m[doc.numPages]||0}
+function shiftSegs(v,o){return o&&v?v.map(sg=>[sg[0]+o].concat(sg.slice(1))):v}
+function eff(kind,sec,n){const key=sec+':'+n,t=S.book.sections[sec-1];if(S.ovr[kind][key])return S.ovr[kind][key];const v=(t&&t[kind]&&t[kind][n])||null;return kind==='s'?shiftSegs(v,sOff(S.bookId,S.docs.s)):v}
 let IDX={q:{},s:{}};
 function buildIdx(){
   IDX={q:{},s:{}};UI={};UK={};
@@ -721,7 +725,7 @@ function setTab(){$('#tabQ').classList.toggle('on',S.mode==='q');$('#tabS').clas
 /* PDF 만들기 */
 function leadOf(d,kind,sec,n){const s=d&&d.sections[sec-1];return kind==='q'&&s&&s.lead&&s.lead[n]||[]}
 async function cropItem(kind,key){const[sec,n]=key.split(':'),segs=eff(kind,+sec,n);if(!segs||!S.docs[kind])return null;return cropSegs(S.docs[kind],S.bookId+kind,leadOf(S.book,kind,+sec,n).concat(segs))}
-async function cropSim(bid,kind,key){const[sec,n]=key.split(':'),segs=effOf(bid,kind,+sec,n),doc=await docFor(bid,kind);if(!segs||!doc)return null;return cropSegs(doc,bid+kind,leadOf(BK[bid],kind,+sec,n).concat(segs))}
+async function cropSim(bid,kind,key){const[sec,n]=key.split(':'),doc=await docFor(bid,kind),segs=effOf(bid,kind,+sec,n);if(!segs||!doc)return null;return cropSegs(doc,bid+kind,leadOf(BK[bid],kind,+sec,n).concat(segs))}
 async function cropSegs(doc,tag,segs){
   const parts=[];
   for(const sg of segs){const c=await renderDoc(doc,tag,sg[0],2.6),W=c.width,H=c.height;
@@ -850,7 +854,7 @@ function unitOfBook(bid,sec,page,n){
   if(UNUM[bid]&&n!==undefined)return UNUM[bid].map[numUnit(bid,n)];
   if(USEC[bid])return USEC[bid][sec-1];
   const t=UST[bid];let u=0;t.s.forEach((st,i)=>{if(page>=st+t.off)u=i});return t.map?t.map[u]:u}
-function effOf(bid,kind,sec,n){const o=((S.data.ovr[bid]||{})[kind]||{})[sec+':'+n];return o||(BK[bid]&&BK[bid].sections[sec-1][kind][n])||null}
+function effOf(bid,kind,sec,n){const o=((S.data.ovr[bid]||{})[kind]||{})[sec+':'+n];if(o)return o;const v=(BK[bid]&&BK[bid].sections[sec-1][kind][n])||null;return kind==='s'?shiftSegs(v,sOff(bid,bid===S.bookId?S.docs.s:DOCS[bid+':s'])):v}
 function unitIndex(bid){
   if(UI[bid])return UI[bid];const d=BK[bid],units=[],uk={},sk={},si={};if(!d){return UI[bid]=units}
   d.sections.forEach(sec=>{const nums=new Set(Object.keys(sec.q));const ov=((S.data.ovr[bid]||{}).q)||{};
