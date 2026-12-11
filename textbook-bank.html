@@ -389,6 +389,7 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B (22개정)',sub:'중1-1',grade:'중1',f
 {id:'ncf22-2-2x',title:'내신콘서트 기말고사 기출 부록 (22개정)',sub:'중2-2',grade:'중2',file:'books/ncf22-2-2x.json'},
 {id:'ncf22-3-2',title:'내신콘서트 기말고사 기출 (22개정)',sub:'중3-2',grade:'중3',file:'books/ncf22-3-2.json'},
 {id:'ncf22-3-2x',title:'내신콘서트 기말고사 기출 부록 (22개정)',sub:'중3-2',grade:'중3',file:'books/ncf22-3-2x.json'}];
+const TORD={};BOOKS.forEach(b=>{if(!(b.title in TORD))TORD[b.title]=Object.keys(TORD).length});
 function secName(d,sid){const t=d&&d.sections[sid-1]&&d.sections[sid-1].tag;return t||sid+'구간'}
 function nmOf(d,sec,n){const x=d&&d.sections[sec-1];return (x&&x.nm&&x.nm[n])||(n+'번')}
 function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+' '+nmOf(S.book,sec,n)}
@@ -512,7 +513,7 @@ async function renderHome(light){
   $('#gradeBar').innerHTML=[['전체','all'],['중1','중1'],['중2','중2'],['중3','중3']].map(([t,v])=>`<button data-g="${v}" class="${v===g?'on':''}">${t}</button>`).join('');
   $('#gradeBar').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.grade=b.dataset.g;renderHome(true)});
   await loadMeta();if(!light&&window.showDirectoryPicker)renderDir();
-  const list=BOOKS.filter(b=>(g==='all'||b.grade===g)&&(!q||(b.title+' '+b.sub).replace(/\s/g,'').includes(q.replace(/\s/g,''))));
+  const list=BOOKS.filter(b=>(g==='all'||b.grade===g)&&(!q||(b.title+' '+b.sub).replace(/\s/g,'').includes(q.replace(/\s/g,'')))).sort((a,b)=>(TORD[a.title]-TORD[b.title])||(a.sub<b.sub?-1:a.sub>b.sub?1:0));
   $('#bkCnt').textContent=(g==='all'&&!q)?`총 ${BOOKS.length}개 교재`:`${list.length}개 / 총 ${BOOKS.length}개 교재`;
   $('#bookList').innerHTML=list.map(b=>{const d=BK[b.id];let n=0,u='';
     if(d){d.sections.forEach(s=>n+=Object.keys(s.q).length);u=d.single?'':d.sections.length+(d.sections[0].tag?'구간 · ':'단원 · ')}
