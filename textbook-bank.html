@@ -371,9 +371,12 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B (22개정)',sub:'중1-1',grade:'중1',f
 {id:'nsc-2-1',title:'내신콘서트 파이널 (15개정)',sub:'중2-1',grade:'중2',file:'books/nsc-2-1.json'},
 {id:'nsc-2-2',title:'내신콘서트 파이널 (15개정)',sub:'중2-2',grade:'중2',file:'books/nsc-2-2.json'},
 {id:'nsc-3-1',title:'내신콘서트 파이널 (15개정)',sub:'중3-1',grade:'중3',file:'books/nsc-3-1.json'},
-{id:'nsc-3-2',title:'내신콘서트 파이널 (15개정)',sub:'중3-2',grade:'중3',file:'books/nsc-3-2.json'}];
+{id:'nsc-3-2',title:'내신콘서트 파이널 (15개정)',sub:'중3-2',grade:'중3',file:'books/nsc-3-2.json'},
+{id:'ncm-1-1',title:'내신콘서트 중간고사 기출 (22개정)',sub:'중1-1',grade:'중1',file:'books/ncm-1-1.json'},
+{id:'ncf-1-1',title:'내신콘서트 기말고사 기출 (15개정)',sub:'중1-1',grade:'중1',file:'books/ncf-1-1.json'}];
 function secName(d,sid){const t=d&&d.sections[sid-1]&&d.sections[sid-1].tag;return t||sid+'구간'}
-function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+' '+n+'번'}
+function nmOf(d,sec,n){const x=d&&d.sections[sec-1];return (x&&x.nm&&x.nm[n])||(n+'번')}
+function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+' '+nmOf(S.book,sec,n)}
 const $=s=>document.querySelector(s);
 const S={book:null,bookId:null,docs:{q:null,s:null},mode:'q',page:1,ovr:{q:{},s:{}},fix:false,student:'',data:{}};
 const LS='ohdap.v1';
@@ -404,6 +407,8 @@ const PAT={'ssenB-3-2':[['쎈B','3-2','(22개정)'],['베이직','교사용','�
 'rpm-3-1':[['RPM','3-1'],['빠른정답','빠른답']],
 'rpm-3-2':[['RPM','3-2'],['빠른정답','빠른답']],
 'nsc-1-1':[['내신콘서트','파이널','중1-1'],[]],'nsc-2-1':[['내신콘서트','파이널','중2-1'],[]],'nsc-2-2':[['내신콘서트','파이널','중2-2'],[]],'nsc-3-1':[['내신콘서트','파이널','중3-1'],[]],'nsc-3-2':[['내신콘서트','파이널','중3-2'],[]],
+'ncm-1-1':[['내신콘서트','중간고사','기출문제집','1-1'],['빠른정답','부록','교사용','대비']],
+'ncf-1-1':[['내신콘서트','기말고사','기출문제집','1-1'],['빠른정답','부록','대비','22개정','2025']],
 'rpm-2-2':[['RPM','2-2'],['빠른정답','빠른답']],
 'gojaeng-1-1':[['고쟁이','1-1'],[]],'gojaeng-1-2':[['고쟁이','1-2'],[]],'sumae-2-1':[['수매씽','2-1'],['워크북']],'sumae-2-2':[['수매씽','2-2'],['워크북']],'gojaeng-2-1':[['고쟁이','2-1'],[]],'gojaeng-2-2':[['고쟁이','2-2'],[]],'ncheck-1-2':[['유형체크N제','1-2'],['중단원','실전']],'ncheck-2-1':[['유형체크N제','2-1'],['중단원','실전']],'ncheck-2-2':[['유형체크N제','2-2'],['중단원','실전']]};
 let DIRMAP={},DIRH=null,DIRPERM='none';
@@ -867,7 +872,7 @@ function unitIndex(bid){
     for(const k in ov){const[a,b]=k.split(':');if(+a===sec.id)nums.add(b)}
     [...nums].map(Number).sort((x,y)=>x-y).forEach(n=>{const g=effOf(bid,'q',sec.id,n);if(!g)return;const u=unitOfBook(bid,sec.id,g[0][0],n),key=sec.id+':'+n;(units[u]=units[u]||[]).push(key);uk[key]=u;const sb=subOf(bid,sec.id,n);if(sb!==null){sk[key]=sb;(si[sb]=si[sb]||[]).push(key)}})});
   UK[bid]=uk;SK[bid]=sk;SI[bid]=si;return UI[bid]=units}
-function labOf(bid,key){const[s,n]=key.split(':');return (BK[bid]&&BK[bid].single)?n+'번':secName(BK[bid],+s)+' '+n+'번'}
+function labOf(bid,key){const[s,n]=key.split(':');return (BK[bid]&&BK[bid].single)?n+'번':secName(BK[bid],+s)+' '+nmOf(BK[bid],+s,n)}
 async function docFor(bid,kind){
   const k=bid+':'+kind;if(DOCS[k]!==undefined)return DOCS[k];
   if(bid===S.bookId&&S.docs[kind])return S.docs[kind];
@@ -911,7 +916,7 @@ function renderGrade(){
   const st=$('#gRows').scrollTop;
   $('#gTtl').textContent=`${htitle(e)} · 채점`;
   const rowH=(k,name,page,extra,sim)=>{const r=e.res[k];return `<div class="gr${sim?' simr':''}"><span>${sim?'<span class="stag">유사</span>':''}<b>${name}</b> <span class="hint">${page}</span>${extra}</span><span class="bt"><button class="o${r==='o'?' on':''}" data-k="${esc(k)}" data-v="o">맞음</button><button class="x2${r==='x'?' on':''}" data-k="${esc(k)}" data-v="x">틀림</button></span></div>`};
-  $('#gRows').innerHTML=e.keys.map(k=>{const[s,n]=k.split(':'),p=same?firstPage('q',k):null,nm=single?n+'번':secName(BK[e.bookId||S.bookId],+s)+' '+n+'번';
+  $('#gRows').innerHTML=e.keys.map(k=>{const[s,n]=k.split(':'),p=same?firstPage('q',k):null,nm=single?n+'번':secName(BK[e.bookId||S.bookId],+s)+' '+nmOf(BK[e.bookId||S.bookId],+s,n);
     const sims=((e.sim||[]).find(x=>x.wk===k)||{p:[]}).p.map(p=>{const b=bmeta(p.bid)||{title:''};return rowH('~'+p.bid+'|'+p.key,esc(b.title+' '+labOf(p.bid,p.key)),'','',1)}).join('');
     if(e.simOnly)return `<div class="gr base"><span><b>${nm}</b> <span class="hint">에서 나온 유사 문제</span></span></div>`+sims;
     return rowH(k,nm,p?'p.'+ppl(p,e.bookId||S.bookId):'',pastMarks(h,e,k),0)+sims}).join('');
