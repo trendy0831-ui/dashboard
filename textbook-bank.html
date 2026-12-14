@@ -397,7 +397,8 @@ const BOOKS=[{id:'ssenB-1-1',title:'쎈B (22개정)',sub:'중1-1',grade:'중1',f
 {id:'bbm15-3-2',title:'백발백중 중간고사 기출 (15개정)',sub:'중3-2',grade:'중3',file:'books/bbm15-3-2.json'},
 {id:'bbd15-3-2',title:'백발백중 기말고사 대비 (15개정)',sub:'중3-2',grade:'중3',file:'books/bbd15-3-2.json'},
 {id:'bbm22-2-2',title:'백발백중 중간고사 기출 (22개정)',sub:'중2-2',grade:'중2',file:'books/bbm22-2-2.json'},
-{id:'bbf22-2-2',title:'백발백중 기말고사 기출 (22개정)',sub:'중2-2',grade:'중2',file:'books/bbf22-2-2.json'}];
+{id:'bbf22-2-2',title:'백발백중 기말고사 기출 (22개정)',sub:'중2-2',grade:'중2',file:'books/bbf22-2-2.json'},
+{id:'ccbn-1-2',title:'체크체크 베이직N제 (22개정)',sub:'중1-2',grade:'중1',file:'books/ccbn-1-2.json'}];
 const TORD={};BOOKS.forEach(b=>{if(!(b.title in TORD))TORD[b.title]=Object.keys(TORD).length});
 function secName(d,sid){const t=d&&d.sections[sid-1]&&d.sections[sid-1].tag;return t||sid+'구간'}
 function nmOf(d,sec,n){const x=d&&d.sections[sec-1];return (x&&x.nm&&x.nm[n])||(n+'번')}
