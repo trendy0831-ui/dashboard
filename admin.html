@@ -1009,6 +1009,53 @@
   #adminLogin .al-btn:disabled{opacity:.65;cursor:default;}
   .logout-btn{display:none;}
   html.admin-authed .logout-btn{display:flex;}
+  /* ===================== 특강·추가 수업 (2026-12-25) ===================== */
+  .sp-sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 12px;padding-top:18px;border-top:1px solid var(--line);}
+  .sp-sec:first-child{margin-top:0;padding-top:0;border-top:none;}
+  .sp-sec b{font-size:15px;font-weight:800;color:var(--teal-dark);}
+  .sp-sec .sp-sum{font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+  .sp-sec button{margin-left:auto;}
+  .sp-btn{border:1px solid var(--teal);background:var(--card);color:var(--teal-dark);border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .sp-btn.main{background:var(--teal);color:#fff;}
+  .sp-card{border-left:5px solid var(--teal);}
+  .sp-kind{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;background:var(--teal);color:#fff;white-space:nowrap;}
+  .sp-chips{display:flex;gap:5px;align-items:center;flex-shrink:0;}
+  .sp-seg{display:flex;border:1px solid var(--teal);border-radius:9px;overflow:hidden;background:var(--card);}
+  .sp-seg.unchecked{border-style:dashed;}
+  .sp-seg button{flex:1;height:36px;border:none;background:transparent;font-family:inherit;font-size:13.5px;color:var(--ink-soft);cursor:pointer;}
+  .sp-seg button + button{border-left:1px solid var(--line);}
+  .sp-seg button.on{background:var(--teal);color:#fff;font-weight:700;}
+  .sp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--ink-soft);font-weight:600;min-height:26px;}
+  .sp-mini{border:1px dashed var(--teal);background:var(--soft);color:var(--teal-dark);border-radius:7px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+  .sp-link{border:none;background:none;color:var(--ink-soft);font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:4px 0;}
+  .sp-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:12px;border:1px dashed var(--teal);border-radius:10px;font-size:13px;color:var(--ink-soft);align-items:center;}
+  .tu-tabs{display:flex;justify-content:center;gap:0;max-width:360px;margin:0 auto 18px;border:1px solid var(--teal);border-radius:10px;overflow:hidden;}
+  .tu-tabs button{flex:1;border:none;background:var(--card);color:var(--teal-dark);font-size:14px;font-weight:700;padding:10px 8px;cursor:pointer;font-family:inherit;}
+  .tu-tabs button.on{background:var(--teal);color:#fff;}
+  .sp-feehead{max-width:820px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .sp-dates{display:flex;flex-wrap:wrap;gap:6px;}
+  .sp-dates span{font-size:12px;font-weight:600;border-radius:7px;padding:4px 9px;background:var(--soft);color:var(--teal-dark);}
+  .sp-dates span.none{background:var(--paper);color:var(--ink-soft);border:1px solid var(--line);}
+  .sp-info{font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin-top:10px;}
+  #spModal{display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;padding:16px;background:rgba(20,30,26,.45);}
+  #spModal.open{display:flex;}
+  #spModal .sp-box{background:var(--card);width:560px;max-width:100%;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;}
+  #spModal .sp-mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 10px;}
+  #spModal .sp-mh h2{margin:0;font-size:19px;font-weight:800;}
+  #spModal .sp-x{border:none;background:none;font-size:24px;line-height:1;color:var(--ink-soft);cursor:pointer;}
+  #spModal form{padding:4px 22px 20px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:13px 12px;}
+  #spModal .w{grid-column:1/-1;}
+  #spModal .f > span,#spModal label > span{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:5px;}
+  #spModal input,#spModal select{width:100%;box-sizing:border-box;height:42px;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;font-size:14.5px;color:var(--ink);font-family:inherit;}
+  #spModal input:focus,#spModal select:focus{outline:none;border-color:var(--teal);}
+  #spModal .sp-opt{display:flex;border:1.5px solid var(--teal);border-radius:8px;overflow:hidden;height:42px;box-sizing:border-box;}
+  #spModal .sp-opt button{flex:1;border:none;background:#fff;color:var(--teal-dark);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+  #spModal .sp-opt button.on{background:var(--teal);color:#fff;}
+  #spModal .sp-err{display:none;font-size:13px;font-weight:700;color:var(--teal-dark);background:var(--soft);border-radius:8px;padding:9px 11px;}
+  #spModal .sp-err.show{display:block;}
+  #spModal .sp-submit{height:46px;border:none;border-radius:10px;background:var(--teal);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
+  #spModal small{display:block;font-size:12px;color:var(--ink-soft);margin-top:4px;}
+  @media (max-width:560px){ #spModal form{grid-template-columns:1fr;} }
   /* ===================== 휴강일 (2026-10-27) ===================== */
   .cl-chip{display:inline-block;font-size:10.5px;font-weight:700;line-height:1;border-radius:999px;padding:3px 7px;margin-top:2px;}
   .cl-chip.off{background:var(--line);color:var(--teal-dark);}
@@ -1290,6 +1337,30 @@
       <div class="cm-sec">직접 추가한 전체 휴강일</div>
       <div id="closureCustomList"></div>
     </div>
+  </div>
+</div>
+<!-- ===================== 특강·추가 수업 등록 (2026-12-25) ===================== -->
+<div id="spModal" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+  <div class="sp-box">
+    <div class="sp-mh"><h2 id="spTitle">특강 등록</h2><button type="button" class="sp-x" id="spClose" aria-label="닫기">×</button></div>
+    <form id="spForm" novalidate>
+      <label class="w"><span>학생</span><select id="spStu"></select></label>
+      <label class="sp-new"><span>이름</span><input id="spNewName" maxlength="20"></label>
+      <label class="sp-new"><span>학교 · 학년</span><input id="spNewMeta" maxlength="30" placeholder="예: 동도중 / 1학년"></label>
+      <div class="f"><span>구분</span><div class="sp-opt" id="spKind"><button type="button" data-v="특강">특강</button><button type="button" data-v="추가">추가 수업</button></div></div>
+      <div class="f"><span>방식</span><div class="sp-opt" id="spMode"><button type="button" data-v="1:1">1:1</button><button type="button" data-v="소그룹">소그룹</button></div></div>
+      <label class="w"><span>수업 이름 (학부모 리포트에 보여요)</span><input id="spName" maxlength="40"></label>
+      <label><span>총 회차</span><input id="spTotal" type="number" min="1" max="200" inputmode="numeric" placeholder="예: 8"></label>
+      <label><span>회차 전체 수업료 (원)</span><input id="spFee" type="number" min="0" step="10000" inputmode="numeric"></label>
+      <div class="f w"><span>요일</span><div class="sp-opt" id="spDays"><button type="button" data-v="월">월</button><button type="button" data-v="화">화</button><button type="button" data-v="수">수</button><button type="button" data-v="목">목</button><button type="button" data-v="금">금</button><button type="button" data-v="토">토</button><button type="button" data-v="일">일</button></div><small>요일을 비워 두면 출결 화면에서 날짜마다 직접 추가해요.</small></div>
+      <label><span>시작 시각</span><input id="spTime" type="time" step="600"></label>
+      <label><span>수업 시간</span><select id="spMin"><option value="90">90분 (초등)</option><option value="120">120분 (중·고등)</option><option value="60">60분</option><option value="150">150분</option><option value="180">180분</option></select></label>
+      <label><span>시작일 (비우면 오늘부터)</span><input id="spStart" type="date"></label>
+      <label><span>종료일 (선택)</span><input id="spEnd" type="date"></label>
+      <label class="w sp-edit"><span>요일·시각 변경 적용 시작일 (비우면 오늘부터)</span><input id="spEff" type="date"><small>그 전 날짜의 기록과 요일은 그대로 남아요.</small></label>
+      <div class="sp-err w" id="spErr" role="alert"></div>
+      <button type="submit" class="sp-submit w" id="spSubmit">등록하기</button>
+    </form>
   </div>
 </div>
 <div id="kakaoModal" role="dialog" aria-modal="true" aria-labelledby="kakaoTitle">
@@ -2918,7 +2989,8 @@ function refreshBundleSections(){
   return {
     roster: {action:'roster'},
     records: {action:'records', weekStart: ws, keepExtra:1},
-    homework: {action:'homework', weekStart: ws}
+    homework: {action:'homework', weekStart: ws},
+    specials: {action:'specials'}
   };
 }
 async function refreshDataRun(auto){
@@ -2939,6 +3011,7 @@ async function refreshDataRun(auto){
       }
     }catch(e){ /* 묶음 준비에 실패하면 아래 loadXxx 가 개별 요청으로 받는다 */ }
     await loadRoster();
+    await loadSpecials();
     // 묶음을 기다리는 사이에 출결·숙제를 저장했다면, 저장 전에 받아 둔 묶음 값은 버리고 서버에서 새로 받는다
     if(pendingSaveCount > 0){ primed.delete(apiParamKey(bundle.records)); primed.delete(apiParamKey(bundle.homework)); }
     await loadWeekData();
@@ -2949,6 +3022,7 @@ async function refreshDataRun(auto){
       populateStudentSelect();
       if(selectedStudent) { await loadMonthRecords(); renderCalendar(); }
       if(currentPage === 'dashboard') renderDashboard();
+      if(currentPage === 'tuition' && spFeeTab === 'special') renderSpecialFees();
     }
     setSyncStatus('ok');
   }catch(e){
@@ -3156,7 +3230,7 @@ async function gotoDate(d){
 }
 function stepDay(dir){
   let d = addDays(selectedDate, dir);
-  if(d.getDay() === 0 && !extrasOn(toDateStr(d)).length) d = addDays(d, dir);
+  if(d.getDay() === 0 && !extrasOn(toDateStr(d)).length && !specialsOn(toDateStr(d)).length) d = addDays(d, dir);
   return gotoDate(d);
 }
 datePick.onchange = async ()=>{
@@ -3169,9 +3243,290 @@ document.getElementById('prevWeek').onclick = ()=> stepDay(-1);
 document.getElementById('nextWeek').onclick = ()=> stepDay(1);
 document.getElementById('todayBtn').onclick = ()=>{
   const t = new Date();
-  if(t.getDay() === 0 && !extrasOn(toDateStr(t)).length) return gotoDate(addDays(t, 1)); // 일요일엔 수업이 없으니 다음 월요일로
+  if(t.getDay() === 0 && !extrasOn(toDateStr(t)).length && !specialsOn(toDateStr(t)).length) return gotoDate(addDays(t, 1)); // 일요일엔 수업이 없으니 다음 월요일로
   return gotoDate(t);
 };
+/* ============ 특강·추가 수업 (2026-12-25) ============
+   정규 출결(기록 시트)·정규 수강료(수강료 시트)와 완전히 따로 저장한다: 시트 「특강등록」「특강출석」「특강납부」.
+   모두 줄을 추가만 하는 방식이라 과거 기록이 지워지지 않는다. 서버는 같은 항목 중 ts가 가장 큰 줄을 현재 값으로 본다. */
+let spList = [];          // [{id,name,kind,title,mode,total,fee,minutes,start,end,sched:[{from,days,time}],pay,ts}]
+let spAtt = {};           // { "등록ID|날짜": {id,date,status,deduct,ts} }
+let spReady = false;      // 서버가 특강 기능을 지원하고, 한 번이라도 불러왔는지
+let spPickOpen = false, spFeeTab = 'regular', spShowOld = false, spLastTs = 0;
+const spOpenIds = new Set();
+const spDirty = {};       // 방금 저장해서 서버에 아직 안 보일 수 있는 값 (최대 60초 동안 화면 값을 지킨다)
+function spNextTs(){ spLastTs = Math.max(Date.now(), spLastTs + 1); return spLastTs; }
+function applySpecials(d){
+  if(!d || d.error || !Array.isArray(d.list) || !Array.isArray(d.att)) return false;
+  const list = d.list, att = {};
+  d.att.forEach(a=>{ att[a.id+'|'+a.date] = a; });
+  Object.keys(spDirty).forEach(k=>{
+    const x = spDirty[k];
+    if(Date.now() - x.at > 60000){ delete spDirty[k]; return; }
+    if(x.type === 'att'){ if(!att[x.key] || att[x.key].ts < x.val.ts) att[x.key] = x.val; }
+    else {
+      const i = list.findIndex(e=> e.id === x.key);
+      if(x.type === 'pay'){ if(i >= 0 && (!list[i].pay || list[i].pay.ts < x.val.ts)) list[i].pay = x.val; }
+      else if(x.type === 'reg'){
+        if(i < 0){ if(!x.val.cancelled) list.push(x.val); }
+        else if(x.val.cancelled) list.splice(i, 1);
+        else if(list[i].ts < x.val.ts) list[i] = { ...x.val, pay: list[i].pay };
+      }
+    }
+  });
+  spList = list; spAtt = att; spReady = true;
+  return true;
+}
+async function loadSpecials(){
+  try{ return applySpecials(await apiGet({action:'specials'})); }catch(e){ return false; }
+}
+function spIsCounted(a){ return a.status === 'present' || a.status === 'late' || (a.status === 'absent' && a.deduct !== false); }
+function spRecords(id){ return Object.values(spAtt).filter(a=> a.id === id && ['present','late','absent'].includes(a.status)).sort((a,b)=> a.date.localeCompare(b.date)); }
+function spUsed(id, untilDate){ return spRecords(id).filter(a=> spIsCounted(a) && (!untilDate || a.date <= untilDate)).length; }
+function spSchedAt(e, ds){
+  let cur = e.sched[0] || { days:'', time:'' };
+  e.sched.forEach(s=>{ if(s.from <= ds) cur = s; });
+  return cur;
+}
+function spIsDone(e){ return spUsed(e.id) >= e.total || !!(e.end && e.end < toDateStr(new Date())); }
+// 그날 보여줄 특강: 기록이 있거나 직접 추가한 날 + (휴강일이 아니고) 요일이 맞고 회차가 남은 날
+function specialsOn(ds){
+  const dow = dowK2[new Date(ds+'T00:00:00').getDay()];
+  return spList.map(e=>{
+    const a = spAtt[e.id+'|'+ds];
+    const sc = spSchedAt(e, ds);
+    if(a && a.status === 'skip') return null;
+    if(!(a && ['present','late','absent','planned'].includes(a.status))){
+      if(isClosedDate(ds) || ds < e.start || (e.end && ds > e.end) || !sc.days.includes(dow)) return null;
+      if(spUsed(e.id, toDateStr(addDays(new Date(ds+'T00:00:00'), -1))) >= e.total) return null;
+    }
+    const st = a && ['present','late','absent'].includes(a.status) ? a.status : 'normal';
+    return { e, time: sc.time, status: st, deduct: !a || a.deduct !== false };
+  }).filter(Boolean).sort((x,y)=> (x.time||'99').localeCompare(y.time||'99') || x.e.name.localeCompare(y.e.name,'ko'));
+}
+function spStudentMeta(name){
+  const s = studentInfoList.find(x=> x.name === name) || parseStudentEntry(rawNameFor(name));
+  return [s.school, s.grade].filter(Boolean).join(' · ');
+}
+// 정규 수업 없이 특강만 듣는 학생 — 정규 수강료 목록·미납 집계에서 뺀다
+function isSpecialOnly(name){
+  return spList.some(e=> e.name === name) && !rosterHistory.some(it=> it.name && parseStudentEntry(it.name).name === name);
+}
+function specialSectionHtml(ds){
+  if(!spReady || !spList.length) return '';
+  const items = specialsOn(ds);
+  const n = s=> items.filter(x=> x.status === s).length;
+  let html = `<div class="sp-sec"><b>특강 · 추가 수업</b>${items.length ? `<span class="sp-sum">출석 ${n('present')} · 지각 ${n('late')} · 결석 ${n('absent')} / ${items.length}명</span>` : '<span class="sp-sum">이 날은 없어요</span>'}<button type="button" class="sp-btn" data-sp-act="pick">${spPickOpen ? '닫기' : '+ 이 날 추가'}</button></div>`;
+  if(spPickOpen){
+    const shown = new Set(items.map(x=> x.e.id));
+    const rest = spList.filter(e=> !shown.has(e.id) && !spIsDone(e));
+    html += `<div class="sp-pick">${rest.length ? '누르면 이 날짜에 추가돼요 ' + rest.map(e=>`<button type="button" class="sp-btn" data-sp-act="plan" data-id="${escapeHtml(e.id)}" data-date="${ds}">${escapeHtml(e.name)} · ${escapeHtml(e.title || e.kind)}</button>`).join('') : '추가할 수 있는 특강이 없어요.'}<button type="button" class="sp-btn main" data-sp-act="new">새 특강 등록</button></div>`;
+  }
+  let last = null;
+  items.forEach(x=>{
+    if(x.time !== last){ html += (last === null ? '' : '</div>') + `<div class="time-label">${x.time || '시간 미정'}</div><div class="slot-group">`; last = x.time; }
+    const e = x.e, d = `data-id="${escapeHtml(e.id)}" data-date="${ds}"`;
+    const meta = spStudentMeta(e.name);
+    const btn = (st, lb)=>`<button type="button" class="${x.status === st ? 'on' : ''}" aria-pressed="${x.status === st}" data-sp-act="att" data-st="${st}" ${d}>${lb}</button>`;
+    const right = x.status === 'absent' ? `<button type="button" class="sp-mini" data-sp-act="deduct" ${d} title="누르면 바뀌어요">${x.deduct ? '회차 차감' : '회차 유지'} ⇄</button>`
+      : x.status === 'normal' ? `<button type="button" class="sp-link" data-sp-act="skip" ${d}>이 날 빼기</button>` : '';
+    html += `<div class="slot-card sp-card"><div class="slot-top"><span><span class="slot-name">${escapeHtml(e.name)}</span>${meta ? ` <span class="slot-meta">${escapeHtml(meta)}</span>` : ''}</span><span class="sp-chips"><span class="sp-kind">${e.kind}</span><span class="sess-chip">${spUsed(e.id, ds)}/${e.total}회</span></span></div>
+      <div class="sp-seg${x.status === 'normal' ? ' unchecked' : ''}" role="group" aria-label="특강 출결 상태">${btn('present','출석')}${btn('late','지각')}${btn('absent','결석')}</div>
+      <div class="sp-foot"><span>${escapeHtml(e.mode)}${e.minutes ? ` · ${e.minutes}분` : ''}</span>${right}</div></div>`;
+  });
+  if(last !== null) html += '</div>';
+  return html;
+}
+function spRerender(){
+  if(!editMode && !openAttKey && !openStatusKey && !openHwMemoKey && !openMakeupDateKey) renderCardView(); else renderUnchecked();
+  if(currentPage === 'tuition' && spFeeTab === 'special') renderSpecialFees();
+}
+// 저장(no-cors라 응답을 못 읽음) → 서버 값을 다시 받아 정말 저장됐는지 확인. 안 보이면 한 번 더 보낸다(같은 ts라 중복되지 않는다).
+async function spSave(action, record, isSaved){
+  pendingSaveCount++;
+  let ok = false;
+  try{
+    for(let i=0; i<2 && !ok; i++){
+      try{ await apiPost({ action, record }); }catch(e){ if(e && e.message === 'auth') break; }
+      for(let k=0; k<2 && !ok; k++){
+        await new Promise(r=>setTimeout(r, 1500));
+        try{ const d = await apiGet({action:'specials'}); ok = !!(d && Array.isArray(d.list) && isSaved(d)); if(ok) applySpecials(d); }catch(e){}
+      }
+    }
+  } finally { pendingSaveCount--; }
+  if(!ok) showSaveFailToast('특강 저장을 확인하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+  return ok;
+}
+async function spSetAtt(id, date, status, deduct){
+  const e = spList.find(x=> x.id === id); if(!e) return;
+  const val = { id, date, status, deduct: deduct !== false, ts: spNextTs() };
+  const key = id+'|'+date;
+  spAtt[key] = val; spDirty['att'+key] = { type:'att', key, val, at: Date.now() };
+  spRerender();
+  await spSave('saveSpecialAttendance', { ...val, name: e.name }, d=> d.att.some(a=> a.id === id && a.date === date && a.ts >= val.ts));
+}
+async function spSetPay(id, status, paidDate){
+  const e = spList.find(x=> x.id === id); if(!e) return;
+  const val = { status, paidDate: status === '완납' ? paidDate : '', ts: spNextTs() };
+  e.pay = val; spDirty['pay'+id] = { type:'pay', key:id, val, at: Date.now() };
+  spRerender();
+  await spSave('saveSpecialPayment', { id, name: e.name, ...val }, d=> d.list.some(x=> x.id === id && x.pay && x.pay.ts >= val.ts));
+}
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest ? ev.target.closest('[data-sp-act]') : null;
+  if(!b) return;
+  const act = b.dataset.spAct, id = b.dataset.id, date = b.dataset.date;
+  const cur = spAtt[id+'|'+date];
+  const e = spList.find(x=> x.id === id);
+  if(act === 'pick'){ spPickOpen = !spPickOpen; renderCardView(); }
+  else if(act === 'new') openSpecialModal(null, false, currentPage === 'attendance' ? toDateStr(selectedDate) : '');
+  else if(act === 'plan'){ spPickOpen = false; spSetAtt(id, date, 'planned'); }
+  else if(act === 'skip') spSetAtt(id, date, 'skip');
+  // 이미 선택된 칸을 다시 누르면 미체크. 'planned'로 두어 요일이 아닌 날에 추가한 카드도 사라지지 않게 한다.
+  else if(act === 'att') spSetAtt(id, date, cur && cur.status === b.dataset.st ? 'planned' : b.dataset.st);
+  else if(act === 'deduct') spSetAtt(id, date, 'absent', cur && cur.deduct === false);
+  else if(act === 'tab'){ spFeeTab = b.dataset.v; renderTuitionPage(); }
+  else if(act === 'old'){ spShowOld = !spShowOld; renderSpecialFees(); }
+  else if(act === 'pay') spSetPay(id, '완납', toDateStr(new Date()));
+  else if(act === 'unpay'){ if(window.confirm(`${e.name} 학생의 특강 결제를 취소할까요?`)) spSetPay(id, '미납', ''); }
+  else if(act === 'open'){ spOpenIds.has(id) ? spOpenIds.delete(id) : spOpenIds.add(id); renderSpecialFees(); }
+  else if(act === 'edit') openSpecialModal(e, false);
+  else if(act === 'again') openSpecialModal(e, true);
+  else if(act === 'cancel'){ if(window.confirm(`${e.name} 학생의 특강 등록을 취소할까요?`)) spCancel(e); }
+});
+document.addEventListener('keydown', ev=>{
+  if((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.tl-head[data-sp-act]')){ ev.preventDefault(); ev.target.click(); }
+  if(ev.key === 'Escape') closeSpecialModal();
+});
+document.addEventListener('change', ev=>{
+  if(ev.target.matches && ev.target.matches('.sp-paid-date') && ev.target.value) spSetPay(ev.target.dataset.id, '완납', ev.target.value);
+});
+function renderSpecialFees(){
+  const el = document.getElementById('tuSpecial');
+  if(!el || el.contains(document.activeElement) && document.activeElement.matches('input')) return;
+  if(!spReady){ el.innerHTML = `<div class="tuition-list-empty">특강 정보를 불러오지 못했어요. 새로고침해 주세요.</div>`; return; }
+  const paid = e=> !!(e.pay && e.pay.status === '완납');
+  const sorted = spList.slice().sort((a,b)=> paid(a)-paid(b) || a.name.localeCompare(b.name,'ko') || a.start.localeCompare(b.start));
+  const cur = sorted.filter(e=> !(spIsDone(e) && paid(e))), old = sorted.filter(e=> spIsDone(e) && paid(e));
+  const unpaid = cur.filter(e=> !paid(e));
+  const row = e=>{
+    const recs = spRecords(e.id), sc = spSchedAt(e, toDateStr(new Date())), next = e.sched.find(s=> s.from > toDateStr(new Date()) && s.from > e.start);
+    const open = spOpenIds.has(e.id), i = `data-id="${escapeHtml(e.id)}"`;
+    const lb = { present:'출석', late:'지각', absent:'결석' };
+    return `<div class="tuition-row tl-row${open ? ' open' : ''}">
+      <div class="tl-head" role="button" tabindex="0" aria-expanded="${open}" data-sp-act="open" ${i}>
+        <span class="tl-name">${escapeHtml(e.name)}</span>
+        <span class="tl-meta"><span class="sp-kind">${e.kind}</span> ${escapeHtml(e.title)} · ${escapeHtml(e.mode)} · ${spUsed(e.id)}/${e.total}회</span>
+        <span class="tl-amt">${e.fee ? `<b>${fmtWon(e.fee)}원</b>` : '금액 미등록'}</span>
+        <button type="button" class="tl-state ${paid(e) ? 'ok' : 'pay'}" data-sp-act="${paid(e) ? 'open' : 'pay'}" ${i}>${paid(e) ? '완납' + (e.pay.paidDate ? ' · ' + fmtMDStr(e.pay.paidDate) : '') : '결제 받음'}</button>
+      </div>
+      <div class="tl-detail">
+        <div class="sp-info">${sc.days ? sc.days.split('').join('·') + '요일' : '요일 미정'} ${sc.time || ''}${e.minutes ? ` · ${e.minutes}분` : ''} · ${fmtMDStr(e.start)}부터${e.end ? ` ${fmtMDStr(e.end)}까지` : ''}${next ? `<br>${fmtMDStr(next.from)}부터 ${next.days.split('').join('·')}요일 ${next.time}로 변경 예정` : ''}</div>
+        <div class="sp-dates">${recs.length ? recs.map(a=>`<span class="${spIsCounted(a) ? '' : 'none'}">${fmtMDStr(a.date)} ${lb[a.status]}${a.status === 'absent' ? (a.deduct === false ? '(유지)' : '(차감)') : ''}</span>`).join('') : '<span class="none">아직 출석 기록이 없어요</span>'}</div>
+        ${paid(e) ? `<label class="tl-f"><span>납부일</span><input type="date" class="sp-paid-date" ${i} value="${e.pay.paidDate || ''}"></label>` : ''}
+        <div class="tl-acts">${paid(e) ? `<button type="button" class="tl-link" data-sp-act="unpay" ${i}>결제 취소</button>` : ''}${!recs.length && !paid(e) ? `<button type="button" class="tl-link" data-sp-act="cancel" ${i}>등록 취소</button>` : ''}<button type="button" class="tl-link" data-sp-act="again" ${i}>이어서 등록</button><button type="button" class="tl-btn" data-sp-act="edit" ${i}>수정</button></div>
+      </div></div>`;
+  };
+  el.innerHTML = `<div class="sp-feehead"><div class="tuition-summary" style="margin:0"><span class="sm-pill dark">미납 ${unpaid.length}건${unpaid.length ? ` · ${fmtWon(unpaid.reduce((s,e)=> s+e.fee, 0))}원` : ''}</span><span class="sm-pill soft">완납 ${cur.length - unpaid.length}건</span></div><button type="button" class="sp-btn main" data-sp-act="new">+ 특강 등록</button></div>`
+    + (cur.length ? `<div class="tuition-list tl-lines">${cur.map(row).join('')}</div>` : `<div class="tuition-list-empty">${old.length ? '진행 중인 특강이 없어요.' : '등록한 특강이 없어요.<br>위의 「+ 특강 등록」을 눌러 시작하세요.'}</div>`)
+    + (old.length ? `<div style="text-align:center;margin:14px 0"><button type="button" class="sp-link" data-sp-act="old">지난 특강 ${old.length}건 ${spShowOld ? '접기' : '보기'}</button></div>${spShowOld ? `<div class="tuition-list tl-lines">${old.map(row).join('')}</div>` : ''}` : '');
+}
+/* ---- 특강 등록·수정 창 ---- */
+let spForm = null;   // { id(수정일 때), kind, mode, days }
+const spEl = id=> document.getElementById(id);
+function spDefaultTitle(kind, ds){
+  if(kind === '추가') return '추가 수업';
+  const m = parseInt(String(ds).slice(5,7), 10);
+  return (m === 12 || m <= 2) ? '겨울방학 특강' : (m === 7 || m === 8) ? '여름방학 특강' : '특강';
+}
+function spPaintOpts(){
+  spEl('spKind').querySelectorAll('button').forEach(b=> b.classList.toggle('on', b.dataset.v === spForm.kind));
+  spEl('spMode').querySelectorAll('button').forEach(b=> b.classList.toggle('on', b.dataset.v === spForm.mode));
+  spEl('spDays').querySelectorAll('button').forEach(b=> b.classList.toggle('on', spForm.days.includes(b.dataset.v)));
+  document.querySelectorAll('#spModal .sp-new').forEach(x=> x.style.display = spEl('spStu').value === '__new' ? '' : 'none');
+  document.querySelectorAll('#spModal .sp-edit').forEach(x=> x.style.display = spForm.id ? '' : 'none');
+}
+function spAutoMinutes(){
+  const v = spEl('spStu').value;
+  const sch = v === '__new' ? spEl('spNewMeta').value.split('/')[0].trim() : spStudentMeta(v).split(' · ')[0];
+  if(sch) spEl('spMin').value = /초(등학교)?$/.test(sch) ? '90' : '120';
+}
+async function openSpecialModal(e, again, dateStr){
+  if(!spReady && !(await loadSpecials())){ showSaveFailToast('특강 정보를 불러오지 못했어요. 새로고침해 주세요.'); return; }
+  await loadStudentInfoList();
+  const names = [...new Set(studentInfoList.filter(s=> s.status === '재원').map(s=> s.name).concat(e ? [e.name] : []))].sort((a,b)=> a.localeCompare(b,'ko'));
+  spEl('spStu').innerHTML = `<option value="">학생을 선택하세요</option>` + names.map(n=>{ const m = spStudentMeta(n); return `<option value="${escapeHtml(n)}">${escapeHtml(n)}${m ? ` (${escapeHtml(m)})` : ''}</option>`; }).join('') + `<option value="__new">+ 새 학생 직접 입력</option>`;
+  const sc = e ? e.sched[e.sched.length-1] : { days:'', time:'10:00' };
+  spForm = { id: e && !again ? e.id : '', kind: e ? e.kind : '특강', mode: e ? e.mode : '1:1', days: sc.days };
+  spEl('spTitle').textContent = spForm.id ? '특강 수정' : again ? '특강 이어서 등록' : '특강 등록';
+  spEl('spSubmit').textContent = spForm.id ? '저장하기' : '등록하기';
+  spEl('spStu').value = e ? e.name : ''; spEl('spStu').disabled = !!spForm.id;
+  spEl('spNewName').value = ''; spEl('spNewMeta').value = '';
+  spEl('spName').value = e ? e.title : spDefaultTitle('특강', dateStr || toDateStr(new Date()));
+  spEl('spTotal').value = e ? e.total : ''; spEl('spFee').value = e && e.fee ? e.fee : '';
+  spEl('spTime').value = sc.time || ''; spEl('spMin').value = String(e && e.minutes || 120);
+  spEl('spStart').value = spForm.id ? e.start : (dateStr || ''); spEl('spEnd').value = spForm.id ? e.end : ''; spEl('spEff').value = '';
+  spEl('spErr').classList.remove('show');
+  spPaintOpts();
+  spEl('spModal').classList.add('open');
+}
+function closeSpecialModal(){ spEl('spModal').classList.remove('open'); }
+spEl('spClose').onclick = closeSpecialModal;
+['spKind','spMode','spDays'].forEach(k=> spEl(k).addEventListener('click', ev=>{
+  const v = ev.target.dataset && ev.target.dataset.v; if(!v) return;
+  if(k === 'spKind'){
+    const cur = spEl('spName').value.trim();
+    if(!cur || ['추가 수업','겨울방학 특강','여름방학 특강','특강'].includes(cur)) spEl('spName').value = spDefaultTitle(v, spEl('spStart').value || toDateStr(new Date()));
+    spForm.kind = v;
+  } else if(k === 'spMode') spForm.mode = v;
+  else spForm.days = '월화수목금토일'.split('').filter(d=> (d === v) !== spForm.days.includes(d)).join('');
+  spPaintOpts();
+}));
+spEl('spStu').onchange = ()=>{ spPaintOpts(); spAutoMinutes(); };
+spEl('spNewMeta').onchange = spAutoMinutes;
+spEl('closureOpen').insertAdjacentHTML('beforebegin', '<button class="manage-item" type="button" role="menuitem" data-sp-act="new">특강 등록</button>');
+function spToRecord(e){ const s = e.sched[e.sched.length-1]; return { id:e.id, name:e.name, kind:e.kind, title:e.title, mode:e.mode, total:e.total, fee:e.fee, minutes:e.minutes, days:s.days, time:s.time, start:e.start, end:e.end }; }
+async function spCancel(e){
+  const rec = { ...spToRecord(e), status:'취소', ts: spNextTs() };
+  spList = spList.filter(x=> x.id !== e.id);
+  spDirty['reg'+e.id] = { type:'reg', key:e.id, val:{ cancelled:true, ts:rec.ts }, at: Date.now() };
+  spRerender();
+  await spSave('saveSpecial', rec, d=> !d.list.some(x=> x.id === e.id));
+}
+spEl('spForm').addEventListener('submit', async ev=>{
+  ev.preventDefault();
+  const err = m=>{ spEl('spErr').textContent = m; spEl('spErr').classList.add('show'); spEl('spErr').scrollIntoView({block:'nearest'}); };
+  const isNew = spEl('spStu').value === '__new', today = toDateStr(new Date());
+  const name = (isNew ? spEl('spNewName').value.replace(/\//g,' ') : spEl('spStu').value).trim();
+  const total = parseInt(spEl('spTotal').value, 10) || 0, start = spEl('spStart').value || today, end = spEl('spEnd').value;
+  if(!name) return err(isNew ? '학생 이름을 적어 주세요.' : '학생을 선택해 주세요.');
+  if(isNew && studentInfoList.some(s=> s.name === name)) return err('같은 이름의 학생이 이미 있어요. 목록에서 선택하거나 이름을 구분해 주세요.');
+  if(total < 1 || total > 200) return err('총 회차를 적어 주세요.');
+  if(end && end < start) return err('종료일이 시작일보다 빨라요.');
+  if(spForm.days && !spEl('spTime').value) return err('시작 시각을 정해 주세요.');
+  const meta = spEl('spNewMeta').value.split('/').map(x=> x.trim());
+  const old = spForm.id ? spList.find(x=> x.id === spForm.id) : null;
+  const rec = { id: spForm.id || 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), name, kind: spForm.kind, mode: spForm.mode,
+    title: spEl('spName').value.trim() || spDefaultTitle(spForm.kind, start), total, fee: Math.max(0, Number(spEl('spFee').value) || 0), minutes: parseInt(spEl('spMin').value, 10),
+    days: spForm.days, time: spEl('spTime').value, start, end, ts: spNextTs() };
+  const lastSc = old && old.sched[old.sched.length-1];
+  // 요일·시각이 그대로면 적용 시작일도 그대로 둔다(예정된 변경이 앞당겨지지 않게)
+  const same = lastSc && lastSc.days === rec.days && lastSc.time === rec.time && !spEl('spEff').value;
+  let eff = same ? lastSc.from : old ? (spEl('spEff').value || today) : start;
+  if(eff < start) eff = start;
+  rec.effFrom = eff;
+  if(isNew){ rec.newStudent = true; rec.school = meta[0] || ''; rec.grade = meta[1] || ''; }
+  const val = { ...rec, sched: (old ? old.sched.filter(s=> s.from < eff) : []).concat([{ from: eff, days: rec.days, time: rec.time }]), pay: old ? old.pay : undefined };
+  spList = spList.filter(x=> x.id !== rec.id).concat([val]);
+  spDirty['reg'+rec.id] = { type:'reg', key: rec.id, val, at: Date.now() };
+  spPickOpen = false;
+  closeSpecialModal(); spRerender();
+  if(await spSave('saveSpecial', rec, d=> d.list.some(x=> x.id === rec.id && x.ts >= rec.ts))){
+    if(isNew) await loadStudentInfoList(true);
+    showRosterToast(old ? '특강 내용을 고쳤어요' : `${name} 학생 특강을 등록했어요`, 'ok');
+    spRerender();
+  }
+});
 /* ============ 카드형 렌더링 (출결 + 숙제 통합) ============ */
 function renderCardView(){
   selectedDate = addDays(weekStart, activeDayIdx);
@@ -3181,7 +3536,7 @@ function renderCardView(){
   const tabsEl = document.getElementById('dayTabs');
   let th = "";
   const sunStr = toDateStr(addDays(weekStart, 6));
-  const tabDays = (activeDayIdx === 6 || extrasOn(sunStr).length) ? DAYS.concat(["일"]) : DAYS; // 일요일 탭은 보강이 있는 주에만
+  const tabDays = (activeDayIdx === 6 || extrasOn(sunStr).length || specialsOn(sunStr).length) ? DAYS.concat(["일"]) : DAYS; // 일요일 탭은 보강·특강이 있는 주에만
   tabDays.forEach((day,i)=>{
     const d = addDays(weekStart, i);
     const dateStr = toDateStr(d);
@@ -3226,7 +3581,7 @@ function renderDayContent(){
   const d = addDays(weekStart, activeDayIdx);
   const dateStr = toDateStr(d);
   const dayName = dayNameForDate(dateStr);
-  if(isClosedDate(dateStr)) return closureBannerHtml(dateStr);
+  if(isClosedDate(dateStr)) return closureBannerHtml(dateStr) + specialSectionHtml(dateStr);
   let html = (holidays[dateStr] || closures[dateStr]) ? closureOpenBarHtml(dateStr) : "";
   const slotHtml = (block, s, name)=>{
     let html = "";
@@ -3391,6 +3746,7 @@ function renderDayContent(){
     });
   }
   if(!html) html = `<div class="empty-hint">이 요일에는 배정된 학생이 없어요.<br><button type="button" class="cl-btn" data-adj-open="${dateStr}">이 날 수업 일정 조정</button></div>`;
+  html += specialSectionHtml(dateStr); // 2026-12-25: 특강·추가 수업은 정규 수업 아래에 따로
   return html;
 }
 const ATT_CYCLE = {present:"late", late:"absent", absent:"normal", normal:"present"};
@@ -3656,6 +4012,10 @@ async function renderUnchecked(){
     if(!rec || rec.status === "normal" || !rec.status){
       items.push({name: en.name, block: en.block});
     }
+  });
+  specialsOn(todayStr).forEach(x=>{ // 2026-12-25: 특강도 미체크면 함께 알려준다
+    assignedCount++;
+    if(x.status === 'normal') items.push({name: [x.e.name].concat(spStudentMeta(x.e.name).split(' · ')).join('/'), block: `${x.e.kind} ${x.time}`});
   });
   if(!items.length){
     listEl.innerHTML = assignedCount
@@ -5689,7 +6049,7 @@ async function renderTuitionSummary(){
   }
   const statusByName = {};
   statusRows.forEach(r=>{ statusByName[r.name] = r; });
-  const active = studentInfoList.filter(s=>s.status==='재원').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const active = studentInfoList.filter(s=>s.status==='재원' && !isSpecialOnly(s.name)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
   // "결제 예정"(기준일/회차가 아직 안 지남)은 진짜 미납이 아니므로 이 카드 집계에서 제외한다.
   const overdue = active.filter(s=> (statusByName[s.name] || {}).status === 'overdue');
   if(labelEl) labelEl.innerHTML = overdue.length ? `<span class="badge-count">${overdue.length}명</span>` : '';
@@ -5711,6 +6071,9 @@ async function renderTuitionPage(){
   const el = document.getElementById('tuitionPageEl');
   if(!el.dataset.built){
     el.innerHTML = `
+      <div class="tu-tabs" id="tuTabs"><button type="button" data-sp-act="tab" data-v="regular">정규 수강료</button><button type="button" data-sp-act="tab" data-v="special">특강 수업료</button></div>
+      <div id="tuSpecial"></div>
+      <div id="tuRegular">
       <div class="tuition-monthbar">
         <button id="tuitionPrevMonth">‹</button>
         <div class="lbl" id="tuitionMonthLabel"></div>
@@ -5719,6 +6082,7 @@ async function renderTuitionPage(){
       <div class="tuition-summary" id="tuitionSummaryLine"></div>
       <div class="tuition-note" id="tuitionNote"></div>
       <div class="tuition-list" id="tuitionList"><div class="reason-feed-empty">불러오는 중...</div></div>
+      </div>
     `;
     document.getElementById('tuitionPrevMonth').onclick = ()=>{
       if(toYearMonth(tuitionMonth) <= TUITION_FIRST_MONTH) return; // 2026-06 이전 기록은 화면에서 숨긴다(시트에는 그대로 남아 있음)
@@ -5731,6 +6095,10 @@ async function renderTuitionPage(){
     };
     el.dataset.built = '1';
   }
+  document.querySelectorAll('#tuTabs button').forEach(b=> b.classList.toggle('on', b.dataset.v === spFeeTab));
+  document.getElementById('tuRegular').style.display = spFeeTab === 'regular' ? '' : 'none';
+  document.getElementById('tuSpecial').style.display = spFeeTab === 'special' ? '' : 'none';
+  if(spFeeTab === 'special'){ renderSpecialFees(); await Promise.all([loadStudentInfoList(), spReady ? null : loadSpecials()]); renderSpecialFees(); return; }
   if(toYearMonth(tuitionMonth) < TUITION_FIRST_MONTH){ tuitionMonth = new Date(2026, 5, 1); }
   const prevBtn = document.getElementById('tuitionPrevMonth');
   const atFirst = toYearMonth(tuitionMonth) <= TUITION_FIRST_MONTH;
@@ -5770,6 +6138,7 @@ async function renderTuitionList(){
     const active = studentInfoList.filter(s=>s.status==='재원')
       .filter(s=>{
         if(rowByName[s.name]) return true;
+        if(isSpecialOnly(s.name)) return false; // 특강만 듣는 학생은 「특강 수업료」에서 따로 관리
         const firstYm = studentFirstClassMonth(s.name);
         return !firstYm || firstYm <= yearMonth;
       })
@@ -5871,7 +6240,7 @@ async function renderTuitionList(){
         <div class="tl-detail">
           <div class="tl-grid">
             <label class="tl-f"><span>정규 <i class="tr-tag tr-tag-reg${regTag === '수정됨' ? ' edited' : ''}">${regTag}</i></span><input type="number" class="tuition-regular" placeholder="금액" min="0" step="10000" value="${regular}"></label>
-            <label class="tl-f"><span>특강비 <i class="tr-tag tr-tag-special edited">${special ? '특강' : ''}</i></span><input type="number" class="tuition-special" placeholder="방학 때만" min="0" step="10000" value="${special}"></label>
+            <label class="tl-f"${special ? '' : ' style="display:none"'}><span>특강비 <i class="tr-tag tr-tag-special edited">${special ? '특강' : ''}</i></span><input type="number" class="tuition-special" placeholder="방학 때만" min="0" step="10000" value="${special}"></label>
             <label class="tl-f"><span>납부일</span><input type="date" class="tuition-paiddate" value="${rec.paidDate || ''}"></label>
             <label class="tl-f"><span>메모</span><input type="text" class="tuition-memo" placeholder="선택" value="${escapeHtml(rec.memo || '')}"></label>
           </div>
@@ -6609,7 +6978,8 @@ document.getElementById('themeModal').addEventListener('click', e=>{ if(e.target
         scheduleAdjust: {action:'scheduleAdjust'},
         holidays: {action:'holidays', years: yrs},
         records: {action:'records', weekStart: ws, keepExtra:1},
-        homework: {action:'homework', weekStart: ws}
+        homework: {action:'homework', weekStart: ws},
+        specials: {action:'specials'}
       });
       apiPrime({action:'bootstrap', part:'extra'}, {
         tuitionStatusToday: {action:'tuitionStatusToday'},
@@ -6621,8 +6991,9 @@ document.getElementById('themeModal').addEventListener('click', e=>{ if(e.target
   loadTheme(); //출결 데이터와 병렬로 — 테마는 기다리지 않아도 됨
   // 2026-09: loadRoster()와 loadWeekData()는 서로 의존하지 않아 병렬 호출로 초기 로딩 단축
   const rosterP = loadRoster();
+  const spP = loadSpecials();
   closuresReady = Promise.all([loadHolidays(), loadClosures(), loadAdjusts(), rosterP]); // 출결 기록은 이것들이 준비된 뒤에 걸러서 쓴다
-  await Promise.all([rosterP, loadWeekData(), closuresReady]);
+  await Promise.all([rosterP, loadWeekData(), closuresReady, spP]);
   populateStudentSelect();
   renderAll();
   renderCalendar();

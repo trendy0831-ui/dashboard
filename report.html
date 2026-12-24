@@ -427,6 +427,14 @@
   }
   .log-item:last-child{ border-bottom:none; }
   .extra-tag{ display:inline-block; font-size:11px; font-weight:700; line-height:1; color:var(--teal); border:1px solid var(--teal); border-radius:6px; padding:3px 6px; margin-left:6px; background:#fff; }
+  /* ── 특강·추가 수업 (2026-12-25) ──────────── */
+  .sp-block + .sp-block{ margin-top:18px; padding-top:18px; border-top:1px solid var(--line); }
+  .sp-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:14px; font-weight:700; color:var(--ink); }
+  .sp-head b{ font-size:24px; font-weight:800; color:var(--teal-dark); white-space:nowrap; }
+  .sp-head b small{ font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .sp-bar{ height:9px; border-radius:5px; background:var(--line); overflow:hidden; margin:10px 0 4px; }
+  .sp-bar i{ display:block; height:100%; background:var(--teal); border-radius:5px; }
+  .sp-no{ margin-left:auto; font-size:12px; color:var(--ink-soft); white-space:nowrap; }
   .log-date{
     width:64px;
     flex-shrink:0;
@@ -807,7 +815,7 @@
           <div class="skel skel-text" style="width:60%;"></div>
         </div>
 
-        <div class="section-title spaced">📊 이번 달 학습 현황</div>
+        <div class="section-title spaced" id="stat-title">📊 이번 달 학습 현황</div>
         <div class="card">
           <div class="stat-grid" id="stat-grid">
             <div class="skel skel-stat"></div>
@@ -815,7 +823,13 @@
           </div>
         </div>
 
-        <div class="section-title spaced">🗓️ 최근 출결</div>
+        <!-- 2026-12-25: 특강·추가 수업 (듣는 학생에게만 보임) -->
+        <div id="special-section" style="display:none;">
+          <div class="section-title spaced">🌅 특강 수업</div>
+          <div class="card" id="special-card"></div>
+        </div>
+
+        <div class="section-title spaced" id="log-title">🗓️ 최근 출결</div>
         <div class="card">
           <div id="log-card">
             <div class="skel skel-row"></div>
@@ -864,6 +878,10 @@
       <div class="tab-panel" id="panel-tuition">
         <div class="card" id="tuition-card">
           <div class="log-empty">등록된 수강료 내역이 없어요</div>
+        </div>
+        <div id="special-fee-section" style="display:none;">
+          <div class="section-title spaced">🌅 특강 수업료</div>
+          <div class="card" id="special-fee-card"></div>
         </div>
       </div>
 
@@ -1004,7 +1022,7 @@
         lazyFetchedAt[kind] = Date.now();
         if(kind === 'notice') renderNotice(data.notice);
         else if(kind === 'exam') renderExam(data);
-        else if(kind === 'tuition') renderTuition(data.tuition);
+        else if(kind === 'tuition'){ renderTuition(data.tuition); renderSpecialFee(data.specials, data.tuition); }
       })
       .catch(e => {
         console.error(kind + ' 탭 로드 실패:', e);
@@ -1259,12 +1277,14 @@
     renderTodo(data.actionItems);
     renderStatGrid(data.monthAttendance, data.homework);
     renderLog(data.recentRecords);
+    renderSpecials(data);
     renderMakeup(data.makeupItems);
     renderTextbook(data.textbook);
 
     // ── 출결·숙제 탭 NEW 표시: 최근 10건 중 오늘 기록이 있으면 점 표시 ──
     const todayStr = toDateStrLocal(new Date());
-    const hasTodayRecord = (data.recentRecords || []).some(r => normalizeDateStr(r.date) === todayStr);
+    const hasTodayRecord = (data.recentRecords || []).some(r => normalizeDateStr(r.date) === todayStr)
+      || (data.specials || []).some(s => s.records.some(r => r.date === todayStr));
     document.getElementById('tab-attend-dot').style.display = hasTodayRecord ? 'block' : 'none';
 
     // ── 탭별 NEW 표시 — 탭을 열어보지 않아도 latestIds로 미리 판단 ──
@@ -1373,6 +1393,60 @@
           <span class="badge ${badgeCls}">${badgeTxt}</span>
         </div>
       `;
+    }).join('');
+  }
+
+  // ── 특강·추가 수업 (2026-12-25): 정규 출결과 섞지 않고 따로 보여준다. 특강이 없으면 화면은 예전 그대로다. ──
+  let specialItems = [];
+  const specialOpen = {};
+  function renderSpecials(data){
+    specialItems = data.specials || [];
+    const has = specialItems.length > 0;
+    document.getElementById('special-section').style.display = has ? '' : 'none';
+    document.getElementById('stat-title').textContent = has ? '📊 이번 달 정규 수업' : '📊 이번 달 학습 현황';
+    document.getElementById('log-title').textContent = has ? '🗓️ 최근 정규 출결' : '🗓️ 최근 출결';
+    // 정규 수업 기록이 전혀 없는(특강만 듣는) 학생에게는 빈 정규 칸을 보이지 않는다
+    const only = has && !(data.recentRecords || []).length;
+    ['stat-title','log-title'].forEach(id => {
+      const t = document.getElementById(id);
+      t.style.display = only ? 'none' : ''; t.nextElementSibling.style.display = only ? 'none' : '';
+    });
+    renderSpecialCards();
+  }
+  function renderSpecialCards(){
+    document.getElementById('special-card').innerHTML = specialItems.map(s => {
+      const shown = specialOpen[s.id] ? s.records : s.records.slice(0, 5);
+      const rows = shown.map(r => {
+        const d = parseDate(r.date), st = statusLabel(r.status);
+        return `<div class="log-item" style="align-items:center">
+          <div class="log-date"><b>${d ? fmtMD(d) : '-'}</b>${d ? DOW[d.getDay()] + '요일' : ''}</div>
+          <span class="status-pill ${st.cls}">${st.text}</span>
+          <span class="sp-no">${r.status === 'absent' ? (r.deduct ? '회차 차감' : '회차 유지') : r.no + '회차'}</span>
+        </div>`;
+      }).join('');
+      return `<div class="sp-block">
+        <div class="sp-head"><span>${escapeHtml(s.title)} · ${escapeHtml(s.mode)}</span><b>${s.used}<small> / ${s.total}회</small></b></div>
+        <div class="sp-bar"><i style="width:${Math.min(100, s.used / s.total * 100)}%"></i></div>
+        ${rows || `<div class="log-empty">${s.start > toDateStrLocal(new Date()) ? fmtMDStr(s.start) + '부터 시작해요' : '출석 기록이 아직 없어요'}</div>`}
+        ${s.records.length > 5 ? `<button type="button" class="log-toggle-btn" data-sp-more="${escapeHtml(s.id)}">${specialOpen[s.id] ? '접기' : `${s.records.length - 5}건 더 보기`}</button>` : ''}
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('special-card').addEventListener('click', e => {
+    const id = e.target.getAttribute('data-sp-more');
+    if(id){ specialOpen[id] = !specialOpen[id]; renderSpecialCards(); }
+  });
+  function renderSpecialFee(specials, tuition){
+    const list = specials || [];
+    document.getElementById('special-fee-section').style.display = list.length ? '' : 'none';
+    // 정규 수강료 내역이 없는(특강만 듣는) 학생에게는 빈 칸을 보이지 않는다
+    document.getElementById('tuition-card').style.display = list.length && !(tuition || []).length ? 'none' : '';
+    document.getElementById('special-fee-card').innerHTML = list.map(s => {
+      const cls = s.status === '완납' ? 'badge-done' : s.status === '결제예정' ? 'badge-wait' : 'badge-unpaid';
+      return `<div class="tuition-item">
+        <div><div class="tu-month">${escapeHtml(s.title)} ${s.total}회</div>${s.paidDate ? `<div class="tu-amount">${escapeHtml(s.paidDate)} 납부</div>` : ''}</div>
+        <span class="badge ${cls}">${s.status === '결제예정' ? '결제 예정' : s.status}</span>
+      </div>`;
     }).join('');
   }
 
