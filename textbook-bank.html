@@ -743,7 +743,7 @@ function setManual(on){if(on){S.sel=new Set(sortKeys())}S.manual=on;persist();re
 function isSorted(keys){const a=[...keys].sort((a,b)=>{const[x,y]=a.split(':').map(Number),[p,q]=b.split(':').map(Number);return x-p||y-q});return a.every((v,i)=>v===keys[i])}
 function renderStudents(){
   const names=Object.keys(S.data.students);const sel=$('#stuSel');
-  sel.innerHTML=names.map(n=>`<option>${n}</option>`).join('')||'<option value="">(학생을 추가하세요)</option>';
+  sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')||'<option value="">(학생을 추가하세요)</option>';
   if(!names.length){S.student='';S.sel=new Set()}else{if(!S.student||!S.data.students[S.student])S.student=names[0];sel.value=S.student;loadSel()}
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1454,7 +1454,7 @@ $('#poffM').onclick=()=>setPoff(-1);$('#poffP').onclick=()=>setPoff(1);
 window.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if($('#work').style.display==='none'||S.view!=='pv')return;if(e.key==='ArrowLeft'){S.page--;show()}if(e.key==='ArrowRight'){S.page++;show()}});
 $('#fixBtn').onclick=()=>{S.fix=!S.fix;$('#pop').style.display='none';setTab();show()};
 $('#stuSel').onchange=e=>{S.student=e.target.value;loadSel();renderList();show()};
-$('#stuAdd').onclick=()=>{const n=$('#stuNew').value.trim();if(!n)return;if(!S.data.students[n])S.data.students[n]={sel:[],hist:[]};S.student=n;$('#stuNew').value='';save();renderStudents();renderList();show()};
+$('#stuAdd').onclick=()=>{const typed=$('#stuNew').value.trim(),n=typed.replace(/[<>"]/g,'').replace(/\s+/g,' ').trim();if(!n){if(typed)toast('이름에 < > " 기호는 쓸 수 없습니다');return}if(n!==typed)toast(`이름을 「${n}」(으)로 저장했습니다`);if(!S.data.students[n])S.data.students[n]={sel:[],hist:[]};S.student=n;$('#stuNew').value='';save();renderStudents();renderList();show()};
 $('#clr').onclick=()=>{S.sel=new Set();persist();renderList();show()};
 $('#expOvr').onclick=()=>{const b=new Blob([JSON.stringify(S.ovr,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=S.bookId+'-보정.json';a.click()};
 window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(show,250)});
@@ -1495,7 +1495,7 @@ S.view='pn';
 load();loadMeta().then(()=>{goLib();if(window.RV)RV.refresh()});dirInit();initHd();HDK.forEach(([id,k])=>{const el=$('#'+id);const f=el.onchange;el.onchange=e=>{f&&f(e);schedPV()}});$('#hdName').addEventListener('input',schedPV);
 $('#dirPick').onclick=dirPick;$('#bkSearch').oninput=e=>{S.bq=e.target.value;renderHome(true)};$('#dirAllow').onclick=dirAllow;$('#selCopy').onclick=selCopy;$('#selPaste').onclick=selPaste;
 </script>
-<script src="backup-panel.js?v=20261225e"></script>
+<script src="backup-panel.js?v=20261225f"></script>
 <script src="review.js?v=20261225e"></script>
 </body>
 </html>

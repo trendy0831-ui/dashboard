@@ -29,7 +29,10 @@
   function render(body){box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>백업·복구</b>'+button('close','닫기')+'</div>'+body; ov.style.display='block'}
   function hasSnap(){return localStorage.getItem(G.SNAPSHOT_KEY)!==null}
 
+  /* 브라우저 저장 공간은 약 500만 글자. 복원 직전 상태도 함께 보관하므로 여유가 필요하다. */
+  function usedPct(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}return Math.min(100,Math.round(n/50000))}
   function home(msg){
+    var pct=usedPct();
     var data=G.readStore(), d=data.keys['ohdap.v1']||{}, st=d.students||{}, sheets=0, fixes=0;
     Object.keys(st).forEach(function(n){sheets+=((st[n]||{}).hist||[]).length});
     Object.keys(d.ovr||{}).forEach(function(b){fixes+=Object.keys((d.ovr[b]||{}).q||{}).length+Object.keys((d.ovr[b]||{}).s||{}).length});
@@ -41,7 +44,8 @@
     var h=msg?card('<div class="n">'+esc(msg)+'</div>'):'';
     if(done&&hasSnap()) h+=card('<h2>불러오기를 마쳤어요</h2><p>추가 '+done.added+'건 · 변경 '+done.changed+'건 · 삭제 '+done.deleted+'건</p>'+button('undo','↩ 방금 불러오기 전으로 되돌리기'));
     h+=card('<h2>지금 이 컴퓨터의 기록</h2><div class="st"><div><strong>'+Object.keys(st).length+'</strong>학생</div><div><strong>'+sheets+'</strong>오답 학습지</div><div><strong>'+fixes+'</strong>영역 보정</div></div>'
-      +'<p>검사 결과: '+check+' · 마지막 백업: '+(last?esc(last):'없음')+'</p>'
+      +'<p>검사 결과: '+check+' · 마지막 백업: '+(last?esc(last):'없음')+'</p><p>저장 공간: 약 '+pct+'% 사용</p>'
+      +(pct>=60?'<div class="n">저장 공간이 많이 찼습니다. 백업 파일을 내려받아 두고 알려 주세요. 가득 차면 새 기록이 저장되지 않습니다.</div>':'')
       +(v&&!v.valid?'<div class="n">'+v.errors.slice(0,5).map(function(e){return esc(e.path+' — '+e.message)}).join('<br>')+'</div>':''));
     h+=card('<h2>백업 파일 내려받기</h2><p>학생별 오답 학습지와 채점 기록을 파일 하나로 저장합니다. 학생 이름이 들어 있으니 안전한 곳에 보관해 주세요.</p>'+button('export','⇩ 지금 백업하기',1));
     h+=card('<h2>백업 파일 불러오기</h2><p>고르면 바로 적용하지 않고, 바뀌는 내용을 먼저 보여드립니다.</p>'+button('pick','파일 고르기')+(!done&&hasSnap()?button('undo','↩ 마지막 불러오기 전으로 되돌리기'):''));
