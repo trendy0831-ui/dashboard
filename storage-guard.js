@@ -411,8 +411,10 @@
       keys.forEach(function (k) { if (values[k] === null) st.removeItem(k); else st.setItem(k, values[k]); });
     } catch (e) {
       try {
-        keys.forEach(function (k) { st.removeItem(k); }); // 먼저 비워 공간 확보
-        keys.forEach(function (k) { if (before[k] !== null) st.setItem(k, before[k]); });
+        // 실제로 바뀐 키만 되돌린다. 쓰기에 실패해 그대로인 키는 지우지 않는다(다시 못 쓰면 사라짐).
+        var dirty = keys.filter(function (k) { return st.getItem(k) !== before[k]; });
+        dirty.forEach(function (k) { st.removeItem(k); }); // 먼저 비워 공간 확보
+        dirty.forEach(function (k) { if (before[k] !== null) st.setItem(k, before[k]); });
       } catch (e2) { e.restoreFailed = true; }
       throw e;
     }
@@ -517,7 +519,10 @@
       return fail('CHANGED_SINCE_IMPORT', '가져오기 뒤에 바뀐 내용이 있습니다. 먼저 내보내기를 한 뒤 force:true 로 실행하세요', { keys: changed });
     }
     try { writeAll(st, previous); }
-    catch (e) { return fail(isQuota(e) ? 'QUOTA_EXCEEDED' : 'WRITE_FAILED', '되돌리지 못했습니다. 스냅샷은 남아 있습니다'); }
+    catch (e) {
+      if (e.restoreFailed) return fail('RESTORE_FAILED', '되돌리기와 원상복구에 모두 실패했습니다. 이 화면을 닫지 말고 「되돌리기」를 다시 눌러 주세요. 되돌리기용 백업은 남아 있습니다');
+      return fail(isQuota(e) ? 'QUOTA_EXCEEDED' : 'WRITE_FAILED', '되돌리지 못했습니다. 스냅샷은 남아 있습니다');
+    }
     // 스냅샷 키를 바꿔야 다른 탭에 storage 이벤트가 가서, 옛 데이터를 든 탭이 새로고침된다.
     snap.rolledBackAt = new Date().toISOString();
     try { st.setItem(SNAP, JSON.stringify(snap)); }

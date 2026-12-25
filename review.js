@@ -60,7 +60,8 @@ function items(st){
     it.arch=!!it.log[it.log.length-1].sheet.archived;
     it.sig=it.lastG?it.lastG.sheet.id+':'+it.lastG.res+':'+it.lastG.date:'none';
     it.done=!!(stu_.done&&stu_.done[it.id]&&stu_.done[it.id].sig===it.sig);
-    it.due=(stu_.review&&stu_.review[it.id])||(it.lastG&&it.lastG.res==='x'?addDays(it.lastG.date,days()):null);
+    const set_=stu_.review&&stu_.review[it.id]; /* 날짜 형식이 아닌 값(손상된 백업 등)은 무시 */
+    it.due=(typeof set_==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(set_)?set_:null)||(it.lastG&&it.lastG.res==='x'?addDays(it.lastG.date,days()):null);
     out.push(it)});
   return out.sort((a,b)=>a.bid.localeCompare(b.bid)||(+a.key.split(':')[0]-+b.key.split(':')[0])||(+a.key.split(':')[1]-+b.key.split(':')[1]));
 }

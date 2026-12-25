@@ -19,6 +19,10 @@
   var who=document.getElementById('who'); who.parentNode.insertBefore(btn,who.nextSibling);
   var file=document.createElement('input'); file.type='file'; file.accept='.json,application/json'; file.hidden=true; document.body.appendChild(file);
 
+  /* sessionStorage 는 안내 표시에만 쓴다. 실패해도 복원 뒤 새로고침은 반드시 되어야 한다. */
+  function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function sset(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
+  function sdel(k){try{sessionStorage.removeItem(k)}catch(e){}}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function card(h){return '<div class="c">'+h+'</div>'}
   function button(a,label,p){return '<button data-sg="'+a+'"'+(p?' class="p"':'')+'>'+label+'</button> '}
@@ -33,7 +37,7 @@
     var v=has?G.validateStore(G.migrateStore(data)):null;
     var check=!has?'아직 기록이 없습니다':v.valid?'이상 없음':'확인이 필요한 항목 '+v.errors.length+'건';
     var last=localStorage.getItem(LAST), done=null;
-    try{done=JSON.parse(sessionStorage.getItem(DONE))}catch(e){}
+    try{done=JSON.parse(sget(DONE))}catch(e){}
     var h=msg?card('<div class="n">'+esc(msg)+'</div>'):'';
     if(done&&hasSnap()) h+=card('<h2>불러오기를 마쳤어요</h2><p>추가 '+done.added+'건 · 변경 '+done.changed+'건 · 삭제 '+done.deleted+'건</p>'+button('undo','↩ 방금 불러오기 전으로 되돌리기'));
     h+=card('<h2>지금 이 컴퓨터의 기록</h2><div class="st"><div><strong>'+Object.keys(st).length+'</strong>학생</div><div><strong>'+sheets+'</strong>오답 학습지</div><div><strong>'+fixes+'</strong>영역 보정</div></div>'
@@ -78,7 +82,7 @@
       var r=G.applyImport(pending);
       if(!r.ok) return alert(r.message);
       if(!r.reloadRequired) return home('바뀌는 내용이 없어 그대로 두었습니다.');
-      sessionStorage.setItem(DONE,JSON.stringify(r.summary)); sessionStorage.removeItem(DONE+'_shown'); reload();
+      sset(DONE,JSON.stringify(r.summary)); sdel(DONE+'_shown'); reload();
     },
     undo:function(){
       var r=G.rollbackBackup();
@@ -88,7 +92,7 @@
         r=G.rollbackBackup({force:true});
       }
       if(!r.ok) return alert(r.message);
-      sessionStorage.removeItem(DONE); reload();
+      sdel(DONE); reload();
     }
   };
   btn.onclick=actions.home;
@@ -96,7 +100,7 @@
   file.onchange=function(){var f=file.files[0]; if(!f) return; f.text().then(function(t){preview(t,f.name)}).catch(function(){alert('파일을 읽지 못했습니다.')})};
   window.addEventListener('storage',function(e){if(e.key===G.SNAPSHOT_KEY) reload()});
 
-  var reopened=null; try{reopened=sessionStorage.getItem(DONE)}catch(e){}
+  var reopened=sget(DONE);
   if(window.SG_CORRUPT) bad();
-  else if(reopened&&!sessionStorage.getItem(DONE+'_shown')){sessionStorage.setItem(DONE+'_shown','1'); home()}
+  else if(reopened&&!sget(DONE+'_shown')){sset(DONE+'_shown','1'); home()}
 })();
