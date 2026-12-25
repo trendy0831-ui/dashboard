@@ -35,7 +35,9 @@
     if (isObj(v)) return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
     return JSON.stringify(v === undefined ? null : v);
   }
-  function isImportable(k) { return k === OHDAP || k === NOTE || /^poff:[\w-]+$/.test(k); }
+  // 오답노트는 구글 시트가 기준이라 불러오지 않는다(열린 note.html 이 덮어쓰고, 동기화가 시트에 없는 기록을 지움).
+  // 내보내기에는 보관용으로 계속 담는다.
+  function isImportable(k) { return k === OHDAP || /^poff:[\w-]+$/.test(k); }
   function isQuota(e) {
     return !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22);
   }
@@ -51,6 +53,11 @@
     return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
   }
   function getStorage(s) { return s || root.localStorage; }
+  function hashStr(s) { // FNV-1a 32bit
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16);
+  }
 
   /** 저장소를 백업 형식 객체로 읽습니다. 해석 못 하는 값은 버리지 않고 corrupt 에 원문을 보관합니다. */
   function readStore(storage) {
@@ -83,10 +90,10 @@
    *   { valid: false, errors: [{ path: 'ohdap.students.가.hist[0].date', message: '날짜가 올바르지 않음(YYYY.MM.DD)' }], warnings: [] }
    */
   function validateStore(data) {
-    var errors = [], warnings = [];
+    var errors = [], warnings = [], badNotes = {};
     function E(p, m) { errors.push({ path: p, message: m }); }
     function W(p, m) { warnings.push({ path: p, message: m }); }
-    function done() { return { valid: !errors.length, errors: errors, warnings: warnings }; }
+    function done() { return { valid: !errors.length, errors: errors, warnings: warnings, invalidNotes: Object.keys(badNotes).length }; }
 
     if (!isObj(data)) { E('', '데이터가 객체가 아님'); return done(); }
     if (data.schemaVersion === undefined) E('schemaVersion', '없음');
@@ -98,7 +105,10 @@
       if (k.indexOf('poff:') === 0 && !/^-?\d+$/.test(String(data.keys[k]))) E('keys.' + k, '쪽 보정값이 정수가 아님');
     });
     if (own(data.keys, OHDAP)) checkOhdap(data.keys[OHDAP], E, W);
-    if (own(data.keys, NOTE)) checkNote(data.keys[NOTE], E, W);
+    // 오답노트 문제는 경고만 남긴다. 기록 1건 때문에 오답관리 복원이 막히면 안 된다.
+    if (own(data.keys, NOTE)) checkNote(data.keys[NOTE], function (p, m) {
+      W(p, m); var hit = p.match(/^note\.records\[(\d+)\]/); if (hit) badNotes[hit[1]] = true;
+    }, W);
     return done();
   }
 
@@ -329,9 +339,7 @@
     Object.keys(incoming.keys).filter(isImportable).forEach(function (k) {
       var inc = incoming.keys[k], cur = current.keys[k];
       if (mode === 'merge' && k === OHDAP && isObj(cur) && isObj(cur.students)) next[k] = mergeOhdap(cur, inc);
-      else if (mode === 'merge' && k === NOTE && isObj(cur) && Array.isArray(cur.records)) {
-        next[k] = Object.assign({}, inc, { records: byId(cur.records, inc.records) });
-      } else next[k] = inc;
+      else next[k] = inc;
     });
     return next;
   }
@@ -363,7 +371,7 @@
     catch (e) { return fail('READ_FAILED', '현재 데이터를 읽지 못했습니다: ' + e.name, { errors: [], warnings: v.warnings }); }
 
     var warnings = v.warnings.slice();
-    Object.keys(current.corrupt || {}).forEach(function (k) {
+    Object.keys(current.corrupt || {}).filter(isImportable).forEach(function (k) {
       warnings.push({ path: k, message: '현재 값이 손상됨 — 원문은 롤백 스냅샷에 보관합니다' });
     });
     var next, summary;
@@ -378,6 +386,10 @@
     if (mode === 'replace' && summary.deleted) warnings.push({ path: '', message: '현재 항목 ' + summary.deleted + '건이 사라집니다' });
     return {
       ok: true, mode: mode, summary: summary, errors: [], warnings: warnings,
+      skippedNotes: {
+        total: isObj(incoming.keys[NOTE]) && Array.isArray(incoming.keys[NOTE].records) ? incoming.keys[NOTE].records.length : 0,
+        invalid: v.invalidNotes
+      },
       ignoredKeys: Object.keys(incoming.keys).filter(function (k) { return !isImportable(k); }),
       next: next
     };
@@ -396,6 +408,25 @@
       } catch (e2) { e.restoreFailed = true; }
       throw e;
     }
+  }
+
+  /* 스냅샷에는 쓴 값 전체 대신 지문만 남긴다. sig 는 형식만 바뀐 재저장을 구분하기 위한 내용 해시. */
+  function contentHash(k, raw) {
+    var o = {}; o[k] = parse(raw);
+    return hashStr(canon(flatten(o)));
+  }
+  function fingerprint(k, raw) {
+    var f = { len: raw.length, hash: hashStr(raw) };
+    if (k === OHDAP) f.sig = contentHash(k, raw);
+    return f;
+  }
+  function sameAsWritten(k, now, w) {
+    if (now === null) return false;
+    if (typeof w === 'string') w = fingerprint(k, w); // 이전 형식 스냅샷
+    if (!w) return false;
+    if (now.length === w.len && hashStr(now) === w.hash) return true;
+    try { return w.sig !== undefined && contentHash(k, now) === w.sig; }
+    catch (e) { return false; }
   }
 
   /* ───── 5. 적용 ───── */
@@ -420,18 +451,19 @@
     if (!pre.ok) return pre;
     var s = pre.summary;
     var hasCorrupt = Object.keys(pre.next).some(function (k) {
-      return (k === OHDAP || k === NOTE) && st.getItem(k) !== null && !readStore(st).keys[k];
+      return k === OHDAP && st.getItem(k) !== null && !readStore(st).keys[k];
     });
     if (!s.added && !s.changed && !s.deleted && !hasCorrupt) {
       return { ok: true, applied: [], summary: s, warnings: pre.warnings, reloadRequired: false };
     }
-    var values = {}, previous = {};
+    var values = {}, previous = {}, written = {};
     Object.keys(pre.next).forEach(function (k) {
       previous[k] = st.getItem(k);
       values[k] = typeof pre.next[k] === 'string' ? pre.next[k] : JSON.stringify(pre.next[k]);
+      written[k] = fingerprint(k, values[k]);
     });
     try {
-      st.setItem(SNAP, JSON.stringify({ schemaVersion: VERSION, createdAt: new Date().toISOString(), previous: previous, written: values }));
+      st.setItem(SNAP, JSON.stringify({ schemaVersion: VERSION, createdAt: new Date().toISOString(), previous: previous, written: written }));
     } catch (e) {
       return fail(isQuota(e) ? 'QUOTA_EXCEEDED' : 'SNAPSHOT_FAILED', '되돌리기용 백업을 저장하지 못해 중단했습니다. 기존 데이터는 그대로입니다');
     }
@@ -458,30 +490,33 @@
    */
   function rollbackBackup(opts) {
     opts = opts || {};
-    var st, snap;
+    var st, snap, raw;
     try {
       st = getStorage(opts.storage);
-      var raw = st.getItem(SNAP);
+      raw = st.getItem(SNAP);
       if (raw === null) return fail('NO_SNAPSHOT', '되돌릴 백업이 없습니다');
       snap = JSON.parse(raw);
-      if (!isObj(snap.previous) || !isObj(snap.written) || !Object.keys(snap.previous).every(isImportable)) throw new Error('shape');
+      if (!isObj(snap.previous) || !isObj(snap.written) || !Object.keys(snap.previous).every(function (k) { return k === NOTE || isImportable(k); })) throw new Error('shape');
     } catch (e) { return fail('SNAPSHOT_CORRUPT', '백업 스냅샷을 읽지 못했습니다. 아무것도 바꾸지 않았습니다'); }
 
-    var changed = Object.keys(snap.previous).filter(function (k) {
+    var previous = {}; // 이전 형식 스냅샷의 오답노트는 되돌리지 않는다
+    Object.keys(snap.previous).filter(isImportable).forEach(function (k) { previous[k] = snap.previous[k]; });
+    var changed = Object.keys(previous).filter(function (k) {
       var now = st.getItem(k);
-      if (now === snap.previous[k] || now === snap.written[k]) return false;
-      try { // 앱이 다시 저장하며 형식만 바뀐 경우(schemaVersion, 동기화 표시)는 변경으로 보지 않음
-        var a = {}, b = {}; a[k] = parse(now); b[k] = parse(snap.written[k]);
-        var s = summarize(a, b);
-        return !!(s.added || s.changed || s.deleted);
-      } catch (e) { return true; }
+      return now !== previous[k] && !sameAsWritten(k, now, snap.written[k]);
     });
     if (changed.length && !opts.force) {
       return fail('CHANGED_SINCE_IMPORT', '가져오기 뒤에 바뀐 내용이 있습니다. 먼저 내보내기를 한 뒤 force:true 로 실행하세요', { keys: changed });
     }
-    try { writeAll(st, snap.previous); }
+    try { writeAll(st, previous); }
     catch (e) { return fail(isQuota(e) ? 'QUOTA_EXCEEDED' : 'WRITE_FAILED', '되돌리지 못했습니다. 스냅샷은 남아 있습니다'); }
-    return { ok: true, restored: Object.keys(snap.previous), createdAt: snap.createdAt, reloadRequired: true };
+    // 스냅샷 키를 바꿔야 다른 탭에 storage 이벤트가 가서, 옛 데이터를 든 탭이 새로고침된다.
+    snap.rolledBackAt = new Date().toISOString();
+    try { st.setItem(SNAP, JSON.stringify(snap)); }
+    catch (e) { // 공간이 부족하면 같은 스냅샷을 지웠다 다시 써서라도 알린다
+      try { st.removeItem(SNAP); st.setItem(SNAP, raw); } catch (e2) { /* 되돌리기 자체는 성공 */ }
+    }
+    return { ok: true, restored: Object.keys(previous), createdAt: snap.createdAt, reloadRequired: true };
   }
 
   var api = {

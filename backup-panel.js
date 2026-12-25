@@ -52,13 +52,15 @@
     if(!p.ok){ pending=null;
       return render(card('<h2>이 파일은 불러올 수 없습니다</h2><div class="n">'+esc(p.message)+(p.errors||[]).slice(0,5).map(function(e){return '<br>'+esc(e.path+' — '+e.message)}).join('')+'</div>'+button('home','돌아가기'))) }
     pending=raw;
-    var names={students:'학생',sheets:'오답 학습지',corrections:'영역 보정',selections:'문제 선택',notes:'오답노트',settings:'설정'};
+    var names={students:'학생',sheets:'오답 학습지',corrections:'영역 보정',selections:'문제 선택',settings:'설정'};
     var rows=Object.keys(names).map(function(k){var c=p.summary.byType[k]||{added:0,changed:0,deleted:0};
-      if(['selections','notes','settings'].indexOf(k)>=0&&!(c.added+c.changed+c.deleted)) return '';
+      if(['selections','settings'].indexOf(k)>=0&&!(c.added+c.changed+c.deleted)) return '';
       return '<tr><td>'+names[k]+'</td><td>'+c.added+'</td><td>'+c.changed+'</td><td>'+c.deleted+'</td></tr>'}).join('');
+    var warns=p.warnings.filter(function(w){return w.path.indexOf('note')!==0});
     render(card('<h2>불러오면 이렇게 바뀝니다</h2><p>'+esc(name)+' · 아직 적용 전입니다</p><table><tr><th>항목</th><th>추가</th><th>변경</th><th>삭제</th></tr>'+rows+'</table>'
+      +(p.skippedNotes.total?'<div class="n">오답노트는 구글 시트 기준이라 불러오지 않습니다. (파일에 '+p.skippedNotes.total+'건'+(p.skippedNotes.invalid?', 이 중 형식이 이상한 기록 '+p.skippedNotes.invalid+'건':'')+')</div>':'')
       +'<div class="n"><b>합치기</b> 방식입니다. 지금 있는 기록은 지우지 않고, 겹치는 항목만 파일 내용으로 바뀝니다. 다른 탭에 열린 오답 프로그램은 닫아 주세요.</div>'
-      +(p.warnings.length?'<p>참고: '+p.warnings.slice(0,3).map(function(w){return esc((w.path?w.path+' — ':'')+w.message)}).join('<br>')+'</p>':'')
+      +(warns.length?'<p>참고: '+warns.slice(0,3).map(function(w){return esc((w.path?w.path+' — ':'')+w.message)}).join('<br>')+'</p>':'')
       +button('apply','적용하기',1)+button('home','취소')));
   }
   function reload(){window.SG_FREEZE=true; location.reload()}
