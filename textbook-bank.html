@@ -1201,7 +1201,11 @@ async function quickItems(){const out=[];let k=1;const a=await ansFor(S.bookId)|
 function layoutQuick(items,meta){
   const pc=meta.color||'#35493D',pages=[],cols=3,gx=24,cw=(PW-2*M-(cols-1)*gx)/cols,tw=cw-104,lh=42;
   const mc=document.createElement('canvas').getContext('2d');
-  const wrap=t=>{mc.font='600 32px '+FNT;const out=[];let cur='';for(const ch of t){if(mc.measureText(cur+ch).width>tw&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out.slice(0,4)};
+  /* 띄어쓰기에서 줄바꿈(숫자가 중간에 끊기지 않게). 한 덩어리가 칸보다 길 때만 글자 단위로 */
+  const wrap=t=>{mc.font='600 32px '+FNT;const fit=x=>mc.measureText(x).width<=tw,out=[];let cur='';
+    for(const w of String(t).split(' ')){const next=cur?cur+' '+w:w;if(fit(next)){cur=next;continue}if(cur)out.push(cur);cur='';
+      for(const ch of w){if(!fit(cur+ch)&&cur){out.push(cur);cur=ch}else cur+=ch}}
+    if(cur)out.push(cur);return out};
   const cells=items.map(it=>({it,lines:wrap(it.ans||'해설 참조')}));
   let c=null,g=null,y=FOOT;
   const np=()=>{c=newPage('빠른정답',meta);g=c.getContext('2d');pages.push(c);y=HDR};
