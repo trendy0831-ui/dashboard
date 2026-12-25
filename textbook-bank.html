@@ -341,7 +341,7 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 </div></div>
 <div id="pvBig"><div class="bt"><b>학습지 크게 보기</b><span class="hint" id="bgInfo"></span><span style="flex:1"></span><span class="zm"><button id="bOut">−</button><span id="bLab"></span><button id="bIn">+</button><button id="bFit" class="zf">폭 맞춤</button></span><button class="bp" id="bClose" style="height:36px">닫기</button></div><div class="bd" id="bgBody"></div></div>
 <div id="msg"></div>
-<script src="storage-guard.js?v=20261225c"></script>
+<script src="storage-guard.js?v=20261225d"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const BOOKS=[{id:'ssenB-1-1',title:'쎈B (22개정)',sub:'중1-1',grade:'중1',file:'books/ssenB-1-1.json'},
@@ -985,26 +985,29 @@ function renderGrade(){
     if(e.simOnly)return `<div class="gr base"><span><b>${nm}</b> <span class="hint">에서 나온 유사 문제</span></span></div>`+sims;
     return rowH(k,nm,p?'p.'+ppl(p,e.bookId||S.bookId):'',pastMarks(h,e,k),0)+sims}).join('');
   $('#gRows').scrollTop=st;
-  $('#gRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{e.res[b.dataset.k]=b.dataset.v;stamp(e,b.dataset.k);save();renderGrade();renderHist()});
+  $('#gRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{setRes(e,b.dataset.k,b.dataset.v);save();renderGrade();renderHist()});
   const GK=gKeys(e),o=GK.filter(k=>e.res[k]==='o').length,x=GK.filter(k=>e.res[k]==='x').length,u=GK.length-o-x;
   const sc=scoreOf(e);$('#gSum').innerHTML=(sc?`<b style="font-size:18px;color:var(--teal)">점수 ${sc.s}점</b> · `:'')+`맞음 ${o} · 틀림 ${x}`+(u?` · 미채점 ${u}`:'');
 }
 /* 지난 차수 기록: 같은 학생·같은 교재의 이전 학습지에서 이 문제를 채점한 결과 */
 function pastMarks(h,e,k){
   const past=h.filter(z=>z!==e&&!z.archived&&z.bookId===e.bookId&&z.id<e.id&&z.res&&z.res[k]&&z.keys.includes(k)).sort((a,b)=>a.id-b.id);
-  if(!past.length)return '';
-  let run=0;for(let j=past.length-1;j>=0&&past[j].res[k]==='x';j--)run++;
-  if((e.res||{})[k]==='x')run++;else run=0;
-  return '<br>'+past.slice(-4).map(z=>`<span class="pr" title="${z.date}">${z.round||1}차 ${z.res[k]==='x'?'✕':'○'}</span>`).join('')+(run>=2?`<span class="pr rep">${run}번 연속 틀림</span>`:'');
+  if(!past.length&&!(window.RV&&RV.wrongCount(S.student,(e.bookId||S.bookId)+'|'+k)>=2))return '';
+  const n=window.RV?RV.wrongCount(S.student,(e.bookId||S.bookId)+'|'+k):0;
+  return '<br>'+past.slice(-4).map(z=>`<span class="pr" title="${z.date}">${z.round||1}차 ${z.res[k]==='x'?'✕':'○'}</span>`).join('')+(n>=2?`<span class="pr rep">반복 오답 · ${n}번 틀림</span>`:'');
 }
-/* 채점한 날 기록 + 손으로 바꾼 복습 예정일은 새 채점이 들어오면 다시 계산 */
-function stamp(e,k){const g=e.gradedAt=e.gradedAt||{};if(e.res[k])g[k]=today();else delete g[k];
+/* 채점 저장: 채점일을 남기고, 이미 있던 채점을 바꾸거나 취소하면 이전 값을 edits 에 보관(되돌리기용) */
+function setRes(e,k,v,on){
+  const r=e.res=e.res||{},g=e.gradedAt=e.gradedAt||{},prev=r[k]||null,prevAt=g[k]||null,at=v?(on===undefined?today():on):null;
+  if(prev===(v||null)&&(on===undefined||prevAt===at))return;
+  if(prev)(e.edits=e.edits||[]).push({k,prev,prevAt,next:v||null,on:today()});
+  if(v){r[k]=v;if(at)g[k]=at;else delete g[k]}else{delete r[k];delete g[k]}
   const st=stu();if(st&&st.review)delete st.review[k[0]==='~'?k.slice(1):(e.bookId||S.bookId)+'|'+k]}
 function markAll(v){
   const h=stu().hist||[],e=h[S.gi];if(!e)return;e.res=e.res||{};
   const GK=gKeys(e),changed=GK.filter(k=>e.res[k]&&e.res[k]!==v).length;
   if(changed&&!confirm(v?`이미 표시한 ${changed}문제의 채점이 바뀝니다. 계속할까요?`:`표시한 ${changed}문제의 채점을 모두 취소할까요?`))return;
-  GK.forEach(k=>{if(v&&e.res[k]===v)return;if(v)e.res[k]=v;else delete e.res[k];stamp(e,k)});save();renderGrade();renderHist();
+  GK.forEach(k=>setRes(e,k,v));save();renderGrade();renderHist();
 }
 /* ───── 남은 오답 모으기 ───── */
 function remaining(st,bid){
@@ -1493,6 +1496,6 @@ load();loadMeta().then(()=>{goLib();if(window.RV)RV.refresh()});dirInit();initHd
 $('#dirPick').onclick=dirPick;$('#bkSearch').oninput=e=>{S.bq=e.target.value;renderHome(true)};$('#dirAllow').onclick=dirAllow;$('#selCopy').onclick=selCopy;$('#selPaste').onclick=selPaste;
 </script>
 <script src="backup-panel.js?v=20261225b"></script>
-<script src="review.js?v=20261225c"></script>
+<script src="review.js?v=20261225d"></script>
 </body>
 </html>

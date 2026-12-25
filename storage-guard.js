@@ -277,7 +277,9 @@
         var s = d.students[n] || {};
         put('students', n, true);
         (s.hist || []).forEach(function (h) { put('sheets', n + '\u0001' + h.id, h); });
-        put('selections', n, s.review ? { sel: s.sel || [], sels: s.sels || {}, review: s.review } : { sel: s.sel || [], sels: s.sels || {} });
+        var sv = { sel: s.sel || [], sels: s.sels || {} };
+        ['review', 'done', 'reviewLog'].forEach(function (f) { if (s[f]) sv[f] = s[f]; });
+        put('selections', n, sv);
       });
       Object.keys(d.ovr || {}).forEach(function (b) {
         ['q', 's'].forEach(function (kind) {
@@ -324,6 +326,11 @@
       s.hist = byId(a.hist, b.hist).sort(function (x, y) { return x.id - y.id; });
       s.sels = Object.assign({}, a.sels, b.sels);
       if (a.review || b.review) s.review = Object.assign({}, a.review, b.review);
+      if (a.done || b.done) s.done = Object.assign({}, a.done, b.done);
+      if (a.reviewLog || b.reviewLog) {
+        var seen = {};
+        s.reviewLog = (a.reviewLog || []).concat(b.reviewLog || []).filter(function (x) { var k = JSON.stringify(x); if (seen[k]) return false; seen[k] = 1; return true; });
+      }
       out.students[n] = s;
     });
     out.ovr = clone(cur.ovr || {});
