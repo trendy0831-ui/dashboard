@@ -439,6 +439,36 @@
     catch (e) { return false; }
   }
 
+  /* 되돌리기용 복사본은 압축해서 보관한다(직전 데이터를 통째로 한 벌 더 쓰면 복원이 일찍 막힌다).
+     압축 코드: lz-string 1.5.0 (pieroxy, MIT License) */
+  var LZ = (function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i})();
+
+  function packPrevious(previous) {
+    var out = {}, packed = false;
+    Object.keys(previous).forEach(function (k) {
+      var raw = previous[k], z;
+      out[k] = raw;
+      if (typeof raw !== 'string' || raw.length < 20000) return;
+      z = LZ.compressToUTF16(raw);
+      if (z.length < raw.length && LZ.decompressFromUTF16(z) === raw) { out[k] = { z: z, len: raw.length }; packed = true; }
+    });
+    return { packed: packed, values: out };
+  }
+  // 옛 코드가 압축본을 문자열로 잘못 쓰지 않도록, 압축한 스냅샷은 필드 이름(prevZ)을 달리한다.
+  function unpackPrevious(snap) {
+    if (!isObj(snap.prevZ)) return snap.previous;
+    var out = {};
+    Object.keys(snap.prevZ).forEach(function (k) {
+      var v = snap.prevZ[k], raw = v;
+      if (isObj(v)) {
+        raw = LZ.decompressFromUTF16(v.z);
+        if (typeof raw !== 'string' || raw.length !== v.len) throw new Error('unpack');
+      }
+      out[k] = raw;
+    });
+    return out;
+  }
+
   /* ───── 5. 적용 ───── */
   /**
    * 미리보기 → 직전 상태 스냅샷 저장 → 적용. 스냅샷을 저장하지 못하면 아무것도 바꾸지 않습니다.
@@ -473,7 +503,9 @@
       written[k] = fingerprint(k, values[k]);
     });
     try {
-      st.setItem(SNAP, JSON.stringify({ schemaVersion: VERSION, createdAt: new Date().toISOString(), previous: previous, written: written }));
+      var kept = packPrevious(previous), snapshot = { schemaVersion: VERSION, createdAt: new Date().toISOString(), written: written };
+      snapshot[kept.packed ? 'prevZ' : 'previous'] = kept.values;
+      st.setItem(SNAP, JSON.stringify(snapshot));
     } catch (e) {
       return fail(isQuota(e) ? 'QUOTA_EXCEEDED' : 'SNAPSHOT_FAILED', '되돌리기용 백업을 저장하지 못해 중단했습니다. 기존 데이터는 그대로입니다');
     }
@@ -506,11 +538,12 @@
       raw = st.getItem(SNAP);
       if (raw === null) return fail('NO_SNAPSHOT', '되돌릴 백업이 없습니다');
       snap = JSON.parse(raw);
-      if (!isObj(snap.previous) || !isObj(snap.written) || !Object.keys(snap.previous).every(function (k) { return k === NOTE || isImportable(k); })) throw new Error('shape');
+      var saved = unpackPrevious(snap);
+      if (!isObj(saved) || !isObj(snap.written) || !Object.keys(saved).every(function (k) { return k === NOTE || isImportable(k); })) throw new Error('shape');
     } catch (e) { return fail('SNAPSHOT_CORRUPT', '백업 스냅샷을 읽지 못했습니다. 아무것도 바꾸지 않았습니다'); }
 
     var previous = {}; // 이전 형식 스냅샷의 오답노트는 되돌리지 않는다
-    Object.keys(snap.previous).filter(isImportable).forEach(function (k) { previous[k] = snap.previous[k]; });
+    Object.keys(saved).filter(isImportable).forEach(function (k) { previous[k] = saved[k]; });
     var changed = Object.keys(previous).filter(function (k) {
       var now = st.getItem(k);
       return now !== previous[k] && !sameAsWritten(k, now, snap.written[k]);
