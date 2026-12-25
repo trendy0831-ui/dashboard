@@ -277,7 +277,7 @@
         var s = d.students[n] || {};
         put('students', n, true);
         (s.hist || []).forEach(function (h) { put('sheets', n + '\u0001' + h.id, h); });
-        put('selections', n, { sel: s.sel || [], sels: s.sels || {} });
+        put('selections', n, s.review ? { sel: s.sel || [], sels: s.sels || {}, review: s.review } : { sel: s.sel || [], sels: s.sels || {} });
       });
       Object.keys(d.ovr || {}).forEach(function (b) {
         ['q', 's'].forEach(function (kind) {
@@ -323,6 +323,7 @@
       var s = Object.assign({}, a, b);
       s.hist = byId(a.hist, b.hist).sort(function (x, y) { return x.id - y.id; });
       s.sels = Object.assign({}, a.sels, b.sels);
+      if (a.review || b.review) s.review = Object.assign({}, a.review, b.review);
       out.students[n] = s;
     });
     out.ovr = clone(cur.ovr || {});
