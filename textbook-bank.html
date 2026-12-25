@@ -1496,6 +1496,20 @@ $('#lbRemain').onclick=openRemain;$('#lbArc').onclick=()=>{S.arcView=!S.arcView;
 $('#rmClose').onclick=()=>$('#rm').style.display='none';$('#rmStu').onchange=remainBooks;$('#rmBook').onchange=remainInfo;$('#rmGo').onclick=makeRemain;$('#libPaste').onclick=selPaste;
 ['#lbStu','#lbDone'].forEach(id=>$(id).onchange=renderLib);$('#lbQ').oninput=renderLib;
 S.view='pn';
+/* 다른 창(탭)에서 저장한 기록을 바로 받아온다. 받지 않으면 이 창의 다음 저장이 그 기록을 덮어쓴다. */
+window.addEventListener('storage',ev=>{
+  if(ev.key!==LS||ev.newValue===null||window.SG_CORRUPT||window.SG_FREEZE)return;
+  /* 옛 기록을 붙잡고 있는 창(채점·확인)은 닫는다 */
+  document.querySelectorAll('.delov').forEach(o=>{const no=o.querySelector('[data-v="no"],#delNo');if(no)no.click();else o.remove()});
+  ['#gm','#rm'].forEach(id=>{$(id).style.display='none'});
+  load();
+  if(S.bookId&&S.book){const o=S.data.ovr[S.bookId]||{q:{},s:{}};o.q=o.q||{};o.s=o.s||{};if(JSON.stringify(o)!==JSON.stringify(S.ovr)){S.ovr=o;dropCrops();buildIdx()}else S.ovr=o}
+  renderStudents();
+  if($('#lib').style.display!=='none')renderLib();
+  if($('#work').style.display!=='none'&&S.book)renderList();
+  if(window.RV)RV.refresh();
+  toast('다른 창에서 바뀐 기록을 불러왔습니다');
+});
 load();loadMeta().then(()=>{goLib();if(window.RV)RV.refresh()});dirInit();initHd();HDK.forEach(([id,k])=>{const el=$('#'+id);const f=el.onchange;el.onchange=e=>{f&&f(e);schedPV()}});$('#hdName').addEventListener('input',schedPV);
 $('#dirPick').onclick=dirPick;$('#bkSearch').oninput=e=>{S.bq=e.target.value;renderHome(true)};$('#dirAllow').onclick=dirAllow;$('#selCopy').onclick=selCopy;$('#selPaste').onclick=selPaste;
 </script>
