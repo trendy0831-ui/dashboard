@@ -555,14 +555,20 @@ function loadData(){
     const raw = localStorage.getItem(STORAGE_KEY);
     if(raw){
       const parsed = JSON.parse(raw);
+      if(!parsed || !Array.isArray(parsed.records)) throw new Error('shape');
       appData.records = (parsed.records || []).map(r => Object.assign({}, r, { cause: normalizeCause(r.cause) }));
     }
   }catch(e){
     console.error('데이터 로드 실패', e);
+    storageCorrupt = true; // 읽지 못한 원본은 덮어쓰지 않는다
+    setTimeout(()=>showToast('이 기기의 기록을 읽지 못해 원본을 그대로 두었습니다.'), 0);
   }
 }
 
+let storageCorrupt = false;
+
 function saveData(){
+  if(storageCorrupt) return;
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
   }catch(e){

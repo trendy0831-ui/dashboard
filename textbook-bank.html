@@ -337,6 +337,7 @@ tr.done td{background:#FAFBFA}tr.done .tt{color:var(--sub)}
 </div></div>
 <div id="pvBig"><div class="bt"><b>학습지 크게 보기</b><span class="hint" id="bgInfo"></span><span style="flex:1"></span><span class="zm"><button id="bOut">−</button><span id="bLab"></span><button id="bIn">+</button><button id="bFit" class="zf">폭 맞춤</button></span><button class="bp" id="bClose" style="height:36px">닫기</button></div><div class="bd" id="bgBody"></div></div>
 <div id="msg"></div>
+<script src="storage-guard.js?v=20261225"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const BOOKS=[{id:'ssenB-1-1',title:'쎈B (22개정)',sub:'중1-1',grade:'중1',file:'books/ssenB-1-1.json'},
@@ -406,8 +407,16 @@ function lab(sec,n){return (S.book&&S.book.single)?n+'번':secName(S.book,sec)+'
 const $=s=>document.querySelector(s);
 const S={book:null,bookId:null,docs:{q:null,s:null},mode:'q',page:1,ovr:{q:{},s:{}},fix:false,student:'',data:{}};
 const LS='ohdap.v1';
-function load(){try{S.data=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){S.data={}}S.data.students=S.data.students||{};S.data.ovr=S.data.ovr||{}}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S.data))}catch(e){}}
+function load(){
+  // 저장값을 읽지 못하면 SG_CORRUPT 를 켜서 원본을 빈 값으로 덮어쓰지 않는다.
+  try{const raw=localStorage.getItem(LS),v=raw===null?{}:JSON.parse(raw);
+    if(!v||typeof v!=='object'||Array.isArray(v)||(v.students!==undefined&&(typeof v.students!=='object'||!v.students)))throw new Error('shape');S.data=v}
+  catch(e){S.data={};window.SG_CORRUPT=true}
+  S.data.students=S.data.students||{};S.data.ovr=S.data.ovr||{}}
+function save(){
+  if(window.SG_CORRUPT||window.SG_FREEZE)return false;
+  try{localStorage.setItem(LS,JSON.stringify(S.data));return true}
+  catch(e){alert('저장하지 못했습니다. 저장 공간이 부족할 수 있어요. 「백업·복구」에서 먼저 백업해 주세요.');return false}}
 function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3200)}
 /* IndexedDB: 교재 PDF 보관 */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('ohdap-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1464,5 +1473,6 @@ S.view='pn';
 load();loadMeta().then(()=>goLib());dirInit();initHd();HDK.forEach(([id,k])=>{const el=$('#'+id);const f=el.onchange;el.onchange=e=>{f&&f(e);schedPV()}});$('#hdName').addEventListener('input',schedPV);
 $('#dirPick').onclick=dirPick;$('#bkSearch').oninput=e=>{S.bq=e.target.value;renderHome(true)};$('#dirAllow').onclick=dirAllow;$('#selCopy').onclick=selCopy;$('#selPaste').onclick=selPaste;
 </script>
+<script src="backup-panel.js?v=20261225"></script>
 </body>
 </html>
