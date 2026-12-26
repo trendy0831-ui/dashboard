@@ -1253,10 +1253,10 @@ function newPage(title,meta){
   }else{
     let x=M;if(h.logoOn&&HLOGO){const lh=118,lw=Math.round(HLOGO.width*lh/HLOGO.height);g.drawImage(HLOGO,x,top,lw,lh);x+=lw+26}
     g.fillStyle=pc;if(h.nameOn&&h.name){g.font='500 32px '+FNT;g.fillText(h.name,x,top+34)}
-    fit(meta.doc||title,PW-M-560-x,56,30,'700');g.fillText(meta.doc||title,x,top+(h.nameOn&&h.name?102:70));
+    fit(meta.doc||title,PW-M-x,56,30,'700');g.fillText(meta.doc||title,x,top+(h.nameOn&&h.name?102:70));
     g.textAlign='right';g.font='700 36px '+FNT;g.fillText(title,PW-M,top+34);
-    g.font='400 30px '+FNT;g.fillStyle='#4a5a52';g.fillText(info,PW-M,top+78);g.fillText(right,PW-M,top+120);g.textAlign='left';
-    g.fillStyle=pc;g.fillRect(M,top+150,PW-2*M,5);
+    g.font='400 30px '+FNT;g.fillStyle='#4a5a52';g.fillText(right,PW-M,top+160);g.textAlign='left';g.fillText(info,x,top+160);
+    g.fillStyle=pc;g.fillRect(M,top+184,PW-2*M,5);
   }
   return c;
 }
